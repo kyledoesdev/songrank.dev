@@ -3,15 +3,19 @@
 namespace App\Livewire\Tierlist\Setup;
 
 use App\Actions\Playlists\ResolvePlaylist;
+use App\Actions\Searches\RecordSearchPick;
+use App\Actions\Spotify\CountArtistReleases;
 use App\Actions\Spotify\GetArtistSongs;
 use App\Actions\Spotify\GetPlaylistTracks;
 use App\Actions\Spotify\SearchArtists;
 use App\Actions\Spotify\SearchTracks;
 use App\Actions\Tierlists\ResolveTierlistEntries;
+use App\Enums\CrateEntityType;
 use App\Enums\TierlistType;
 use App\Livewire\Tierlist\Concerns\HasEntryBank;
 use App\Livewire\Tierlist\Concerns\HasTierlistFlashErrors;
 use App\Livewire\Tierlist\Concerns\HasTierlistForm;
+use App\Models\ApplicationDashboard;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -101,6 +105,19 @@ class TrackSetup extends Component
     {
         $this->selectedArtist = collect($this->artistResults)->firstWhere('id', $artistId);
         $this->artistResults = null;
+
+        $releaseCount = (new CountArtistReleases)->handle(Auth::user(), $artistId);
+
+        (new RecordSearchPick)->handle(CrateEntityType::TIERLIST, TierlistType::ARTIST->value, $this->selectedArtist, $releaseCount);
+
+        $maxReleases = ApplicationDashboard::maxArtistReleases();
+
+        if (! is_null($releaseCount) && $releaseCount > $maxReleases) {
+            $this->tooManyReleases($this->selectedArtist['name'], $releaseCount, $maxReleases);
+            $this->selectedArtist = null;
+
+            return;
+        }
 
         $songs = (new GetArtistSongs)->handle(Auth::user(), $artistId);
 
@@ -213,6 +230,8 @@ class TrackSetup extends Component
         }
 
         $this->selectedPlaylist = $playlist->except('tracks')->toArray();
+
+        (new RecordSearchPick)->handle(CrateEntityType::TIERLIST, 'playlist', $this->selectedPlaylist);
 
         $this->addEntries(
             collect($playlist->get('tracks'))->map(fn (array $track) => [

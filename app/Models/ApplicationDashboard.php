@@ -16,6 +16,10 @@ class ApplicationDashboard extends Model
 
     public const string SEO_TERMS_CACHE_KEY = 'seo-terms';
 
+    public const string MAX_ARTIST_RELEASES_CACHE_KEY = 'max-artist-releases';
+
+    public const int DEFAULT_MAX_ARTIST_RELEASES = 200;
+
     protected $table = 'application_dashboard';
 
     protected $fillable = [
@@ -24,6 +28,7 @@ class ApplicationDashboard extends Model
         'support_page',
         'version',
         'slideshow_speed',
+        'max_artist_releases',
         'seo_terms',
     ];
 
@@ -33,5 +38,18 @@ class ApplicationDashboard extends Model
     public static function seoTerms(): string
     {
         return cache()->remember(self::SEO_TERMS_CACHE_KEY, now()->addWeek(), fn () => (string) self::query()->first()?->seo_terms);
+    }
+
+    /**
+     * The most releases an artist can have before a discography load is refused. Labels
+     * like Monstercat list thousands, and walking them all outlasts the request.
+     */
+    public static function maxArtistReleases(): int
+    {
+        return cache()->remember(
+            self::MAX_ARTIST_RELEASES_CACHE_KEY,
+            now()->addWeek(),
+            fn () => (int) (self::query()->value('max_artist_releases') ?? self::DEFAULT_MAX_ARTIST_RELEASES),
+        );
     }
 }

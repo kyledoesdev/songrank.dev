@@ -10,6 +10,7 @@ describe('admin dashboard', function () {
             ->assertOk()
             ->assertSchemaComponentExists('pro', 'content')
             ->assertSchemaComponentExists('users', 'content')
-            ->assertSchemaComponentExists('content', 'content');
+            ->assertSchemaComponentExists('content', 'content')
+            ->assertSchemaComponentExists('searches', 'content');
     });
 });

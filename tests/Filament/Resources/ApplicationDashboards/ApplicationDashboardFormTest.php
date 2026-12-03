@@ -22,6 +22,32 @@ describe('application settings form', function () {
         expect(ApplicationDashboard::seoTerms())->toBe('music, rankings, tier lists');
     });
 
+    test('saving a new release cap replaces the cached one', function () {
+        $dashboard = ApplicationDashboard::query()->first();
+
+        expect(ApplicationDashboard::maxArtistReleases())->toBe($dashboard->max_artist_releases);
+
+        Livewire::actingAs(kyle())
+            ->test(ManageApplicationDashboards::class)
+            ->callAction(TestAction::make('edit')->table($dashboard), [
+                'max_artist_releases' => $dashboard->max_artist_releases + 50,
+            ])
+            ->assertHasNoFormErrors();
+
+        expect(ApplicationDashboard::maxArtistReleases())->toBe($dashboard->max_artist_releases + 50);
+    });
+
+    test('refuses a release cap below one', function () {
+        $dashboard = ApplicationDashboard::query()->first();
+
+        Livewire::actingAs(kyle())
+            ->test(ManageApplicationDashboards::class)
+            ->callAction(TestAction::make('edit')->table($dashboard), [
+                'max_artist_releases' => 0,
+            ])
+            ->assertHasFormErrors(['max_artist_releases' => 'min']);
+    });
+
     test('deleting the settings clears the cached terms', function () {
         $dashboard = ApplicationDashboard::query()->first();
         $dashboard->update(['seo_terms' => 'cached terms']);

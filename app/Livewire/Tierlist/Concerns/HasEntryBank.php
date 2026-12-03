@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Tierlist\Concerns;
 
+use App\Actions\Searches\RecordSearchPick;
+use App\Enums\CrateEntityType;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -108,6 +110,8 @@ trait HasEntryBank
         }
 
         $this->bank->push($entry);
+
+        (new RecordSearchPick)->handle(CrateEntityType::TIERLIST, $this->tierlistType()->value, $entry);
     }
 
     /**

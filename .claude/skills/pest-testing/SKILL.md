@@ -112,7 +112,7 @@ Cross-file helpers live in `tests/Helpers/`, grouped by the domain they build fo
 | `tierlists.php` | `publicCompletedTierlist()`, `artistEntry()`, `albumEntry()`, `trackEntry()`, `queriesRunBy()` |
 | `reviews.php` | `publicPublishedReview()` |
 | `catalog.php` | `crateEntry()`, `crateContents()`, `crateNamesShown()` |
-| `spotify.php` | `fakeSearch()`, `fakeDiscography()`, `fakePlaylist()`, `spotifyArtist()`, `spotifyAlbum()`, `spotifyTrack()` |
+| `spotify.php` | `fakeSearch()`, `fakeDiscography()`, `fakeArtistAlbums()`, `fakePlaylist()`, `fakeShow()`, `spotifyArtist()`, `spotifyAlbum()`, `spotifyAlbumWithTracks()`, `spotifyTrack()` |
 | `stripe.php` | `fakeStripeServices()`, `unreachableStripeService()` |
 | `alerts.php` | `alertsFrom()` |
 | `filament.php` | `widgetStats()`, `widgetChartData()` |

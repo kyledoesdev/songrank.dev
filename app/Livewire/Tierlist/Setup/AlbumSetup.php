@@ -2,14 +2,18 @@
 
 namespace App\Livewire\Tierlist\Setup;
 
+use App\Actions\Searches\RecordSearchPick;
+use App\Actions\Spotify\CountArtistReleases;
 use App\Actions\Spotify\GetArtistAlbums;
 use App\Actions\Spotify\SearchAlbums;
 use App\Actions\Spotify\SearchArtists;
 use App\Actions\Tierlists\ResolveTierlistEntries;
+use App\Enums\CrateEntityType;
 use App\Enums\TierlistType;
 use App\Livewire\Tierlist\Concerns\HasEntryBank;
 use App\Livewire\Tierlist\Concerns\HasTierlistFlashErrors;
 use App\Livewire\Tierlist\Concerns\HasTierlistForm;
+use App\Models\ApplicationDashboard;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -89,6 +93,19 @@ class AlbumSetup extends Component
     {
         $this->selectedArtist = collect($this->artistResults)->firstWhere('id', $artistId);
         $this->artistResults = null;
+
+        $releaseCount = (new CountArtistReleases)->handle(Auth::user(), $artistId);
+
+        (new RecordSearchPick)->handle(CrateEntityType::TIERLIST, TierlistType::ARTIST->value, $this->selectedArtist, $releaseCount);
+
+        $maxReleases = ApplicationDashboard::maxArtistReleases();
+
+        if (! is_null($releaseCount) && $releaseCount > $maxReleases) {
+            $this->tooManyReleases($this->selectedArtist['name'], $releaseCount, $maxReleases);
+            $this->selectedArtist = null;
+
+            return;
+        }
 
         $albums = (new GetArtistAlbums)->handle(Auth::user(), $artistId);
 

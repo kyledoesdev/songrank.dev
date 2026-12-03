@@ -3,7 +3,9 @@
 namespace App\Livewire\SongRank\Setup;
 
 use App\Actions\Rankings\StoreShowRanking;
+use App\Actions\Searches\RecordSearchPick;
 use App\Actions\Spotify\GetShowEpisodes;
+use App\Enums\CrateEntityType;
 use App\Enums\RankingType;
 use App\Livewire\SongRank\Concerns\HasRankingForm;
 use App\Livewire\SongRank\Concerns\HasSetupFlashErrors;
@@ -59,6 +61,8 @@ class ShowSetup extends Component
 
         $this->selectedShow = $showData->except('tracks')->toArray();
         $this->selectedTracks = $showData->only('tracks')->first();
+
+        (new RecordSearchPick)->handle(CrateEntityType::RANKING, $this->rankingType()->value, $this->selectedShow);
     }
 
     public function beginRanking(): void

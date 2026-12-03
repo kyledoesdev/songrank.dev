@@ -46,6 +46,11 @@ class ApplicationDashboardResource extends Resource
                     ->required()
                     ->numeric()
                     ->minValue(1),
+                TextInput::make('max_artist_releases')
+                    ->required()
+                    ->numeric()
+                    ->minValue(1)
+                    ->helperText('Artists with more releases than this on Spotify are refused when a ranking or tier list loads their discography.'),
                 Textarea::make('seo_terms')
                     ->helperText('Comma-separated SEO keywords rendered in the meta keywords tag.')
                     ->columnSpanFull(),
@@ -66,6 +71,8 @@ class ApplicationDashboardResource extends Resource
                     ->searchable(),
                 TextColumn::make('slideshow_speed')
                     ->searchable(),
+                TextColumn::make('max_artist_releases')
+                    ->numeric(),
                 TextColumn::make('seo_terms')
                     ->limit(40),
                 TextColumn::make('created_at')
