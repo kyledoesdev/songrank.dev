@@ -35,6 +35,15 @@ trait HasTierlistFlashErrors
         );
     }
 
+    protected function onlyCompilations(string $name, int $count): void
+    {
+        $this->flash(
+            title: 'Only compilations on Spotify.',
+            message: "{$name} has no albums or singles of their own on Spotify, only ".number_format($count).' '.str('compilation')->plural($count).", and tier lists by album or track are built from an artist's own albums and singles.",
+            icon: 'error',
+        );
+    }
+
     protected function tooManyReleases(string $name, int $count, int $max): void
     {
         $this->flash(

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
 /*
@@ -24,6 +25,21 @@ function fakeDiscography(int $total, array $items): void
         'https://api.spotify.com/v1/artists/*' => Http::response([
             'total' => $total,
             'items' => $items,
+        ]),
+    ]);
+}
+
+/**
+ * An artist with nothing of their own on Spotify, the way a record label's page
+ * often is: no albums or singles, only `$compilations` compilations.
+ */
+function fakeCompilationsOnlyArtist(int $compilations): void
+{
+    Http::fake([
+        'https://accounts.spotify.com/*' => Http::response(['access_token' => 'fresh-token']),
+        'https://api.spotify.com/v1/artists/*/albums*' => fn (Request $request) => Http::response([
+            'total' => str_contains($request->url(), 'include_groups=compilation') ? $compilations : 0,
+            'items' => [],
         ]),
     ]);
 }

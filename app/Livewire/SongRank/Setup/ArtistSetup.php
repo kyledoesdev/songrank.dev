@@ -96,6 +96,17 @@ class ArtistSetup extends Component
             return;
         }
 
+        if ($releaseCount === 0) {
+            $compilationCount = (new CountArtistReleases)->handle(Auth::user(), $artistId, 'compilation');
+
+            if (! is_null($compilationCount) && $compilationCount > 0) {
+                $this->onlyCompilations($this->selectedArtist['name'], $compilationCount);
+                $this->resetSetup();
+
+                return;
+            }
+        }
+
         $tracks = (new GetArtistSongs)->handle(Auth::user(), $artistId);
 
         if (is_null($tracks) || $tracks->count() < Ranking::MIN_SONGS) {

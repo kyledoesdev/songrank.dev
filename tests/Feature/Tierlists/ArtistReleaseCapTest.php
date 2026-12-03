@@ -62,6 +62,29 @@ describe('a track list seeded from an artist past the cap', function () {
     });
 });
 
+describe('a list seeded from an artist with only compilations', function () {
+    it('is refused before the discography is paged through', function (string $setup) {
+        fakeCompilationsOnlyArtist(86);
+
+        $component = tierlistDiscographyOf($setup);
+
+        $component->assertSet('selectedArtist', null);
+
+        expect(alertsFrom($component)->pluck('icon')->all())->toBe(['error']);
+
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'include_groups=compilation'));
+        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), 'limit=50'));
+    })->with(['by album' => [AlbumSetup::class], 'by track' => [TrackSetup::class]]);
+
+    it('goes on to the usual load when there are no compilations either', function (string $setup) {
+        fakeCompilationsOnlyArtist(0);
+
+        tierlistDiscographyOf($setup);
+
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'limit=50'));
+    })->with(['by album' => [AlbumSetup::class], 'by track' => [TrackSetup::class]]);
+});
+
 /**
  * @param  class-string<AlbumSetup|TrackSetup>  $setup
  */

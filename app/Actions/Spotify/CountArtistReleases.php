@@ -9,10 +9,11 @@ use Illuminate\Support\Facades\Http;
 final class CountArtistReleases
 {
     /**
-     * How many albums and singles the artist has, for one request. The groups match
-     * GetArtistSongs and GetArtistAlbums, so the count is what a discography load walks.
+     * How many releases the artist has in the given groups, for one request. The default
+     * groups match GetArtistSongs and GetArtistAlbums, so that count is what a discography
+     * load walks. Labels on Spotify often have nothing there but compilations.
      */
-    public function handle(User $user, string $artistId): ?int
+    public function handle(User $user, string $artistId, string $groups = 'album,single'): ?int
     {
         $success = (new RefreshToken)->handle($user);
 
@@ -25,7 +26,7 @@ final class CountArtistReleases
                 'Authorization' => 'Bearer '.$user->external_token,
                 'Content-Type' => 'application/json',
             ])->get("https://api.spotify.com/v1/artists/{$artistId}/albums", [
-                'include_groups' => 'album,single',
+                'include_groups' => $groups,
                 'limit' => 1,
             ])->throw()->json('total');
         } catch (Exception $e) {

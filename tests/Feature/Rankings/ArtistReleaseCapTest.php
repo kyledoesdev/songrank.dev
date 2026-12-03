@@ -62,6 +62,39 @@ describe('an artist past the release cap', function () {
     });
 });
 
+describe('an artist with only compilations', function () {
+    it('is refused before the discography is walked', function () {
+        fakeCompilationsOnlyArtist(86);
+
+        $component = rankingSetupPickingTameImpala();
+
+        $component->assertSet('selectedArtist', null);
+
+        expect(alertsFrom($component)->pluck('icon')->all())->toBe(['error']);
+
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'include_groups=compilation'));
+        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), 'limit=50'));
+    });
+
+    it('goes on to the usual track check when there are no compilations either', function () {
+        fakeCompilationsOnlyArtist(0);
+
+        $component = rankingSetupPickingTameImpala();
+
+        $component->assertSet('selectedArtist', null);
+
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'limit=50'));
+    });
+
+    it('is never asked about for an artist with releases of their own', function () {
+        fakeArtistAlbums(twoAlbumCatalog(), releases: 2);
+
+        rankingSetupPickingTameImpala()->assertSet('selectedArtist.id', 'tame-impala-id');
+
+        Http::assertNotSent(fn (Request $request) => str_contains($request->url(), 'include_groups=compilation'));
+    });
+});
+
 function rankingSetupPickingTameImpala(): Testable
 {
     return Livewire::actingAs(User::factory()->createOne())

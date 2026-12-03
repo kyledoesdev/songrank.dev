@@ -119,6 +119,17 @@ class TrackSetup extends Component
             return;
         }
 
+        if ($releaseCount === 0) {
+            $compilationCount = (new CountArtistReleases)->handle(Auth::user(), $artistId, 'compilation');
+
+            if (! is_null($compilationCount) && $compilationCount > 0) {
+                $this->onlyCompilations($this->selectedArtist['name'], $compilationCount);
+                $this->selectedArtist = null;
+
+                return;
+            }
+        }
+
         $songs = (new GetArtistSongs)->handle(Auth::user(), $artistId);
 
         if (is_null($songs) || $songs->isEmpty()) {
