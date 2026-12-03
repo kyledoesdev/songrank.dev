@@ -9,6 +9,7 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
+                'resources/js/filament/chart-bar-images.js',
             ],
             refresh: [
                 ... refreshPaths,

@@ -3,13 +3,17 @@
 namespace App\Livewire\SongRank\Setup;
 
 use App\Actions\Rankings\StoreArtistRanking;
+use App\Actions\Searches\RecordSearchPick;
+use App\Actions\Spotify\CountArtistReleases;
 use App\Actions\Spotify\GetArtistAppearsOnSongs;
 use App\Actions\Spotify\GetArtistSongs;
 use App\Actions\Spotify\SearchArtists;
+use App\Enums\CrateEntityType;
 use App\Enums\RankingType;
 use App\Livewire\SongRank\Concerns\HasRankingForm;
 use App\Livewire\SongRank\Concerns\HasSetupFlashErrors;
 use App\Livewire\SongRank\Concerns\HasTrackList;
+use App\Models\ApplicationDashboard;
 use App\Models\Ranking;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -78,6 +82,30 @@ class ArtistSetup extends Component
 
         $this->selectedArtist = collect($this->searchedArtists)->firstWhere('id', $artistId);
         $this->searchedArtists = null;
+
+        $releaseCount = (new CountArtistReleases)->handle(Auth::user(), $artistId);
+
+        (new RecordSearchPick)->handle(CrateEntityType::RANKING, $this->rankingType()->value, $this->selectedArtist, $releaseCount);
+
+        $maxReleases = ApplicationDashboard::maxArtistReleases();
+
+        if (! is_null($releaseCount) && $releaseCount > $maxReleases) {
+            $this->tooManyReleases($this->selectedArtist['name'], $releaseCount, $maxReleases);
+            $this->resetSetup();
+
+            return;
+        }
+
+        if ($releaseCount === 0) {
+            $compilationCount = (new CountArtistReleases)->handle(Auth::user(), $artistId, 'compilation');
+
+            if (! is_null($compilationCount) && $compilationCount > 0) {
+                $this->onlyCompilations($this->selectedArtist['name'], $compilationCount);
+                $this->resetSetup();
+
+                return;
+            }
+        }
 
         $tracks = (new GetArtistSongs)->handle(Auth::user(), $artistId);
 

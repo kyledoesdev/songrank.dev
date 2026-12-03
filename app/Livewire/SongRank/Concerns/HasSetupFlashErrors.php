@@ -80,6 +80,24 @@ trait HasSetupFlashErrors
         );
     }
 
+    protected function onlyCompilations(string $name, int $count): void
+    {
+        $this->flash(
+            title: 'Only compilations on Spotify.',
+            message: "{$name} has no albums or singles of their own on Spotify, only ".number_format($count).' '.str('compilation')->plural($count).", and rankings are built from an artist's own albums and singles.",
+            icon: 'error',
+        );
+    }
+
+    protected function tooManyReleases(string $name, int $count, int $max): void
+    {
+        $this->flash(
+            title: 'Too many releases to load.',
+            message: "{$name} has ".number_format($count)." releases on Spotify. For now we can load artists with up to {$max} releases, and we're working on room for bigger catalogs like this one.",
+            icon: 'error',
+        );
+    }
+
     protected function featuredTracksUnavailable(string $name): void
     {
         $this->flash(

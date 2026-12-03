@@ -21,6 +21,7 @@ class ApplicationDashboardFactory extends Factory
             'support_page' => null,
             'version' => '2.0',
             'slideshow_speed' => 3,
+            'max_artist_releases' => ApplicationDashboard::DEFAULT_MAX_ARTIST_RELEASES,
             'seo_terms' => 'song, ranking, spotify',
         ];
     }

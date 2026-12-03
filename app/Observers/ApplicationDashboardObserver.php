@@ -8,11 +8,17 @@ class ApplicationDashboardObserver
 {
     public function saved(ApplicationDashboard $dashboard): void
     {
-        cache()->forget(ApplicationDashboard::SEO_TERMS_CACHE_KEY);
+        $this->forgetCachedSettings();
     }
 
     public function deleted(ApplicationDashboard $dashboard): void
     {
+        $this->forgetCachedSettings();
+    }
+
+    private function forgetCachedSettings(): void
+    {
         cache()->forget(ApplicationDashboard::SEO_TERMS_CACHE_KEY);
+        cache()->forget(ApplicationDashboard::MAX_ARTIST_RELEASES_CACHE_KEY);
     }
 }

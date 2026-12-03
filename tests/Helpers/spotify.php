@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
 /*
@@ -24,6 +25,83 @@ function fakeDiscography(int $total, array $items): void
         'https://api.spotify.com/v1/artists/*' => Http::response([
             'total' => $total,
             'items' => $items,
+        ]),
+    ]);
+}
+
+/**
+ * An artist with nothing of their own on Spotify, the way a record label's page
+ * often is: no albums or singles, only `$compilations` compilations.
+ */
+function fakeCompilationsOnlyArtist(int $compilations): void
+{
+    Http::fake([
+        'https://accounts.spotify.com/*' => Http::response(['access_token' => 'fresh-token']),
+        'https://api.spotify.com/v1/artists/*/albums*' => fn (Request $request) => Http::response([
+            'total' => str_contains($request->url(), 'include_groups=compilation') ? $compilations : 0,
+            'items' => [],
+        ]),
+    ]);
+}
+
+/**
+ * An artist whose albums hold the given tracks, answered the way the artist's
+ * song list is read: its albums a page at a time, then their tracks in batches.
+ * `$releases` is the catalog size Spotify reports, which the release cap reads.
+ *
+ * @param  list<array<string, mixed>>  $albums
+ */
+function fakeArtistAlbums(array $albums, ?int $releases = null): void
+{
+    Http::fake([
+        'https://accounts.spotify.com/*' => Http::response(['access_token' => 'fresh-token']),
+        'https://api.spotify.com/v1/artists/*/albums*' => Http::response([
+            'total' => $releases ?? count($albums),
+            'items' => collect($albums)->map(fn (array $album) => ['id' => $album['id']])->all(),
+        ]),
+        'https://api.spotify.com/v1/albums*' => Http::response(['albums' => $albums]),
+    ]);
+}
+
+/**
+ * @param  list<array{0: string, 1: string}>  $tracks  id and name
+ * @return array<string, mixed>
+ */
+function spotifyAlbumWithTracks(string $id, string $type, array $tracks): array
+{
+    return [
+        'id' => $id,
+        'name' => ucfirst(str_replace('-id', '', $id)),
+        'album_type' => $type,
+        'images' => [['url' => "https://example.test/{$id}.png"]],
+        'tracks' => ['items' => collect($tracks)->map(fn (array $track) => ['id' => $track[0], 'name' => $track[1]])->all()],
+    ];
+}
+
+/**
+ * A podcast holding the given episodes, answered the way the show search reads
+ * it: the show itself, then its episodes a page at a time.
+ *
+ * @param  list<array{0: string, 1: string}>  $episodes  id and name
+ */
+function fakeShow(array $episodes): void
+{
+    Http::fake([
+        'https://accounts.spotify.com/*' => Http::response(['access_token' => 'fresh-token']),
+        'https://api.spotify.com/v1/shows/song-exploder-id/episodes*' => Http::response([
+            'items' => collect($episodes)->map(fn (array $episode) => [
+                'id' => $episode[0],
+                'name' => $episode[1],
+                'images' => [['url' => "https://example.test/{$episode[0]}.png"]],
+            ])->all(),
+        ]),
+        'https://api.spotify.com/v1/shows/song-exploder-id' => Http::response([
+            'id' => 'song-exploder-id',
+            'name' => 'Song Exploder',
+            'description' => 'Musicians take apart their songs',
+            'publisher' => 'Hrishikesh Hirway',
+            'images' => [['url' => 'https://example.test/song-exploder.png']],
+            'total_episodes' => count($episodes),
         ]),
     ]);
 }

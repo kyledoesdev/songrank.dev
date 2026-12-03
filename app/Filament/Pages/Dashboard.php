@@ -9,6 +9,7 @@ use App\Filament\Widgets\NewUsersWidget;
 use App\Filament\Widgets\PaidUsersWidget;
 use App\Filament\Widgets\RankingsCreatedWidget;
 use App\Filament\Widgets\ReviewsCreatedWidget;
+use App\Filament\Widgets\Searches\MostSearchedArtistsWidget;
 use App\Filament\Widgets\TierlistsCreatedWidget;
 use App\Filament\Widgets\UserGeographyWidget;
 use App\Filament\Widgets\UserPlatformWidget;
@@ -40,6 +41,9 @@ class Dashboard extends BaseDashboard
                 ReviewsCreatedWidget::class,
                 CommentsCreatedWidget::class,
                 CompletionTimeWidget::class,
+            ]),
+            $this->section('Searches', Heroicon::MagnifyingGlass, [
+                MostSearchedArtistsWidget::class,
             ]),
         ]);
     }

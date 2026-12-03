@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Reviews\Concerns;
 
+use App\Actions\Searches\RecordSearchPick;
+use App\Enums\CrateEntityType;
 use App\Enums\ReviewType;
 use App\Models\Review;
 use Illuminate\Support\Collection;
@@ -59,6 +61,8 @@ trait HasReviewSubject
         $this->subject = $chosen;
         $this->searchResults = null;
         $this->searchTerm = '';
+
+        (new RecordSearchPick)->handle(CrateEntityType::REVIEW, $this->reviewType()->value, $chosen);
     }
 
     public function clearSubject(): void

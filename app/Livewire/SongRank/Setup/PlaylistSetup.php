@@ -3,7 +3,9 @@
 namespace App\Livewire\SongRank\Setup;
 
 use App\Actions\Rankings\StorePlaylistRanking;
+use App\Actions\Searches\RecordSearchPick;
 use App\Actions\Spotify\GetPlaylistTracks;
+use App\Enums\CrateEntityType;
 use App\Enums\RankingType;
 use App\Livewire\SongRank\Concerns\HasRankingForm;
 use App\Livewire\SongRank\Concerns\HasSetupFlashErrors;
@@ -59,6 +61,8 @@ class PlaylistSetup extends Component
 
         $this->selectedPlaylist = $playlistData->except('tracks')->toArray();
         $this->selectedTracks = $playlistData->only('tracks')->first();
+
+        (new RecordSearchPick)->handle(CrateEntityType::RANKING, $this->rankingType()->value, $this->selectedPlaylist);
 
         if (! empty($playlistData['deleted_tracks'])) {
             $names = collect($playlistData['deleted_tracks'])

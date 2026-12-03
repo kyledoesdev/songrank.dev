@@ -3,6 +3,9 @@
 use App\Filament\Pages\Dashboard;
 use Livewire\Livewire;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\get;
+
 describe('admin dashboard', function () {
     test('groups the widgets into sections', function () {
         Livewire::actingAs(kyle())
@@ -10,6 +13,15 @@ describe('admin dashboard', function () {
             ->assertOk()
             ->assertSchemaComponentExists('pro', 'content')
             ->assertSchemaComponentExists('users', 'content')
-            ->assertSchemaComponentExists('content', 'content');
+            ->assertSchemaComponentExists('content', 'content')
+            ->assertSchemaComponentExists('searches', 'content');
+    });
+
+    test('loads the script that draws pictures on bar charts', function () {
+        actingAs(kyle());
+
+        get(Dashboard::getUrl())
+            ->assertOk()
+            ->assertSee('chart-bar-images', escape: false);
     });
 });
