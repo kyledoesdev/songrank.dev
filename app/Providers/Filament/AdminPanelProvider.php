@@ -19,6 +19,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Kyledoesdev\Essentials\Middleware\IsDeveloper;
 
@@ -50,6 +51,10 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): string => '<script src="https://kit.fontawesome.com/07b7751319.js" crossorigin="anonymous"></script>',
+            )
+            ->renderHook(
+                PanelsRenderHook::SCRIPTS_BEFORE,
+                fn (): string => Vite::withEntryPoints(['resources/js/filament/chart-bar-images.js'])->toHtml(),
             )
             ->userMenuItems([
                 MenuItem::make()
