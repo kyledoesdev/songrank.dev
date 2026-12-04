@@ -23,7 +23,7 @@ trait HasRankingForm
 
         $songCount = $this->rankableTracks()->count();
 
-        $message = 'Are you sure you are ready to begin? After starting the ranking process, you WILL NOT be able to remove or edit the songs in the ranking.';
+        $message = "Are you sure you are ready to begin? Once the ranking starts you can't add songs to it, but you can still remove any song you don't want to rank.";
 
         if ($songCount >= 50) {
             $message .= " Your ranking has {$songCount} songs, it may take > ~30 minutes to complete the ranking. (You can always start it now and pick back up where you left off later).";

@@ -5,6 +5,7 @@ namespace App\Livewire\SongRank\ProgressTabs;
 use App\Models\Ranking;
 use App\Models\RankingSortingState;
 use Illuminate\Database\Eloquent\Collection;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class CurrentOrder extends Component
@@ -16,6 +17,12 @@ class CurrentOrder extends Component
     public RankingSortingState $sortingState;
 
     public bool $showAdvancedStats = false;
+
+    #[On('in-progress-song-removed')]
+    public function refreshSongs(): void
+    {
+        $this->songs = $this->ranking->songs()->with('artist')->get();
+    }
 
     public function getData(): array
     {
@@ -29,7 +36,7 @@ class CurrentOrder extends Component
             ->first();
 
         $duel = null;
-        if ($currentMerge && !empty($currentMerge['left_ids']) && !empty($currentMerge['right_ids'])) {
+        if ($currentMerge && ! empty($currentMerge['left_ids']) && ! empty($currentMerge['right_ids'])) {
             $duel = [
                 'left' => $songsById->get($currentMerge['left_ids'][0]),
                 'right' => $songsById->get($currentMerge['right_ids'][0]),

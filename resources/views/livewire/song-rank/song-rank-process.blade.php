@@ -7,49 +7,59 @@
                     <p class="text-xs text-zinc-500">Progress will be saved automatically as you rank!</p>
                 </div>
 
-                <div class="flex items-center shrink-0">
-                    <a href="{{ route('dashboard') }}" class="btn-primary my-0 px-2 py-1" title="Dashboard">
-                        <i class="fa fa-solid fa-house text-sm"></i>
-                    </a>
-                </div>
+                <a href="{{ route('dashboard') }}" class="btn-primary shrink-0 my-0 px-2 py-1" title="Dashboard">
+                    <i class="fa fa-solid fa-house text-sm"></i>
+                </a>
             </div>
         </x-card.header>
 
-        <div class="px-4 pt-4 pb-2">
-            <div class="flex justify-between items-center mb-2">
-                <span class="text-sm font-medium">Progress</span>
-                <span class="text-sm text-gray-600">{{ $progressPercentage }}%</span>
+        <div class="flex flex-col gap-4 p-3 sm:p-4">
+            <div>
+                <div class="flex justify-between items-center mb-1.5 text-sm">
+                    <span class="font-medium text-zinc-800">Progress</span>
+                    <span class="text-zinc-500">{{ $progressPercentage }}%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div
+                        class="bg-primary h-2 rounded-full transition-all duration-300"
+                        style="width: {{ $progressPercentage }}%"
+                    ></div>
+                </div>
             </div>
-            <div class="w-full bg-gray-200 rounded-full h-2">
-                <div class="bg-blue-600 h-2 rounded-full transition-all duration-300" 
-                    style="width: {{ $progressPercentage }}%"></div>
-            </div>
-        </div>
 
-        <div class="flex justify-center mb-4 md:mb-8 px-4">
-            <span class="text-center">Directions: click on the song title button for the song you like more.</span>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 px-2 md:px-4 overflow-x-hidden">
-            @if($currentSong1 && $currentSong2)
-                <x-songs.comparison-card :song="$currentSong1" :show-embeds="$showEmbeds" wire-key="song1-{{ $currentSong1['id'] }}" />
-                <x-songs.comparison-card :song="$currentSong2" :show-embeds="$showEmbeds" wire-key="song2-{{ $currentSong2['id'] }}" />
+            <p class="text-center text-sm text-zinc-600">
+                Pick the song you like more.
+                Don't want to rank one? Use <i class="fa-solid fa-trash text-xs"></i> to remove it.
+            </p>
+
+            @if ($currentSong1 && $currentSong2)
+                @php($canRemoveSongs = $ranking->songs->count() > \App\Models\Ranking::MIN_SONGS)
+
+                <div class="group/duel relative grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6">
+                    <x-songs.comparison-card :song="$currentSong1" :show-embeds="$showEmbeds" :removable="$canRemoveSongs" wire-key="song1-{{ $currentSong1['id'] }}" />
+
+                    <span class="z-10 mx-auto -my-5 sm:my-0 sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 flex items-center justify-center size-11 rounded-full bg-primary text-zinc-800 shadow-md ring-4 ring-white">
+                        <flux:icon.swords class="size-5 group-hover/duel:animate-[swordClash_0.6s_ease-in-out] motion-reduce:animate-none" />
+                    </span>
+
+                    <x-songs.comparison-card :song="$currentSong2" :show-embeds="$showEmbeds" :removable="$canRemoveSongs" wire-key="song2-{{ $currentSong2['id'] }}" />
+                </div>
             @endif
         </div>
 
-        <x-card.footer class="mt-4 py-3">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <span class="hidden md:flex md:items-center text-gray-600">
+        <x-card.footer class="py-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <span class="hidden lg:flex items-center text-sm text-zinc-500">
                     <i class="fa-solid fa-mug-saucer mr-2"></i>
-                    Get Cozy, this may take a while. Enjoy the process!
+                    Get cozy, this may take a while. Enjoy the process!
                 </span>
-                
-                <div class="flex flex-wrap items-center gap-3 order-1 sm:order-1">
+
+                <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-center lg:justify-end">
                     <button
                         class="btn-primary"
                         wire:click="undoLastChoice"
                         wire:loading.attr="disabled"
-                        wire:target="undoLastChoice, chooseSong"
+                        wire:target="undoLastChoice, chooseSong, removeInProgressSong"
                         @disabled(! $canUndo)
                     >
                         <span wire:loading.remove wire:target="undoLastChoice">
@@ -66,9 +76,9 @@
                         :songs="$ranking->songs"
                         :sorting-state="$sortingState"
                     />
-                    
+
                     @unless ($ranking->isShowType())
-                        <label class="flex items-center cursor-pointer select-none bg-helper hover:bg-blue-400 transition-colors rounded-md px-3 py-1.5">
+                        <label class="flex items-center cursor-pointer select-none bg-helper hover:bg-blue-400 transition-colors rounded-md shadow-md px-3 py-1">
                             <input
                                 type="checkbox"
                                 wire:model.live="showEmbeds"

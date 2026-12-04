@@ -8,14 +8,14 @@
                 </h4>
             </div>
             <div class="p-4">
-                <div class="flex items-center justify-center gap-2 sm:gap-4">
-                    <div class="flex-1">
+                <div class="group/duel flex items-center justify-center gap-2 sm:gap-4">
+                    <div class="flex-1 min-w-0">
                         <x-songs.ranked-item :ranking="$ranking" :song="$duel['left']" />
                     </div>
-                    <div class="flex-shrink-0">
-                        <i class="fa-solid fa-khanda text-2xl sm:text-3xl text-yellow-600"></i>
-                    </div>
-                    <div class="flex-1">
+                    <span class="shrink-0 flex items-center justify-center size-11 rounded-full bg-primary text-zinc-800 shadow-md ring-4 ring-yellow-50">
+                        <flux:icon.swords class="size-5 group-hover/duel:animate-[swordClash_0.6s_ease-in-out] motion-reduce:animate-none" />
+                    </span>
+                    <div class="flex-1 min-w-0">
                         <x-songs.ranked-item :ranking="$ranking" :song="$duel['right']" />
                     </div>
                 </div>
