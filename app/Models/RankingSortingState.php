@@ -55,9 +55,78 @@ class RankingSortingState extends Model
                 'current_merge' => null,
                 'completed_segments' => [],
                 'decision_history' => [],
+                'removed_ids' => [],
             ],
-            'aprox_comparisons' => $songsCount > 1 ? intval($songsCount * log($songsCount, 2)) : 0,
+            'aprox_comparisons' => self::approximateComparisons($songsCount),
             'completed_comparisons' => 0,
         ];
+    }
+
+    public static function approximateComparisons(int $songCount): int
+    {
+        return $songCount > 1 ? intval($songCount * log($songCount, 2)) : 0;
+    }
+
+    /**
+     * Removes a song from the sort, including every undo step, and remembers it
+     * in removed_ids so the sort skips it if it comes up again.
+     *
+     * @param  array<string, mixed>  $state
+     * @return array<string, mixed>
+     */
+    public static function withoutSong(array $state, int $songId): array
+    {
+        $state = self::pruneSong($state, $songId);
+
+        $state['decision_history'] = collect($state['decision_history'] ?? [])
+            ->map(fn (array $snapshot) => self::pruneSong($snapshot, $songId))
+            ->all();
+
+        return $state;
+    }
+
+    /**
+     * The key of the segment that holds the whole sorted list: positions run over every
+     * song the sort started with, removed ones included.
+     *
+     * @param  array<string, mixed>  $state
+     */
+    public static function finalSegmentKey(array $state, int $remainingSongCount): string
+    {
+        return '0-'.($remainingSongCount + count($state['removed_ids'] ?? []) - 1);
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     * @return array<string, mixed>
+     */
+    private static function pruneSong(array $state, int $songId): array
+    {
+        $without = fn (array $ids): array => collect($ids)
+            ->reject(fn (int $id) => $id === $songId)
+            ->values()
+            ->all();
+
+        $state['removed_ids'] = collect($state['removed_ids'] ?? [])
+            ->push($songId)
+            ->unique()
+            ->values()
+            ->all();
+
+        $state['completed_segments'] = collect($state['completed_segments'] ?? [])
+            ->map($without)
+            ->all();
+
+        if (filled($state['current_merge'] ?? null)) {
+            $state['current_merge'] = [
+                ...$state['current_merge'],
+                ...collect($state['current_merge'])
+                    ->only(['left_ids', 'right_ids', 'result_ids'])
+                    ->map($without)
+                    ->all(),
+            ];
+        }
+
+        return $state;
     }
 }

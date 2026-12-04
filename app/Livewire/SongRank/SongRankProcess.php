@@ -3,15 +3,20 @@
 namespace App\Livewire\SongRank;
 
 use App\Actions\CompleteSongRankProcess;
+use App\Actions\Rankings\RemoveSongFromInProgressRanking;
+use App\Livewire\Concerns\InteractsWithAlerts;
 use App\Models\Ranking;
 use App\Models\RankingSortingState;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class SongRankProcess extends Component
 {
+    use InteractsWithAlerts;
+
     public const MAX_UNDO_HISTORY = 10;
 
     public Ranking $ranking;
@@ -23,8 +28,6 @@ class SongRankProcess extends Component
     public array $currentSong2 = [];
 
     public bool $showEmbeds = true;
-
-    public bool $isProcessing = false;
 
     public bool $canUndo = false;
 
@@ -89,7 +92,7 @@ class SongRankProcess extends Component
         }
 
         if (empty($state['stack']) && ! $state['current_merge']) {
-            $finalKey = '0-'.(count($this->ranking->songs) - 1);
+            $finalKey = RankingSortingState::finalSegmentKey($state, $this->ranking->songs->count());
 
             if (isset($state['completed_segments'][$finalKey])) {
                 $this->complete($state['completed_segments'][$finalKey]);
@@ -102,7 +105,10 @@ class SongRankProcess extends Component
         ['start' => $start, 'end' => $end, 'ids' => $ids, 'depth' => $depth] = $task;
 
         if ($start >= $end) {
-            $state['completed_segments']["{$start}-{$end}"] = array_slice($ids, $start, max(1, $end - $start + 1));
+            $state['completed_segments']["{$start}-{$end}"] = array_values(array_diff(
+                array_slice($ids, $start, max(1, $end - $start + 1)),
+                $state['removed_ids'] ?? [],
+            ));
             $this->sortingState->update(['sorting_state' => $state]);
 
             return;
@@ -191,12 +197,6 @@ class SongRankProcess extends Component
 
     public function chooseSong(int $songId): void
     {
-        if ($this->isProcessing) {
-            return;
-        }
-
-        $this->isProcessing = true;
-
         try {
             $state = $this->sortingState->sorting_state;
             $merge = $state['current_merge'] ?? null;
@@ -236,11 +236,8 @@ class SongRankProcess extends Component
             $this->canUndo = true;
             $this->updateProgressBar();
             $this->processMerge();
-
         } catch (Exception $e) {
             Log::channel('discord_other_updates')->error('Error in chooseSong', ['error' => $e->getMessage()]);
-        } finally {
-            $this->isProcessing = false;
         }
     }
 
@@ -249,11 +246,9 @@ class SongRankProcess extends Component
         $state = $this->sortingState->sorting_state;
         $decisionHistory = $state['decision_history'] ?? [];
 
-        if ($this->isProcessing || empty($decisionHistory)) {
+        if (empty($decisionHistory)) {
             return;
         }
-
-        $this->isProcessing = true;
 
         try {
             $snapshot = array_pop($decisionHistory);
@@ -274,8 +269,44 @@ class SongRankProcess extends Component
             $this->processMerge();
         } catch (Exception $e) {
             Log::channel('discord_other_updates')->error('Error in undoLastChoice', ['error' => $e->getMessage()]);
-        } finally {
-            $this->isProcessing = false;
+        }
+    }
+
+    #[On('remove-in-progress-song')]
+    public function removeInProgressSong(int $songId): void
+    {
+        $song = $this->ranking->songs()->find($songId);
+
+        if (is_null($song)) {
+            return;
+        }
+
+        if ($this->ranking->songs()->count() <= Ranking::MIN_SONGS) {
+            $this->flash(
+                title: 'Song not removed',
+                message: 'A ranking needs at least '.Ranking::MIN_SONGS.' songs.',
+                icon: 'error',
+            );
+
+            return;
+        }
+
+        try {
+            (new RemoveSongFromInProgressRanking)->handle($this->ranking, $song);
+
+            $this->ranking->load('songs', 'songs.artist');
+            $this->sortingState->refresh();
+
+            $this->currentSong1 = [];
+            $this->currentSong2 = [];
+            $this->canUndo = filled($this->sortingState->sorting_state['decision_history'] ?? []);
+
+            $this->dispatch('in-progress-song-removed');
+
+            $this->updateProgressBar();
+            $this->processMerge();
+        } catch (Exception $e) {
+            Log::channel('discord_other_updates')->error('Error in removeInProgressSong', ['error' => $e->getMessage()]);
         }
     }
 

@@ -19,6 +19,29 @@
         }
     }
 
+    @keyframes swordClash {
+        0%,
+        100% {
+            transform: rotate(0) scale(1);
+        }
+
+        20% {
+            transform: rotate(-20deg) scale(1.1);
+        }
+
+        40% {
+            transform: rotate(15deg) scale(1.25);
+        }
+
+        60% {
+            transform: rotate(-8deg) scale(1.1);
+        }
+
+        80% {
+            transform: rotate(4deg) scale(1);
+        }
+    }
+
     @keyframes artistSlideLeft {
         0% {
             transform: translateX(0);
