@@ -1,0 +1,115 @@
+name: Dependency Updates
+
+# Once a week, update Composer and npm packages within their version
+# constraints and move GitHub Actions to their newest major version, then open
+# or refresh one PR from chore/bump-dependencies into master.
+
+on:
+  schedule:
+    # Mondays at 09:00 UTC: 4am Eastern in winter, 5am in summer.
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: dependency-updates
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: master
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Configure Spatie Composer Auth
+        run: composer config --global http-basic.satis.spatie.be ${{ secrets.SPATIE_LICENSE_EMAIL }} ${{ secrets.SPATIE_LICENSE_KEY }}
+
+      - name: Configure Flux Composer Auth
+        run: composer config --global http-basic.composer.fluxui.dev ${{ secrets.FLUX_LICENSE_EMAIL }} ${{ secrets.FLUX_LICENSE_KEY }}
+
+      - name: Start PR Summary
+        run: echo "Weekly dependency updates. Merge once the tests pass." > "$RUNNER_TEMP/summary.md"
+
+      - name: Update Composer Packages
+        run: |
+          composer update --no-install --no-interaction --no-scripts 2>&1 | tee "$RUNNER_TEMP/composer.log"
+
+          {
+            echo
+            echo "### Composer"
+            grep -E '^\s+- (Upgrading|Downgrading|Locking|Removing)' "$RUNNER_TEMP/composer.log" \
+              | sed -E 's/^\s+- //' \
+              | sed -E 's/^Locking ([^ ]+) \((.*)\)$/- `\1` \2 (new)/' \
+              | sed -E 's/^Removing ([^ ]+) \((.*)\)$/- `\1` \2 (removed)/' \
+              | sed -E 's/^(Upgrading|Downgrading) ([^ ]+) \((.*)\)$/- `\2` \3/' \
+              | sed 's/ => / to /' \
+              || echo "No changes."
+          } >> "$RUNNER_TEMP/summary.md"
+
+      - name: Update npm Packages
+        run: |
+          cp package-lock.json "$RUNNER_TEMP/package-lock.before.json"
+          npm update --package-lock-only --no-audit --no-fund
+
+          {
+            echo
+            echo "### npm"
+            node -e '
+              const [before, after] = process.argv.slice(1).map((file) => require(file).packages);
+              const changed = Object.keys(after).filter((path) => path && before[path]?.version !== after[path].version);
+              const direct = Object.keys({ ...after[""].dependencies, ...after[""].devDependencies });
+              const lines = direct
+                .map((name) => [name, before[`node_modules/${name}`]?.version, after[`node_modules/${name}`]?.version])
+                .filter(([, from, to]) => from !== to)
+                .map(([name, from, to]) => `- \`${name}\` ${from} to ${to}`);
+              const indirect = changed.length - lines.length;
+              if (indirect > 0) lines.push(`- ${indirect} indirect package(s) updated in the lock file`);
+              console.log(lines.length ? lines.join("\n") : "No changes.");
+            ' "$RUNNER_TEMP/package-lock.before.json" "$PWD/package-lock.json"
+          } >> "$RUNNER_TEMP/summary.md"
+
+      - name: Update GitHub Actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          changes=$(.github/scripts/bump-actions.sh)
+
+          {
+            echo
+            echo "### GitHub Actions"
+            echo "${changes:-No changes.}"
+          } >> "$RUNNER_TEMP/summary.md"
+
+      - name: Open or Update Pull Request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.DEPENDENCY_UPDATES_TOKEN }}
+          branch: chore/bump-dependencies
+          base: master
+          delete-branch: true
+          commit-message: 'chore: bump dependencies'
+          title: 'chore: bump dependencies'
+          body-path: ${{ runner.temp }}/summary.md
+          labels: dependencies
