@@ -1,3 +1,5 @@
+@blaze(fold: true)
+
 <div {{ $attributes->merge(['class' => 'rounded-xl border border-purple-200 bg-purple-50 p-6 text-center']) }}>
     <i class="fa fa-solid fa-star text-2xl text-purple-400"></i>
 

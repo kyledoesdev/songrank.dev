@@ -79,7 +79,7 @@
                 @foreach ($tierlist->placementTiers() as $tier)
                     <div class="flex items-stretch rounded-lg overflow-hidden border border-zinc-200" wire:key="tier-{{ $tier->getKey() }}">
                         <div
-                            class="w-16 sm:w-24 shrink-0 flex items-center justify-center p-2 text-zinc-800 font-bold"
+                            class="w-16 sm:w-24 shrink-0 flex items-center justify-center p-2 tier-label"
                             style="background-color: {{ $tier->color }}"
                         >
                             {{ $tier->name }}

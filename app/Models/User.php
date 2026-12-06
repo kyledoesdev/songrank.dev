@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UI\Appearance;
 use App\Models\Concerns\HasCrateAllowance;
 use App\Models\Concerns\HasRankingAllowance;
 use App\Models\Concerns\HasReviewAllowance;
@@ -99,6 +100,11 @@ class User extends Authenticatable implements CanComment, FilamentUser
     public function preferences(): HasOne
     {
         return $this->hasOne(UserPreference::class);
+    }
+
+    public function appearance(): Appearance
+    {
+        return $this->preferences->appearance ?? Appearance::LIGHT;
     }
 
     public function reviews(): HasMany

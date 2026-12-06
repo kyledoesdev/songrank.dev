@@ -1,3 +1,5 @@
+@use('App\Enums\UI\Appearance')
+
 @props([
     'code',
     'heading',
@@ -13,10 +15,12 @@
     $isLivewireRequest = request()->hasHeader('X-Livewire');
 
     $homeRoute = auth()->check() ? route('dashboard') : route('welcome');
+
+    $appearance = auth()->user()?->appearance() ?? Appearance::LIGHT;
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $appearance->value }}">
     <head>
         <meta charset="utf-8">
         <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -40,7 +44,7 @@
         <main class="flex-1" id="app">
             <div class="container mx-auto p-4">
                 @unless ($isLivewireRequest)
-                    <livewire:navigation />
+                    <livewire:navigation.bar />
                 @endunless
 
                 <div class="flex justify-center mt-4">

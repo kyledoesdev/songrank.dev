@@ -1,3 +1,5 @@
+@blaze(fold: true)
+
 @props([
     'text',
     'icon' => 'fas fa-question-circle',

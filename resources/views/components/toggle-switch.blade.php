@@ -1,3 +1,5 @@
+@blaze(fold: true)
+
 @props(['disabled' => false])
 
 <label class="inline-flex items-center gap-2 {{ $disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer' }}">

@@ -40,7 +40,7 @@
             @foreach ($tiers as $tier)
                 <div class="flex items-stretch rounded-lg overflow-hidden border border-zinc-200" wire:key="tier-{{ $tier->getKey() }}">
                     <div
-                        class="w-20 sm:w-28 shrink-0 flex items-center justify-center p-2 text-zinc-800 font-bold text-center break-words leading-tight"
+                        class="w-20 sm:w-28 shrink-0 flex items-center justify-center p-2 tier-label text-center break-words leading-tight"
                         style="background-color: {{ $tier->color }}"
                     >
                         {{ $tier->name }}

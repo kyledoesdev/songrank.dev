@@ -1,3 +1,9 @@
+@use('App\Enums\UI\Appearance')
+
+{{-- The landing page keeps its light look until its redesign gives it a dark one --}}
+@php
+    $appearance = Route::is('welcome') ? Appearance::LIGHT : (auth()->user()?->appearance() ?? Appearance::LIGHT);
+@endphp
 <!--
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -8,7 +14,7 @@
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 -->
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $appearance->value }}">
     <head>
         <meta charset="utf-8">
         <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -36,7 +42,7 @@
                 
                 {{-- TODO - this sucks --}}
                 @if (! in_array(Route::currentRouteName(), ['welcome']))
-                    <livewire:navigation />
+                    <livewire:navigation.bar />
                 @endif
 
                 {{ $slot }}

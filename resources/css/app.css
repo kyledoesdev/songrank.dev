@@ -11,6 +11,13 @@
 @theme {
     --font-sans: 'Inter', 'Popins', sans-serif; /* 'Fredoka',  */
     --font-script: 'Pacifico', cursive;
+
+    /* Fixed colors for text and fills on colored buttons and medals, which look the same in both appearances */
+    --color-ink: oklch(27.4% 0.006 286.033);
+    --color-silver: oklch(86.9% 0.022 252.894);
+
+    /* The footer, and every card in dark mode */
+    --color-night: oklch(31% 0.02 264);
 }
 
 @import '../../vendor/spatie/laravel-comments-livewire/resources/dist/comments.css';
@@ -23,6 +30,7 @@
 @import './components/layout.css';
 @import './components/notification_bell.css';
 @import './components/flux.css';
+@import './components/dark-mode.css';
 
 /*
   The default border color has changed to `currentColor` in Tailwind CSS v4,

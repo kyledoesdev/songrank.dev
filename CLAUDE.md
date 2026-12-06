@@ -61,6 +61,10 @@ The **Catalog** sits on top of all three: each user files their own rankings, ti
 
 Developer-only routes use `IsDeveloper` from `kyledoesdev/essentials`.
 
+### Blaze
+
+`AppServiceProvider::configureBlaze()` compiles every view in `resources/views/components` (emails excepted). `@blaze(fold: true)` goes further and renders a component into its parent at compile time, so only mark a component that never reads the request: no `auth()`, `@auth`, `Route::currentRouteName()`, `now()`, session or errors. Blaze skips the fold on its own at any call site that passes a prop dynamically, so a component whose props are always models gains nothing from it. `memo` caches output per request for identical props and only pays off for a component drawn many times with the same scalar props; nothing here qualifies today.
+
 The show routes (`/rank/{id}`, `/tierlist/{id}`, `/review/{id}`) are public because a finished, public list is meant to be shared; the component decides who may actually see each record (`canBeSeen()`), and serves the sorting process itself to an owner whose list is not finished yet. Crate pages (`/catalog/{id}`) are the exception: they sit behind auth, and `Crate::canBeSeen()` keeps each one to its owner.
 
 ### Action Pattern
@@ -92,7 +96,7 @@ The primary UI layer. Each page is a Livewire component in `app/Livewire/`:
 - `Explorer`, with `Explorer/RankingsFeed`, `Explorer/TierlistsFeed` and `Explorer/ReviewsFeed` — browse public records. The three feeds share `Livewire/Concerns/HasInfiniteFeed`
 - `Ranking/Ranking`, `Ranking/EditRanking`, `Tierlist/TierlistShow`, `Tierlist/EditTierlist` — view and manage one record
 - `Catalog/Catalog` and `Catalog/CrateShow` — the catalog and one crate's page, sharing `Catalog/Concerns/HasCrateList`. `Catalog/CrateSettings` is a crate's cog popover, `Catalog/AddToCrateModal` files records from inside a crate, and `Catalog/CratePicker` files one record into crates from its setup form or its finished show page. `Catalog/CatalogModal` is the read-only catalog a profile opens
-- `Profile/Profile`, `Profile/Settings`, `Billing/Billing`, `Navigation`, `Notifications/ShowAll`
+- `Profile/Profile`, `Profile/Settings`, `Billing/Billing`, `Navigation/Bar` (with `Navigation/AppearanceToggle`), `Notifications/ShowAll`
 
 Shared behaviour lives in traits rather than base classes: `Livewire/Concerns/InteractsWithAlerts` centralizes flash messaging for every component (see **Alerts** below), and per-domain concerns sit in `SongRank/Concerns/` (`HasTrackList`, `HasRankingForm`, `HasSetupFlashErrors`) `Tierlist/Concerns/` (`HasEntryBank`, `HasTierlistForm`, `HasTierlistFlashErrors`) `Reviews/Concerns/` (`HasReviewSubject`, `HasReviewForm`, `HasReviewFlashErrors`) and `Catalog/Concerns/` (`HasCrateList`, `FilesIntoCrates`). Form objects are in `Livewire/Forms/`, and shared markup in `resources/views/livewire/{song-rank,tierlist}/setup/partials/`.
 
@@ -103,7 +107,17 @@ Two separate things, deliberately not merged:
 - **`Livewire/Concerns/InteractsWithAlerts` is sweetalert2.** `flash()` and `confirmAction()` encode a payload and hand it to `resources/js/alerts.js` through `$this->js()`. A confirm calls back into the asking component by Livewire id. Its confirm button is primary purple, except a delete, which passes `destructive: true` (to `confirmAction()` or to an inline `window.confirm({...})`) for the red `btn-danger` one; `alerts.js` owns the button classes, so a caller never styles them. This is the dialog system; leave it alone.
 - **Session flashes are Flux toasts.** `App\Livewire\SessionToasts` is mounted once in the layout and raises a toast from `mount()` for `session('success')` and the error bag. `Flux::toast()` needs a live Livewire component to dispatch from, which a full page load otherwise has nowhere to find.
 
-Flux is installed for toasts and the review editor only. Nav, cards, buttons, inputs, dialogs and theming stay homegrown. Flux's dark theme is gated behind a `.dark` class the layout pins off, because this app is light only.
+Flux is installed for toasts, the review editor and the appearance toggle only. Nav, cards, buttons, inputs, dialogs and theming stay homegrown.
+
+### Dark Mode
+
+A signed-in user picks light or dark with `Livewire/Navigation/AppearanceToggle`, which sits above Logout in the nav and in the Preferences card on the settings page. It saves to `user_preferences.appearance` as `App\Enums\UI\Appearance`, and every toggle on the page follows the others through an `appearance-updated` event. The layout renders the choice as `data-theme` on `<html>`, so there is no flash on load. Guests are always light, and so is the landing page (`welcome`) for everyone until its redesign gives it a dark look.
+
+- **There are no `dark:` classes, and none should be added.** `resources/css/components/dark-mode.css` swaps the palette under `[data-theme='dark']`: the gray, zinc and slate scales run backwards, pale color tints (50 to 200) become dark tints and dark text shades (600 to 900) lighten. A view written with light classes comes out dark on its own. A new color family used for tints or text needs adding there.
+- `bg-white` means the card surface in dark mode; `text-white` inside it stays white.
+- Anything dark in both modes (tooltips, the footer, text on colored buttons) uses `ink`, `silver` or `black`/`white` with opacity, because those never flip. A neutral like `bg-zinc-800` would turn light.
+- Flux's own `.dark` stays pinned off (`applyAppearance('light')` in the layout). Its light styles read the same palette and flip with everything else; turning `.dark` on as well would flip them twice.
+- The gradient background is plain rgba and is the same in both modes.
 
 ### Key Models and Relationships
 

@@ -24,7 +24,7 @@
             <template x-teleport="body">
                 <span
                     x-anchor.top.offset.6="badge"
-                    class="z-50 pointer-events-none whitespace-nowrap rounded-md bg-zinc-800 px-2 py-1 text-xs font-medium text-white shadow-lg"
+                    class="z-50 pointer-events-none whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs font-medium text-white shadow-lg"
                     role="tooltip"
                 >
                     {{ $label }}

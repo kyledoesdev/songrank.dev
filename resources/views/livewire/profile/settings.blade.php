@@ -33,6 +33,11 @@
                 </x-card.header>
 
                 <div class="p-4 space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Appearance</label>
+                        <livewire:navigation.appearance-toggle :with-labels="true" />
+                    </div>
+
                     <div class="group">
                         <label class="block text-sm font-medium text-slate-700 mb-2">Newsletter Emails</label>
                         <div class="relative">

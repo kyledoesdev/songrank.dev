@@ -52,23 +52,23 @@
 
 /* Buttons */
 @utility btn-primary {
-    @apply rounded-md shadow-md bg-purple-400 hover:bg-purple-500 text-zinc-800 mx-1 my-2 py-1 px-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
+    @apply rounded-md shadow-md bg-purple-400 hover:bg-purple-500 text-ink mx-1 my-2 py-1 px-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @utility btn-secondary {
-    @apply rounded-md shadow-md bg-green-300 hover:bg-green-400 mx-1 my-2 py-1 px-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
+    @apply rounded-md shadow-md bg-green-300 hover:bg-green-400 text-ink mx-1 my-2 py-1 px-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @utility btn-helper {
-    @apply rounded-md shadow-md bg-blue-300 hover:bg-blue-400 mx-1 my-2 py-1 px-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
+    @apply rounded-md shadow-md bg-blue-300 hover:bg-blue-400 text-ink mx-1 my-2 py-1 px-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @utility btn-accent {
-    @apply rounded-md shadow-md bg-amber-300 hover:bg-amber-400 text-zinc-800 mx-1 my-2 py-1 px-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
+    @apply rounded-md shadow-md bg-amber-300 hover:bg-amber-400 text-ink mx-1 my-2 py-1 px-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @utility btn-danger {
-    @apply rounded-md shadow-md bg-red-400 hover:bg-red-500 text-zinc-800 mx-1 my-2 py-1 px-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
+    @apply rounded-md shadow-md bg-red-400 hover:bg-red-500 text-ink mx-1 my-2 py-1 px-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @utility btn-animated {
@@ -77,13 +77,18 @@
     animation: gradientAnimation 20s linear infinite;
 }
 
+/* Tier lists */
+@utility tier-label {
+    @apply font-bold text-zinc-800;
+}
+
 /* Medals */
 @utility medal-gold {
-    @apply bg-amber-400 text-zinc-800;
+    @apply bg-amber-400 text-ink;
 }
 
 @utility medal-silver {
-    @apply bg-slate-300 text-zinc-800;
+    @apply bg-silver text-ink;
 }
 
 @utility medal-bronze {
