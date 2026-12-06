@@ -274,6 +274,8 @@ A test passes or fails on behaviour, never on wording. Prefer, in order: **state
 - `composer install` needs the `SPATIE_LICENSE_EMAIL` / `SPATIE_LICENSE_KEY` and `FLUX_LICENSE_EMAIL` / `FLUX_LICENSE_KEY` secrets for Composer auth against satis.spatie.be and composer.fluxui.dev
 - Builds Vite assets and installs Playwright browsers, then runs `php vendor/bin/pest --parallel` against SQLite
 
+`.github/workflows/dependency-updates.yml` runs Mondays at 09:00 UTC (and by hand from the Actions tab). It updates Composer and npm within their constraints, moves GitHub Actions to their newest major version (`.github/scripts/bump-actions.sh`), and opens or refreshes one PR from `chore/bump-dependencies`. There is no Dependabot config on purpose. It pushes with the `DEPENDENCY_UPDATES_TOKEN` secret, a fine-grained PAT, because a PR opened with the default `GITHUB_TOKEN` never triggers `tests.yml`.
+
 ## Environment Setup
 
 Copy `.env.example` to `.env` — it documents each group inline. The essentials:
