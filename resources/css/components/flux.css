@@ -27,3 +27,7 @@
 [data-flux-editor] [data-slot='content'] pre > code {
     @apply text-zinc-900!;
 }
+
+[data-theme='dark'] [data-flux-radio-segmented][data-checked] {
+    --color-white: var(--dark-300);
+}

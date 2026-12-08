@@ -9,7 +9,7 @@
     @forelse ($tierlist->tiers as $tier)
         <div class="flex items-stretch rounded overflow-hidden">
             <div
-                class="{{ $label }} shrink-0 flex items-center justify-center font-bold text-zinc-800"
+                class="{{ $label }} shrink-0 flex items-center justify-center tier-label"
                 style="background-color: {{ $tier->color }}"
             >
                 {{ Str::limit($tier->name, 2, '') }}

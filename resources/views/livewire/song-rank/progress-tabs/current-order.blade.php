@@ -39,7 +39,7 @@
                 <div class="space-y-1">
                     @foreach($best_order['songs'] as $index => $song)
                         <div class="flex items-center gap-2 p-2 rounded bg-white border border-gray-100">
-                            <span class="w-6 h-6 flex items-center justify-center bg-gray-700 text-white text-xs font-bold rounded flex-shrink-0">
+                            <span class="w-6 h-6 flex items-center justify-center bg-ink text-white text-xs font-bold rounded flex-shrink-0">
                                 {{ $index + 1 }}
                             </span>
                             <div class="flex-1 min-w-0">

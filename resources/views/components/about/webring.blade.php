@@ -1,3 +1,5 @@
+@blaze(fold: true)
+
 <section class="pb-16 px-4">
     <div class="max-w-4xl mx-auto">
         <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-6 border border-white/20 shadow-lg">

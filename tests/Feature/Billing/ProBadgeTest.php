@@ -3,7 +3,7 @@
 use App\Livewire\Explorer\RankingsFeed;
 use App\Livewire\Explorer\TierlistsFeed;
 use App\Livewire\Leaderboards;
-use App\Livewire\Navigation;
+use App\Livewire\Navigation\Bar as NavigationBar;
 use App\Models\ProLicense;
 use App\Models\User;
 use Illuminate\Support\Facades\Blade;
@@ -130,13 +130,13 @@ describe('the leaderboards', function () {
 describe('the navigation', function () {
     it('shows a pro member their own badge', function () {
         Livewire::actingAs(proUser())
-            ->test(Navigation::class)
+            ->test(NavigationBar::class)
             ->assertSee('data-pro-badge', false);
     });
 
     it('shows a free member none', function () {
         Livewire::actingAs(User::factory()->createOne())
-            ->test(Navigation::class)
+            ->test(NavigationBar::class)
             ->assertDontSee('data-pro-badge', false);
     });
 });

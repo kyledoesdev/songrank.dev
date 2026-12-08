@@ -107,7 +107,7 @@
                                     wire:key="locked-tier-{{ $tier->getKey() }}"
                                 >
                                     <div
-                                        class="w-16 sm:w-24 shrink-0 flex items-center justify-center p-2 text-zinc-800 font-bold"
+                                        class="w-16 sm:w-24 shrink-0 flex items-center justify-center p-2 tier-label"
                                         style="background-color: {{ $tier->color }}"
                                     >
                                         {{ $tier->name }}
@@ -131,7 +131,7 @@
                             <div
                                 x-show="showTooltip"
                                 x-transition
-                                class="bg-zinc-800 text-white text-xs rounded-lg px-3 py-2 shadow-lg"
+                                class="bg-ink text-white text-xs rounded-lg px-3 py-2 shadow-lg"
                             >
                                 <i class="fa fa-solid fa-lock mr-1"></i>
                                 Upgrade to {{ config('app.name') }} Pro to edit your completed tier list

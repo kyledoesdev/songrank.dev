@@ -2,7 +2,7 @@
 
 use App\Enums\ReviewType;
 use App\Livewire\Leaderboards;
-use App\Livewire\Navigation;
+use App\Livewire\Navigation\Bar as NavigationBar;
 use App\Models\Album;
 use App\Models\Artist;
 use App\Models\Playlist;
@@ -43,7 +43,7 @@ describe('page access', function () {
     });
 
     test('guests see the leaderboards link in the navigation', function () {
-        Livewire::test(Navigation::class)->assertSee(route('leaderboards'), escape: false);
+        Livewire::test(NavigationBar::class)->assertSee(route('leaderboards'), escape: false);
     });
 });
 

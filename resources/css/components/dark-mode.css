@@ -1,0 +1,214 @@
+/*
+  Dark mode swaps the palette, not the markup. Under data-theme="dark" the
+  neutral scales run backwards (gray-50 is a dark surface, gray-800 is light
+  text) and each color's pale tints become dark tints, so the light classes
+  every view already uses come out dark without a single dark: variant.
+
+  Flux is left in its light appearance on purpose: its light styles are built
+  from the same palette, so they flip with everything else. Turning on Flux's
+  own .dark as well would flip them twice.
+
+  The gradient background is plain rgba and never reads the palette.
+*/
+
+[data-theme='dark'] {
+    color-scheme: dark;
+
+    --dark-surface: var(--color-night);
+
+    --dark-50: oklch(34% 0.02 264);
+    --dark-100: oklch(37% 0.02 264);
+    --dark-200: oklch(42% 0.02 264);
+    --dark-300: oklch(49% 0.018 264);
+    --dark-400: oklch(63% 0.016 264);
+    --dark-500: oklch(72% 0.014 264);
+    --dark-600: oklch(79% 0.012 264);
+    --dark-700: oklch(86% 0.008 264);
+    --dark-800: oklch(93% 0.005 264);
+    --dark-900: oklch(96% 0.004 264);
+    --dark-950: oklch(98% 0.002 264);
+
+    --color-gray-50: var(--dark-50);
+    --color-gray-100: var(--dark-100);
+    --color-gray-200: var(--dark-200);
+    --color-gray-300: var(--dark-300);
+    --color-gray-400: var(--dark-400);
+    --color-gray-500: var(--dark-500);
+    --color-gray-600: var(--dark-600);
+    --color-gray-700: var(--dark-700);
+    --color-gray-800: var(--dark-800);
+    --color-gray-900: var(--dark-900);
+    --color-gray-950: var(--dark-950);
+
+    --color-zinc-50: var(--dark-50);
+    --color-zinc-100: var(--dark-100);
+    --color-zinc-200: var(--dark-200);
+    --color-zinc-300: var(--dark-300);
+    --color-zinc-400: var(--dark-400);
+    --color-zinc-500: var(--dark-500);
+    --color-zinc-600: var(--dark-600);
+    --color-zinc-700: var(--dark-700);
+    --color-zinc-800: var(--dark-800);
+    --color-zinc-900: var(--dark-900);
+    --color-zinc-950: var(--dark-950);
+
+    --color-slate-50: var(--dark-50);
+    --color-slate-100: var(--dark-100);
+    --color-slate-200: var(--dark-200);
+    --color-slate-300: var(--dark-300);
+    --color-slate-400: var(--dark-400);
+    --color-slate-500: var(--dark-500);
+    --color-slate-600: var(--dark-600);
+    --color-slate-700: var(--dark-700);
+    --color-slate-800: var(--dark-800);
+    --color-slate-900: var(--dark-900);
+    --color-slate-950: var(--dark-950);
+
+    /*
+      Colors keep their 300 to 500 shades, so buttons and fills look the same in
+      both modes. Pale tints (50 to 200) become that color mixed into the card,
+      and dark text shades (600 to 900) lighten so they read on it.
+    */
+    --color-purple-50: color-mix(in oklab, var(--color-purple-500) 14%, var(--dark-surface));
+    --color-purple-100: color-mix(in oklab, var(--color-purple-500) 24%, var(--dark-surface));
+    --color-purple-200: color-mix(in oklab, var(--color-purple-500) 36%, var(--dark-surface));
+    --color-purple-600: var(--color-purple-400);
+    --color-purple-700: var(--color-purple-300);
+    --color-purple-800: color-mix(in oklab, var(--color-purple-300) 60%, white);
+    --color-purple-900: color-mix(in oklab, var(--color-purple-300) 40%, white);
+
+    --color-blue-50: color-mix(in oklab, var(--color-blue-500) 14%, var(--dark-surface));
+    --color-blue-100: color-mix(in oklab, var(--color-blue-500) 24%, var(--dark-surface));
+    --color-blue-200: color-mix(in oklab, var(--color-blue-500) 36%, var(--dark-surface));
+    --color-blue-600: var(--color-blue-400);
+    --color-blue-700: var(--color-blue-300);
+    --color-blue-800: color-mix(in oklab, var(--color-blue-300) 60%, white);
+    --color-blue-900: color-mix(in oklab, var(--color-blue-300) 40%, white);
+
+    --color-green-50: color-mix(in oklab, var(--color-green-500) 14%, var(--dark-surface));
+    --color-green-100: color-mix(in oklab, var(--color-green-500) 24%, var(--dark-surface));
+    --color-green-200: color-mix(in oklab, var(--color-green-500) 36%, var(--dark-surface));
+    --color-green-600: var(--color-green-400);
+    --color-green-700: var(--color-green-300);
+    --color-green-800: color-mix(in oklab, var(--color-green-300) 60%, white);
+    --color-green-900: color-mix(in oklab, var(--color-green-300) 40%, white);
+
+    --color-red-50: color-mix(in oklab, var(--color-red-500) 14%, var(--dark-surface));
+    --color-red-100: color-mix(in oklab, var(--color-red-500) 24%, var(--dark-surface));
+    --color-red-200: color-mix(in oklab, var(--color-red-500) 36%, var(--dark-surface));
+    --color-red-600: var(--color-red-400);
+    --color-red-700: var(--color-red-300);
+    --color-red-800: color-mix(in oklab, var(--color-red-300) 60%, white);
+    --color-red-900: color-mix(in oklab, var(--color-red-300) 40%, white);
+
+    --color-amber-50: color-mix(in oklab, var(--color-amber-500) 14%, var(--dark-surface));
+    --color-amber-100: color-mix(in oklab, var(--color-amber-500) 24%, var(--dark-surface));
+    --color-amber-200: color-mix(in oklab, var(--color-amber-500) 36%, var(--dark-surface));
+    --color-amber-600: var(--color-amber-400);
+    --color-amber-700: var(--color-amber-300);
+    --color-amber-800: color-mix(in oklab, var(--color-amber-300) 60%, white);
+    --color-amber-900: color-mix(in oklab, var(--color-amber-300) 40%, white);
+
+    --color-yellow-50: color-mix(in oklab, var(--color-yellow-500) 14%, var(--dark-surface));
+    --color-yellow-100: color-mix(in oklab, var(--color-yellow-500) 24%, var(--dark-surface));
+    --color-yellow-200: color-mix(in oklab, var(--color-yellow-500) 36%, var(--dark-surface));
+    --color-yellow-600: var(--color-yellow-400);
+    --color-yellow-700: var(--color-yellow-300);
+    --color-yellow-800: color-mix(in oklab, var(--color-yellow-300) 60%, white);
+    --color-yellow-900: color-mix(in oklab, var(--color-yellow-300) 40%, white);
+}
+
+/*
+  White is both a surface and a text color. On a white surface (bg-white, or a
+  variant like hover:bg-white) it means the card; text inside that surface
+  asking for white gets real white back. Translucent white (bg-white/20) is
+  left alone, since it only lightens the gradient behind it. Flux markup
+  carries dark: classes that never apply here (its .dark stays off), so
+  those don't count as asking for white.
+*/
+[data-theme='dark'] :is(.bg-white, [class*=':bg-white '], [class$=':bg-white']) {
+    --color-white: var(--dark-surface);
+}
+
+[data-theme='dark'] :is(.bg-white, [class*=':bg-white '], [class$=':bg-white']) [class*='text-white']:not([class*='dark:']) {
+    --color-white: #fff;
+}
+
+/*
+  In light mode a card inside a card stands apart by its shadow, which barely
+  shows on a dark page. Here the inner one gets an outline instead; an outline
+  takes no space, so nothing shifts.
+*/
+[data-theme='dark'] :is(.bg-white, [class*=':bg-white '], [class$=':bg-white']) :is(.bg-white, [class*=':bg-white '], [class$=':bg-white']) {
+    outline: 1px solid var(--dark-300);
+    outline-offset: -1px;
+}
+
+/*
+  A tier's color is the owner's pick, usually a pastel. Its label goes pure
+  white, with a soft shadow so it still reads on the palest of them.
+*/
+[data-theme='dark'] .tier-label {
+    color: #fff;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
+}
+
+/* The typography plugin writes its grays as values, so point it at its own inverted set */
+[data-theme='dark'] .prose {
+    --tw-prose-body: var(--tw-prose-invert-body);
+    --tw-prose-headings: var(--tw-prose-invert-headings);
+    --tw-prose-lead: var(--tw-prose-invert-lead);
+    --tw-prose-links: var(--tw-prose-invert-links);
+    --tw-prose-bold: var(--tw-prose-invert-bold);
+    --tw-prose-counters: var(--tw-prose-invert-counters);
+    --tw-prose-bullets: var(--tw-prose-invert-bullets);
+    --tw-prose-hr: var(--tw-prose-invert-hr);
+    --tw-prose-quotes: var(--tw-prose-invert-quotes);
+    --tw-prose-quote-borders: var(--tw-prose-invert-quote-borders);
+    --tw-prose-captions: var(--tw-prose-invert-captions);
+    --tw-prose-kbd: var(--tw-prose-invert-kbd);
+    --tw-prose-kbd-shadows: var(--tw-prose-invert-kbd-shadows);
+    --tw-prose-code: var(--tw-prose-invert-code);
+    --tw-prose-pre-code: var(--tw-prose-invert-pre-code);
+    --tw-prose-pre-bg: var(--tw-prose-invert-pre-bg);
+    --tw-prose-th-borders: var(--tw-prose-invert-th-borders);
+    --tw-prose-td-borders: var(--tw-prose-invert-td-borders);
+}
+
+/* Spatie Comments draws from its own variables, so point them at the dark grays */
+[data-theme='dark'] {
+    --comments-color-background: var(--dark-surface);
+    --comments-color-background-nested: var(--dark-surface);
+    --comments-color-background-paper: var(--dark-50);
+    --comments-color-background-info: var(--color-purple-100);
+    --comments-color-reaction: var(--dark-100);
+    --comments-color-reaction-hover: var(--dark-200);
+    --comments-color-reacted: rgb(129 140 248 / 0.25);
+    --comments-color-reacted-hover: rgb(129 140 248 / 0.4);
+    --comments-color-border: var(--dark-300);
+    --comments-color-text: var(--dark-800);
+    --comments-color-text-dimmed: var(--dark-500);
+    --comments-color-accent: rgb(99 102 241);
+    --comments-color-accent-hover: rgb(99 102 241 / 0.8);
+    --comments-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+    --coments-autocomplete-hover: rgb(129 140 248 / 0.25);
+    --coments-autocomplete-active: rgb(129 140 248 / 0.4);
+}
+
+[data-theme='dark'] :is(.comments-textarea, .comments-placeholder) {
+    background-color: var(--dark-50);
+    color: var(--dark-800);
+}
+
+[data-theme='dark'] :is(.comments-textarea, .comments-placeholder)::placeholder {
+    color: var(--dark-500);
+}
+
+[data-theme='dark'] .swal2-popup {
+    background: var(--dark-surface);
+    color: var(--dark-700);
+}
+
+[data-theme='dark'] :is(.swal2-title, .swal2-html-container) {
+    color: inherit;
+}

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CatalogSort;
+use App\Enums\UI\Appearance;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,11 +20,13 @@ class UserPreference extends Model
         'enabled_comment_mentions',
         'catalog_sort',
         'catalog_is_public',
+        'appearance',
     ];
 
     protected $attributes = [
         'catalog_sort' => 'alphabetical',
         'catalog_is_public' => false,
+        'appearance' => 'light',
     ];
 
     protected function casts(): array
@@ -33,6 +36,7 @@ class UserPreference extends Model
             'enabled_comment_mentions' => 'boolean',
             'catalog_sort' => CatalogSort::class,
             'catalog_is_public' => 'boolean',
+            'appearance' => Appearance::class,
         ];
     }
 

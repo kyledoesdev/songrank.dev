@@ -3,7 +3,7 @@
 use App\Livewire\Catalog\Catalog;
 use App\Livewire\Catalog\CrateShow;
 use App\Livewire\Dashboard\InProgress;
-use App\Livewire\Navigation;
+use App\Livewire\Navigation\Bar as NavigationBar;
 use App\Models\Artist;
 use App\Models\Crate;
 use App\Models\CrateItem;
@@ -45,12 +45,12 @@ describe('who can open the catalog', function () {
 describe('getting to the catalog', function () {
     it('is in the nav for anyone signed in', function () {
         Livewire::actingAs(User::factory()->createOne())
-            ->test(Navigation::class)
+            ->test(NavigationBar::class)
             ->assertSee(route('catalog'), escape: false);
     });
 
     it('is not in the nav for a guest', function () {
-        Livewire::test(Navigation::class)
+        Livewire::test(NavigationBar::class)
             ->assertDontSee(route('catalog'), escape: false);
     });
 

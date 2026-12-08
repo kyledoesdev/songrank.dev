@@ -86,6 +86,9 @@
                             </p>
                         </div>
                     </div>
+                    <div class="px-3 pb-3">
+                        <livewire:navigation.appearance-toggle />
+                    </div>
                     <a href="{{ route('logout') }}" class="flex items-center px-3 py-2 text-sm font-medium text-red-600 rounded-md hover:bg-red-50">
                         <i class="fa fa-sign-out-alt mr-3"></i>
                         Logout
@@ -195,6 +198,9 @@
                                         Settings
                                     </a>
                                 @endif
+                                <div class="px-3 py-2 border-t border-gray-100">
+                                    <livewire:navigation.appearance-toggle />
+                                </div>
                                 <a href="{{ route('logout') }}" class="flex items-center gap-2 w-full first-of-type:rounded-t-md last-of-type:rounded-b-md px-4 py-2.5 text-left text-sm hover:bg-gray-50 disabled:text-gray-500">
                                     <i class="fa fa-solid fa-sign-out-alt"></i>
                                     Logout
