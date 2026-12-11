@@ -26,7 +26,7 @@ final class GetPlaylistTracks
                 'Content-Type' => 'application/json',
             ])->get("https://api.spotify.com/v1/playlists/{$playlistId}");
 
-            if ($response->status() === 400) {
+            if ($response->failed()) {
                 return null;
             }
 
@@ -57,6 +57,7 @@ final class GetPlaylistTracks
                             $artistName = data_get($track, 'artists.0.name') ?? 'Unknown';
                             $trackName = $track['name'] ?? 'Unknown';
                             $deletedTracks[] = $artistName !== 'Unknown' ? "{$artistName} - {$trackName}" : $trackName;
+
                             return;
                         }
 

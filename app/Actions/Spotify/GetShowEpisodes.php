@@ -26,7 +26,7 @@ final class GetShowEpisodes
                 'Content-Type' => 'application/json',
             ])->get("https://api.spotify.com/v1/shows/{$showId}");
 
-            if ($response->status() === 400) {
+            if ($response->failed()) {
                 return null;
             }
 

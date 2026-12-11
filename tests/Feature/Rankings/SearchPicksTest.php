@@ -8,6 +8,7 @@ use App\Models\ApplicationDashboard;
 use App\Models\SearchedEntity;
 use App\Models\SearchPick;
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
@@ -89,6 +90,39 @@ describe('picking a playlist or a show', function () {
             ->call('search');
 
         expect(SearchPick::query()->exists())->toBeFalse();
+    });
+
+    it('counts nothing for a playlist spotify will not serve', function (int $status) {
+        Http::fake([
+            'https://accounts.spotify.com/*' => Http::response(['access_token' => 'fresh-token']),
+            'https://api.spotify.com/v1/playlists/*' => Http::response(['error' => ['status' => $status]], $status),
+        ]);
+
+        $setup = Livewire::actingAs(User::factory()->createOne())
+            ->test(PlaylistSetup::class)
+            ->set('searchTerm', 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M')
+            ->call('search')
+            ->assertSet('selectedPlaylist', []);
+
+        expect(alertsFrom($setup)->sole())->icon->toBe('error');
+        expect(SearchPick::query()->exists())->toBeFalse()
+            ->and(SearchedEntity::query()->exists())->toBeFalse();
+    })->with([403, 404, 429]);
+
+    it('counts nothing for a show spotify will not serve', function () {
+        Http::fake([
+            'https://accounts.spotify.com/*' => Http::response(['access_token' => 'fresh-token']),
+            'https://api.spotify.com/v1/shows/*' => Http::response(['error' => ['status' => 404]], 404),
+        ]);
+
+        Livewire::actingAs(User::factory()->createOne())
+            ->test(ShowSetup::class)
+            ->set('searchTerm', 'https://open.spotify.com/show/song-exploder-id')
+            ->call('search')
+            ->assertSet('selectedShow', []);
+
+        expect(SearchPick::query()->exists())->toBeFalse()
+            ->and(SearchedEntity::query()->exists())->toBeFalse();
     });
 });
 
