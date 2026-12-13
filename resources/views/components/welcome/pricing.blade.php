@@ -1,13 +1,13 @@
 @props(['content', 'features'])
 
-<section id="pricing" class="py-16 px-4 scroll-mt-4">
+<section id="pricing" class="py-10 md:py-16 px-4 scroll-mt-4">
     <div class="max-w-5xl mx-auto">
-        <div class="text-center mb-8">
+        <div class="text-center mb-6 md:mb-8">
             <h2 class="text-3xl md:text-4xl font-bold text-gray-900">{{ $content->get('pricing-title') }}</h2>
-            <p class="mt-3 text-lg text-gray-800/60">{{ $content->get('pricing-subtitle') }}</p>
+            <p class="mt-2 md:mt-3 text-base md:text-lg text-gray-800/60">{{ $content->get('pricing-subtitle') }}</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch" data-theme="{{ (auth()->user()?->appearance() ?? App\Enums\UI\Appearance::LIGHT)->value }}">
             <x-plans.card :plan="App\Enums\Billing\Plan::FREE" :features="$features->get('free', collect())">
                 <x-slot:action>
                     <a href="{{ auth()->check() ? route('dashboard') : route('spotify.login') }}" class="btn-secondary w-full mx-0 my-0 py-3 inline-flex items-center justify-center gap-2 font-semibold text-zinc-800">

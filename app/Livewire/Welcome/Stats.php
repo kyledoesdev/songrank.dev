@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Welcome;
 
+use App\Enums\UI\Appearance;
 use App\Models\LandingPageContent;
 use App\Models\Playlist;
 use App\Models\Ranking;
@@ -67,10 +68,10 @@ class Stats extends Component
         $stats = collect([
             ['value' => self::getUserCount(), 'label' => $content->get('stats-users-label'), 'icon' => 'fa-users'],
             ['value' => self::getRankingCount(), 'label' => $content->get('stats-rankings-label'), 'icon' => 'fa-ranking-star'],
-            self::hasEnoughTierlists() ? ['value' => self::getTierlistCount(), 'label' => $content->get('stats-tierlists-label'), 'icon' => 'fa-layer-group'] : null,
-            self::hasEnoughReviews() ? ['value' => self::getReviewCount(), 'label' => $content->get('stats-reviews-label'), 'icon' => 'fa-pen-nib'] : null,
             ['value' => self::getArtistCount(), 'label' => $content->get('stats-artists-label'), 'icon' => 'fa-guitar'],
             ['value' => self::getPlaylistCount(), 'label' => $content->get('stats-playlists-label'), 'icon' => 'fa-headphones'],
+            self::hasEnoughTierlists() ? ['value' => self::getTierlistCount(), 'label' => $content->get('stats-tierlists-label'), 'icon' => 'fa-layer-group'] : null,
+            self::hasEnoughReviews() ? ['value' => self::getReviewCount(), 'label' => $content->get('stats-reviews-label'), 'icon' => 'fa-pen-nib'] : null,
         ])
             ->filter()
             ->values()
@@ -78,6 +79,7 @@ class Stats extends Component
 
         return view('livewire.welcome.stats', [
             'stats' => $stats,
+            'appearance' => auth()->user()?->appearance() ?? Appearance::LIGHT,
         ]);
     }
 }

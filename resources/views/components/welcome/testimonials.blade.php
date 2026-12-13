@@ -2,7 +2,7 @@
     <div class="max-w-6xl mx-auto">
         <div class="text-center mb-12">
             <h2 class="text-3xl md:text-4xl font-bold text-gray-900">What People Are Saying</h2>
-            <p class="mt-3 text-lg text-gray-800/60">Real users, real rankings</p>
+            <p class="mt-2 md:mt-3 text-base md:text-lg text-gray-800/60">Real users, real rankings</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">

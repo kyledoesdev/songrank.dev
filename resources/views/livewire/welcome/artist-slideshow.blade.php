@@ -1,6 +1,6 @@
-<div class="relative w-full mx-auto py-4 space-y-3"
+<div class="relative w-full mx-auto py-2 md:py-4 space-y-3"
      x-data="{
-        mobileSize: 112,
+        mobileSize: 84,
         desktopSize: 152,
         gap: 12,
         pixelsPerSecond: 50,
@@ -23,20 +23,20 @@
         <div class="flex gap-3"
              style="animation: artistSlideLeft var(--slideshow-duration) linear infinite; width: var(--slideshow-width); will-change: transform;">
             @foreach($this->artists as $artist)
-                <div class="flex-shrink-0 w-[100px] md:w-[140px]">
+                <div class="flex-shrink-0 w-[72px] md:w-[140px]">
                     <img
                         src="{{ $artist['artist_img'] }}"
                         alt="{{ $artist['artist_name'] }}"
-                        class="w-[100px] h-[100px] md:w-[140px] md:h-[140px] object-cover rounded-xl shadow-md"
+                        class="w-[72px] h-[72px] md:w-[140px] md:h-[140px] object-cover rounded-xl shadow-md"
                     >
                 </div>
             @endforeach
             @foreach($this->artists as $artist)
-                <div class="flex-shrink-0 w-[100px] md:w-[140px]">
+                <div class="flex-shrink-0 w-[72px] md:w-[140px]">
                     <img
                         src="{{ $artist['artist_img'] }}"
                         alt="{{ $artist['artist_name'] }}"
-                        class="w-[100px] h-[100px] md:w-[140px] md:h-[140px] object-cover rounded-xl shadow-md"
+                        class="w-[72px] h-[72px] md:w-[140px] md:h-[140px] object-cover rounded-xl shadow-md"
                     >
                 </div>
             @endforeach
@@ -50,20 +50,20 @@
         <div class="flex gap-3"
              style="animation: artistSlideRight var(--slideshow-duration) linear infinite; width: var(--slideshow-width); will-change: transform;">
             @foreach($this->artists->reverse() as $artist)
-                <div class="flex-shrink-0 w-[100px] md:w-[140px]">
+                <div class="flex-shrink-0 w-[72px] md:w-[140px]">
                     <img
                         src="{{ $artist['artist_img'] }}"
                         alt="{{ $artist['artist_name'] }}"
-                        class="w-[100px] h-[100px] md:w-[140px] md:h-[140px] object-cover rounded-xl shadow-md"
+                        class="w-[72px] h-[72px] md:w-[140px] md:h-[140px] object-cover rounded-xl shadow-md"
                     >
                 </div>
             @endforeach
             @foreach($this->artists->reverse() as $artist)
-                <div class="flex-shrink-0 w-[100px] md:w-[140px]">
+                <div class="flex-shrink-0 w-[72px] md:w-[140px]">
                     <img
                         src="{{ $artist['artist_img'] }}"
                         alt="{{ $artist['artist_name'] }}"
-                        class="w-[100px] h-[100px] md:w-[140px] md:h-[140px] object-cover rounded-xl shadow-md"
+                        class="w-[72px] h-[72px] md:w-[140px] md:h-[140px] object-cover rounded-xl shadow-md"
                     >
                 </div>
             @endforeach

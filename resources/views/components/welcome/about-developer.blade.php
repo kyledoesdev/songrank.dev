@@ -1,11 +1,11 @@
 @props(['content'])
 
-<section class="py-16 px-4">
+<section class="py-10 md:py-16 px-4">
     <div class="max-w-4xl mx-auto">
-        <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-8 md:p-12 border border-white/20 shadow-lg">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+        <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-6 md:p-12 border border-white/20 shadow-lg">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-8 items-center">
                 <div class="flex justify-center">
-                    <img src="{{ asset('images/me.jpg') }}" alt="Kyle" class="w-48 h-48 md:w-56 md:h-56 rounded-2xl border-4 border-gray-800 object-cover shadow-lg">
+                    <img src="{{ asset('images/me.jpg') }}" alt="Kyle" class="w-32 h-32 md:w-56 md:h-56 rounded-2xl border-4 border-gray-800 object-cover shadow-lg">
                 </div>
                 {{-- Bio --}}
                 <div class="md:col-span-2 text-center md:text-left">

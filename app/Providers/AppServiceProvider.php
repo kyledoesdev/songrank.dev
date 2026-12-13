@@ -149,7 +149,7 @@ class AppServiceProvider extends ServiceProvider
                 )
                 ->twitter(
                     card: TwitterCard::SummaryWithLargeImage,
-                    site: '@kyledoesdev',
+                    site: '@songrankdev',
                     creator: '@kyledoesdev',
                     image: asset('images/branding/og.png'),
                 )

@@ -8,7 +8,7 @@
         </div>
     </section>
 
-    <section class="py-12 px-4">
+    <section class="pt-4 pb-8 md:py-12 px-4">
         <livewire:welcome.stats />
     </section>
 
