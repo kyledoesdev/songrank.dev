@@ -1,4 +1,5 @@
 @use('App\Enums\UI\Appearance')
+@use('App\Models\ApplicationDashboard')
 
 {{-- The landing page keeps its light look until its redesign gives it a dark one --}}
 @php
@@ -21,6 +22,14 @@
 
         @head
         <link rel="help" type="text/plain" href="/llms.txt">
+
+        @if (ApplicationDashboard::heycatchEnabled() && filled(config('heycatch.project_key')))
+            <meta name="heycatch-project-key" content="{{ config('heycatch.project_key') }}">
+
+            @auth
+                <meta name="heycatch-identity" content="{{ auth()->id() }}" data-plan="{{ auth()->user()->is_pro ? 'pro' : 'free' }}" data-signup-date="{{ auth()->user()->created_at->toDateString() }}">
+            @endauth
+        @endif
 
         <!-- Fonts -->
         <script src="https://kit.fontawesome.com/07b7751319.js" crossorigin="anonymous"></script>

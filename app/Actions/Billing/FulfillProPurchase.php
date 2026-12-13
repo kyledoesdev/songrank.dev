@@ -2,6 +2,7 @@
 
 namespace App\Actions\Billing;
 
+use App\Actions\Analytics\SendHeyCatchEvent;
 use App\Enums\Billing\ProLicenseStatus;
 use App\Enums\Billing\StripePaymentStatus;
 use App\Models\ProLicense;
@@ -131,6 +132,12 @@ final class FulfillProPurchase
         }
 
         $buyer->notify(new ProPurchaseReceipt($license));
+
+        (new SendHeyCatchEvent)->handle($buyer, 'pro_purchased', [
+            'amount_total' => $license->amount_total,
+            'currency' => $license->currency,
+            '$set' => ['plan' => 'pro'],
+        ]);
 
         Log::channel('discord_user_updates')->info("{$buyer->name} has gone pro!");
     }

@@ -22,6 +22,7 @@ describe('sitemap', function () {
         expect($xml)
             ->toContain(route('welcome'))
             ->toContain(route('about'))
+            ->toContain(route('pricing'))
             ->toContain(route('explore'))
             ->toContain(route('leaderboards'))
             ->toContain(route('faq'))

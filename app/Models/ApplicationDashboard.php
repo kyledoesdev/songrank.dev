@@ -20,6 +20,8 @@ class ApplicationDashboard extends Model
 
     public const int DEFAULT_MAX_ARTIST_RELEASES = 200;
 
+    public const string HEYCATCH_ENABLED_CACHE_KEY = 'heycatch-enabled';
+
     protected $table = 'application_dashboard';
 
     protected $fillable = [
@@ -29,8 +31,16 @@ class ApplicationDashboard extends Model
         'version',
         'slideshow_speed',
         'max_artist_releases',
+        'heycatch_enabled',
         'seo_terms',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'heycatch_enabled' => 'boolean',
+        ];
+    }
 
     /**
      * The meta keywords every page renders, cached because the head is built on every request.
@@ -50,6 +60,19 @@ class ApplicationDashboard extends Model
             self::MAX_ARTIST_RELEASES_CACHE_KEY,
             now()->addWeek(),
             fn () => (int) (self::query()->value('max_artist_releases') ?? self::DEFAULT_MAX_ARTIST_RELEASES),
+        );
+    }
+
+    /**
+     * Whether HeyCatch is switched on from the admin dashboard. Read on every
+     * page for the tracking script, so it is cached until the row is saved.
+     */
+    public static function heycatchEnabled(): bool
+    {
+        return cache()->remember(
+            self::HEYCATCH_ENABLED_CACHE_KEY,
+            now()->addWeek(),
+            fn () => (bool) (self::query()->value('heycatch_enabled') ?? true),
         );
     }
 }

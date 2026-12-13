@@ -47,6 +47,7 @@ class SitemapController extends Controller
         return [
             ['loc' => route('welcome'), 'changefreq' => 'weekly', 'priority' => '1.0'],
             ['loc' => route('about'), 'changefreq' => 'monthly', 'priority' => '0.8'],
+            ['loc' => route('pricing'), 'changefreq' => 'monthly', 'priority' => '0.8'],
             ['loc' => route('explore'), 'changefreq' => 'daily', 'priority' => '0.9'],
             ['loc' => route('leaderboards'), 'changefreq' => 'daily', 'priority' => '0.8'],
             ['loc' => route('faq'), 'changefreq' => 'monthly', 'priority' => '0.6'],

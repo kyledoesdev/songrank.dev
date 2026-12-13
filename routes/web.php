@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\NewsletterUnsubscribeController;
+use App\Http\Controllers\ShortLinkController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SpotifyAuthController;
 use App\Livewire\About;
@@ -11,6 +12,7 @@ use App\Livewire\Leaderboards;
 use App\Livewire\Legal\Privacy;
 use App\Livewire\Legal\Terms;
 use App\Livewire\Notifications\ShowAll as Notifications;
+use App\Livewire\Pricing;
 use App\Livewire\Profile\Profile;
 use App\Livewire\Profile\Settings;
 use App\Livewire\Welcome\Welcome;
@@ -39,6 +41,10 @@ Route::livewire('/privacy', Privacy::class)
 Route::livewire('/faq', Faq::class)
     ->name('faq')
     ->withHead(title: 'FAQ');
+
+Route::livewire('/pricing', Pricing::class)
+    ->name('pricing')
+    ->withHead(title: 'Pricing');
 
 Route::livewire('/explore', Explorer::class)
     ->name('explore')
@@ -90,6 +96,10 @@ Route::middleware(Authenticate::class)->group(function () {
 });
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
+Route::get('/{character}', ShortLinkController::class)
+    ->where('character', '[a-z0-9]')
+    ->name('short-link');
 
 require __DIR__.'/rankings.php';
 require __DIR__.'/billing.php';
