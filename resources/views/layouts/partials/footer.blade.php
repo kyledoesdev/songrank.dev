@@ -18,6 +18,7 @@
                 <span class="text-xs font-semibold uppercase tracking-wider text-white/45 hidden md:block mb-1">Resources</span>
                 <div class="flex items-center space-x-4 md:space-x-6">
                     <a href="{{ route('about') }}" class="text-xs md:text-sm text-white/60 hover:text-white transition-colors">About</a>
+                    <a href="{{ route('pricing') }}" class="text-xs md:text-sm text-white/60 hover:text-white transition-colors">Pricing</a>
                     <a href="{{ route('faq') }}" class="text-xs md:text-sm text-white/60 hover:text-white transition-colors">FAQ</a>
                     <a href="{{ route('terms') }}" class="text-xs md:text-sm text-white/60 hover:text-white transition-colors">Terms</a>
                     <a href="{{ route('privacy') }}" class="text-xs md:text-sm text-white/60 hover:text-white transition-colors">Privacy</a>

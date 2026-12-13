@@ -1,4 +1,5 @@
 import './bootstrap';
+import './heycatch';
 import LivewireSweetAlert from './alerts';
 import LivewireLoader from './loader';
 import AutoAnimate from '@marcreichel/alpine-auto-animate';

@@ -20,5 +20,6 @@ class ApplicationDashboardObserver
     {
         cache()->forget(ApplicationDashboard::SEO_TERMS_CACHE_KEY);
         cache()->forget(ApplicationDashboard::MAX_ARTIST_RELEASES_CACHE_KEY);
+        cache()->forget(ApplicationDashboard::HEYCATCH_ENABLED_CACHE_KEY);
     }
 }
