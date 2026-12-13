@@ -23,6 +23,9 @@ class ApplicationDashboardFactory extends Factory
             'slideshow_speed' => 3,
             'max_artist_releases' => ApplicationDashboard::DEFAULT_MAX_ARTIST_RELEASES,
             'seo_terms' => 'song, ranking, spotify',
+            'site_description' => fake()->realText(150),
+            'organization_profiles' => ['https://github.com/'.fake()->userName()],
+            'founder_profiles' => ['https://x.com/'.fake()->userName()],
         ];
     }
 }

@@ -8,9 +8,11 @@ use App\Models\ApplicationDashboard;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -51,9 +53,29 @@ class ApplicationDashboardResource extends Resource
                     ->numeric()
                     ->minValue(1)
                     ->helperText('Artists with more releases than this on Spotify are refused when a ranking or tier list loads their discography.'),
-                Textarea::make('seo_terms')
-                    ->helperText('Comma-separated SEO keywords rendered in the meta keywords tag.')
-                    ->columnSpanFull(),
+                Section::make('Search engines')
+                    ->key('search-engines')
+                    ->columnSpanFull()
+                    ->schema([
+                        Textarea::make('seo_terms')
+                            ->helperText('Comma-separated SEO keywords rendered in the meta keywords tag.'),
+                        Textarea::make('site_description')
+                            ->required()
+                            ->minLength(110)
+                            ->maxLength(160)
+                            ->rows(2)
+                            ->helperText('110 to 160 characters. The description search results show for any page without its own, and the one in SongRank\'s Organization data.'),
+                        TagsInput::make('organization_profiles')
+                            ->label('SongRank profiles')
+                            ->placeholder('https://...')
+                            ->nestedRecursiveRules(['url', 'max:255'])
+                            ->helperText('Full links to profiles SongRank itself owns, like its X or Instagram. Search engines read them as the same entity as this site. Aim for at least 3.'),
+                        TagsInput::make('founder_profiles')
+                            ->label('Founder profiles')
+                            ->placeholder('https://...')
+                            ->nestedRecursiveRules(['url', 'max:255'])
+                            ->helperText('Full links to your own personal profiles. They sit on the founder, not on SongRank.'),
+                    ]),
             ]);
     }
 

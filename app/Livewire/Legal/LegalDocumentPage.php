@@ -6,11 +6,17 @@ use App\Enums\LegalDocumentType;
 use App\Models\LegalDocument;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Laravel\Head\Facades\Head;
 use Livewire\Component;
 
 abstract class LegalDocumentPage extends Component
 {
     abstract protected function type(): LegalDocumentType;
+
+    public function mount(): void
+    {
+        Head::description($this->type()->description());
+    }
 
     public function render(): View
     {

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AddOrganizationToHead;
 use Bugsnag\BugsnagLaravel\BugsnagServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
@@ -29,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('dashboard'));
 
         $middleware->throttleApi();
+
+        $middleware->web(append: AddOrganizationToHead::class);
 
         $middleware->preventRequestForgery(except: [
             'support-bubble',

@@ -3,6 +3,7 @@
 namespace App\Seo;
 
 use App\Models\User;
+use Illuminate\Support\Str;
 use Laravel\Head\Facades\Head;
 
 final class ProfilePage
@@ -10,7 +11,7 @@ final class ProfilePage
     public function handle(User $user): void
     {
         $name = possessive($user->name);
-        $description = "{$name} profile on SongRank with rankings, tier lists, and reviews";
+        $description = 'See '.possessive(Str::limit($user->name, 20)).' public song rankings, tier lists and music reviews on SongRank, the free app for ranking any Spotify artist, playlist or podcast.';
         $url = route('profile', ['id' => $user->spotify_id]);
 
         Head::description($description);

@@ -8,12 +8,14 @@ final class WelcomePage
 {
     public function handle(): void
     {
+        Head::title('Rank songs, make tier lists and review music');
+
         Head::schema([
             '@context' => 'https://schema.org',
             '@type' => 'WebApplication',
             'name' => config('app.name'),
             'url' => config('app.url'),
-            'description' => 'The best place to rank, review, and catalog your favorite artists\' tracks',
+            'description' => Organization::description(),
             'applicationCategory' => 'EntertainmentApplication',
             'operatingSystem' => 'All',
             'browserRequirements' => 'Requires a modern web browser',
@@ -28,7 +30,7 @@ final class WelcomePage
                     '@type' => 'Offer',
                     'price' => '10.00',
                     'priceCurrency' => 'USD',
-                    'description' => 'Song Rank Pro — one-time purchase for unlimited lists and more',
+                    'description' => config('app.name').' Pro: a one-time purchase for unlimited lists and more',
                 ],
             ],
             'author' => [
