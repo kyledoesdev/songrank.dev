@@ -28,31 +28,31 @@ Route::livewire('/', Welcome::class)
 
 Route::livewire('/about', About::class)
     ->name('about')
-    ->withHead(title: 'About');
+    ->withHead(title: 'About SongRank and the developer behind it');
 
 Route::livewire('/terms', Terms::class)
     ->name('terms')
-    ->withHead(title: 'Terms of Service');
+    ->withHead(title: 'Terms of Service for accounts and Pro');
 
 Route::livewire('/privacy', Privacy::class)
     ->name('privacy')
-    ->withHead(title: 'Privacy Policy');
+    ->withHead(title: 'Privacy Policy: what we collect and why');
 
 Route::livewire('/faq', Faq::class)
     ->name('faq')
-    ->withHead(title: 'FAQ');
+    ->withHead(title: 'FAQ: rankings, tier lists, reviews and Pro');
 
 Route::livewire('/pricing', Pricing::class)
     ->name('pricing')
-    ->withHead(title: 'Pricing');
+    ->withHead(title: 'Pricing: free plan and one-time Pro upgrade');
 
 Route::livewire('/explore', Explorer::class)
     ->name('explore')
-    ->withHead(title: 'Explore');
+    ->withHead(title: 'Explore song rankings, tier lists and reviews');
 
 Route::livewire('/leaderboards', Leaderboards::class)
     ->name('leaderboards')
-    ->withHead(title: 'Leaderboards');
+    ->withHead(title: 'Leaderboards: top artists, rankers and reviews');
 
 Route::livewire('/profile/{id}', Profile::class)
     ->name('profile');

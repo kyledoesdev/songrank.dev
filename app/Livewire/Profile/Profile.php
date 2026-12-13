@@ -8,6 +8,7 @@ use App\Models\Tierlist;
 use App\Models\User;
 use App\Seo\ProfilePage;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Laravel\Head\Facades\Head;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
@@ -21,7 +22,7 @@ class Profile extends Component
     {
         $this->user = User::where('spotify_id', $id)->firstOrFail();
 
-        Head::title(possessive($this->user->name).' Profile');
+        Head::title(possessive(Str::limit($this->user->name, 11)).' rankings, tier lists and reviews');
         (new ProfilePage)->handle($this->user);
     }
 

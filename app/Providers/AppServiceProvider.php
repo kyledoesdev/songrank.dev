@@ -125,7 +125,6 @@ class AppServiceProvider extends ServiceProvider
         Head::defaults(function (HeadBuilder $head): HeadBuilder {
             return $head
                 ->title(config('app.name'), suffix: ' | '.config('app.name'))
-                ->description('The best place to rank, review, and catalog your favorite artists\' tracks')
                 ->viewport('width=device-width, initial-scale=1')
                 ->canonical()
                 ->searchableByRobots()

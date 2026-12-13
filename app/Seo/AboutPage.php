@@ -8,7 +8,7 @@ final class AboutPage
 {
     public function handle(): void
     {
-        $description = 'Learn about SongRank, the best place to rank, review, and catalog your favorite music';
+        $description = 'SongRank is a free music app made by one developer. Rank songs two at a time, sort artists into tier lists and score albums with music from Spotify.';
         $url = route('about');
 
         Head::description($description);

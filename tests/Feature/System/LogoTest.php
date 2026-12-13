@@ -1,9 +1,10 @@
 <?php
 
+use App\Livewire\Navigation\Bar;
 use App\Models\User;
+use Livewire\Livewire;
 
 use function Pest\Laravel\actingAs;
-use function Pest\Laravel\get;
 
 describe('the logo helper', function () {
     it('gives guests the default logo', function () {
@@ -25,16 +26,15 @@ describe('the logo helper', function () {
 
 describe('where the logo is drawn', function () {
     it('swaps in the Pro logo in the navigation for a Pro account', function () {
-        actingAs(proUser())
-            ->get(route('explore'))
-            ->assertOk()
+        Livewire::actingAs(proUser())
+            ->test(Bar::class)
             ->assertSee(asset('images/pro-logo.png'))
             ->assertDontSee(asset('images/logo.png'));
     });
 
     it('keeps the default logo in the navigation for everyone else', function () {
-        get(route('explore'))
-            ->assertOk()
+        Livewire::actingAs(User::factory()->createOne())
+            ->test(Bar::class)
             ->assertSee(asset('images/logo.png'))
             ->assertDontSee(asset('images/pro-logo.png'));
     });

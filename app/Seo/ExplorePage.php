@@ -8,7 +8,7 @@ final class ExplorePage
 {
     public function handle(): void
     {
-        $description = 'Browse public rankings, tier lists, and reviews from the SongRank community';
+        $description = 'Browse public song rankings, tier lists and music reviews made by the SongRank community, from favorite artists and albums to playlists and podcasts.';
         $url = route('explore');
 
         Head::description($description);

@@ -48,6 +48,51 @@ describe('application settings form', function () {
             ->assertHasFormErrors(['max_artist_releases' => 'min']);
     });
 
+    test('saving new profiles and a description replaces the cached organization', function () {
+        $dashboard = ApplicationDashboard::query()->first();
+
+        expect(ApplicationDashboard::organization()['description'])->toBe($dashboard->site_description);
+
+        $description = str_repeat('Rank songs two at a time. ', 5);
+
+        Livewire::actingAs(kyle())
+            ->test(ManageApplicationDashboards::class)
+            ->callAction(TestAction::make('edit')->table($dashboard), [
+                'site_description' => $description,
+                'organization_profiles' => ['https://x.com/songrank', 'https://instagram.com/songrank'],
+                'founder_profiles' => ['https://kyledoes.dev'],
+            ])
+            ->assertHasNoFormErrors();
+
+        expect(ApplicationDashboard::organization())->toBe([
+            'description' => $description,
+            'profiles' => ['https://x.com/songrank', 'https://instagram.com/songrank'],
+            'founder_profiles' => ['https://kyledoes.dev'],
+        ]);
+    });
+
+    test('refuses a description search results would cut off or pad', function (int $length) {
+        $dashboard = ApplicationDashboard::query()->first();
+
+        Livewire::actingAs(kyle())
+            ->test(ManageApplicationDashboards::class)
+            ->callAction(TestAction::make('edit')->table($dashboard), [
+                'site_description' => str_repeat('a', $length),
+            ])
+            ->assertHasFormErrors(['site_description']);
+    })->with([109, 161]);
+
+    test('refuses a profile that is not a link', function () {
+        $dashboard = ApplicationDashboard::query()->first();
+
+        Livewire::actingAs(kyle())
+            ->test(ManageApplicationDashboards::class)
+            ->callAction(TestAction::make('edit')->table($dashboard), [
+                'organization_profiles' => ['songrank on x'],
+            ])
+            ->assertHasFormErrors(['organization_profiles.0']);
+    });
+
     test('deleting the settings clears the cached terms', function () {
         $dashboard = ApplicationDashboard::query()->first();
         $dashboard->update(['seo_terms' => 'cached terms']);

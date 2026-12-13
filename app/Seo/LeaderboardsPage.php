@@ -9,7 +9,7 @@ final class LeaderboardsPage
 {
     public function handle(Collection $topArtists): void
     {
-        $description = 'See the most ranked artists, top creators, biggest rankings, and most reviewed music on SongRank';
+        $description = 'The artists ranked most often on SongRank, the people who have made the most rankings, the longest finished rankings, and the most reviewed music.';
         $url = route('leaderboards');
 
         Head::description($description);

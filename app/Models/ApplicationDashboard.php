@@ -22,6 +22,8 @@ class ApplicationDashboard extends Model
 
     public const string HEYCATCH_ENABLED_CACHE_KEY = 'heycatch-enabled';
 
+    public const string ORGANIZATION_CACHE_KEY = 'organization';
+
     protected $table = 'application_dashboard';
 
     protected $fillable = [
@@ -33,12 +35,17 @@ class ApplicationDashboard extends Model
         'max_artist_releases',
         'heycatch_enabled',
         'seo_terms',
+        'site_description',
+        'organization_profiles',
+        'founder_profiles',
     ];
 
     protected function casts(): array
     {
         return [
             'heycatch_enabled' => 'boolean',
+            'organization_profiles' => 'array',
+            'founder_profiles' => 'array',
         ];
     }
 
@@ -74,5 +81,24 @@ class ApplicationDashboard extends Model
             now()->addWeek(),
             fn () => (bool) (self::query()->value('heycatch_enabled') ?? true),
         );
+    }
+
+    /**
+     * The site description and the profiles behind SongRank, read on every page for
+     * the meta description and Organization schema, so cached until the row is saved.
+     *
+     * @return array{description: string, profiles: list<string>, founder_profiles: list<string>}
+     */
+    public static function organization(): array
+    {
+        return cache()->remember(self::ORGANIZATION_CACHE_KEY, now()->addWeek(), function (): array {
+            $dashboard = self::query()->first(['site_description', 'organization_profiles', 'founder_profiles']);
+
+            return [
+                'description' => (string) $dashboard?->site_description,
+                'profiles' => array_values($dashboard?->organization_profiles ?? []),
+                'founder_profiles' => array_values($dashboard?->founder_profiles ?? []),
+            ];
+        });
     }
 }
