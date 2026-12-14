@@ -1,16 +1,11 @@
 <?php
 
-use App\Actions\Billing\HandleStripeWebhook;
 use App\Enums\Billing\ProLicenseSource;
 use App\Enums\Billing\ProLicenseStatus;
 use App\Models\ProLicense;
-use App\Models\User;
 use App\Notifications\ProPurchaseReceipt;
-use Illuminate\Http\Client\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
-use Laravel\Cashier\Events\WebhookReceived;
 use Stripe\Invoice;
 
 use function Pest\Laravel\assertDatabaseCount;
@@ -153,56 +148,6 @@ describe('checkout.session.completed', function () {
             ProPurchaseReceipt::class,
             fn (ProPurchaseReceipt $notification, array $channels) => $channels === ['mail', 'database'],
         );
-    });
-});
-
-describe('the HeyCatch purchase event', function () {
-    beforeEach(function () {
-        config(['heycatch.enabled' => true]);
-    });
-
-    it('reports a purchase once, for the buyer, however often Stripe retries', function () {
-        Http::fake([config('heycatch.capture_url') => Http::response(['status' => 'Ok'])]);
-        $license = pendingLicense();
-        $session = completedSession($license->uuid);
-
-        handleStripeEvent('checkout.session.completed', $session);
-        handleStripeEvent('checkout.session.completed', $session);
-
-        Http::assertSentCount(1);
-        Http::assertSent(fn (Request $request) => $request->url() === config('heycatch.capture_url')
-            && $request['distinct_id'] === (string) $license->user_id
-            && $request['properties']['heycatch_project_key'] === config('heycatch.project_key')
-            && $request['properties']['heycatch_custom_user_event'] === true
-            && $request['properties']['$set']['plan'] === 'pro');
-    });
-
-    it('reports nothing for a session that was never paid', function () {
-        Http::fake([config('heycatch.capture_url') => Http::response(['status' => 'Ok'])]);
-        $license = pendingLicense();
-
-        handleStripeEvent('checkout.session.completed', [
-            ...completedSession($license->uuid),
-            'payment_status' => 'unpaid',
-        ]);
-
-        Http::assertNothingSent();
-    });
-
-    it('still activates the license when HeyCatch is down', function () {
-        $attempts = 0;
-        Http::fake([config('heycatch.capture_url') => function () use (&$attempts) {
-            $attempts++;
-
-            return Http::failedConnection();
-        }]);
-        $license = pendingLicense();
-
-        handleStripeEvent('checkout.session.completed', completedSession($license->uuid));
-
-        expect($attempts)->toBe(1)
-            ->and($license->fresh()->status)->toBe(ProLicenseStatus::ACTIVE);
-        Notification::assertSentTo($license->user, ProPurchaseReceipt::class);
     });
 });
 
@@ -450,78 +395,6 @@ describe('the webhook endpoint', function () {
 });
 
 /* Helpers */
-
-/**
- * Let fulfilment read the invoice it is handed. Without this, the suite's
- * unreachable Stripe sends every fulfilment down the invoice-capture path's
- * failure branch.
- */
-function fakeStripeInvoices(): void
-{
-    $invoices = new class
-    {
-        public function retrieve(string $id, array $params = [], $opts = null): Invoice
-        {
-            return Invoice::constructFrom([
-                'id' => $id,
-                'object' => 'invoice',
-                'hosted_invoice_url' => "https://invoice.stripe.com/i/{$id}",
-                'invoice_pdf' => "https://pay.stripe.com/invoice/{$id}/pdf",
-            ]);
-        }
-    };
-
-    fakeStripeServices(['invoices' => $invoices]);
-}
-
-function pendingLicense(): ProLicense
-{
-    return ProLicense::factory()
-        ->pending()
-        ->for(User::factory())
-        ->create(['source' => ProLicenseSource::PURCHASE]);
-}
-
-/**
- * @param  array<string, mixed>  $object
- */
-function handleStripeEvent(string $type, array $object): void
-{
-    app(HandleStripeWebhook::class)(new WebhookReceived([
-        'id' => 'evt_test_'.uniqid(),
-        'type' => $type,
-        'data' => ['object' => $object],
-    ]));
-}
-
-/**
- * The shape Stripe sends for a completed one-off Checkout Session.
- *
- * @return array<string, mixed>
- */
-function completedSession(string $uuid, int $tax = 0, string $country = 'US'): array
-{
-    return [
-        'id' => 'cs_test_songrank',
-        'object' => 'checkout.session',
-        'mode' => 'payment',
-        'payment_status' => 'paid',
-        'status' => 'complete',
-        'client_reference_id' => $uuid,
-        'metadata' => ['pro_license_uuid' => $uuid],
-        'payment_intent' => 'pi_test_songrank',
-        'invoice' => 'in_test_songrank',
-        'customer' => 'cus_test_songrank',
-        'currency' => 'usd',
-        'amount_subtotal' => 1000 - $tax,
-        'amount_total' => 1000,
-        'total_details' => ['amount_tax' => $tax, 'amount_discount' => 0],
-        'customer_details' => [
-            'email' => 'buyer@example.com',
-            'address' => ['country' => $country],
-        ],
-    ];
-}
 
 /**
  * @param  array<string, mixed>  $payload

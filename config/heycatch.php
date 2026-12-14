@@ -3,6 +3,14 @@
 return [
 
     /*
+    | Whether SongRank still uses HeyCatch at all. The HeyCatch tests only run
+    | while this is true: set HEYCATCH_INSTALLED=false after leaving HeyCatch
+    | and its test folder is skipped.
+    */
+
+    'installed' => env('HEYCATCH_INSTALLED', true),
+
+    /*
     | Server-side business events go over plain HTTP, since the HeyCatch SDK
     | only runs on Node. Only production sends them, so local visits and the
     | test suite never reach the dashboard. The admin dashboard's HeyCatch
