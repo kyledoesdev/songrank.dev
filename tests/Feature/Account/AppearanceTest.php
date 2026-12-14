@@ -4,6 +4,7 @@ use App\Enums\UI\Appearance;
 use App\Livewire\Navigation\AppearanceToggle;
 use App\Livewire\Navigation\Bar as NavigationBar;
 use App\Livewire\Profile\Settings;
+use App\Livewire\Welcome\Stats;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -93,8 +94,16 @@ describe('the page theme', function () {
 
         get(route('welcome'))
             ->assertOk()
-            ->assertSee('data-theme="'.Appearance::LIGHT->value.'"', false)
-            ->assertDontSee('data-theme="'.Appearance::DARK->value.'"', false);
+            ->assertSee('<html lang="en" data-theme="'.Appearance::LIGHT->value.'"', false)
+            ->assertDontSee('<html lang="en" data-theme="'.Appearance::DARK->value.'"', false);
+    });
+
+    test('carries a signed-in user\'s appearance into the landing page stats', function () {
+        Livewire::test(Stats::class)->assertViewHas('appearance', Appearance::LIGHT);
+
+        Livewire::actingAs(userWithAppearance(Appearance::DARK))
+            ->test(Stats::class)
+            ->assertViewHas('appearance', Appearance::DARK);
     });
 
     test('is light for a guest', function () {

@@ -2,7 +2,10 @@
 
 namespace App\Seo;
 
+use App\Enums\Seo\ProfileSite;
 use App\Models\ApplicationDashboard;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Uri;
 
 final class Organization
 {
@@ -13,6 +16,26 @@ final class Organization
     public static function description(): string
     {
         return ApplicationDashboard::organization()['description'];
+    }
+
+    /**
+     * SongRank's own profiles from App Settings with the label and icon of each site,
+     * for the footer's social links. A site the enum doesn't know gets a plain link.
+     *
+     * @return Collection<int, array{url: string, label: string, icon: string}>
+     */
+    public static function profileLinks(): Collection
+    {
+        return collect(ApplicationDashboard::organization()['profiles'])
+            ->map(function (string $url): array {
+                $site = ProfileSite::fromUrl($url);
+
+                return [
+                    'url' => $url,
+                    'label' => $site?->label() ?? (string) Uri::of($url)->host(),
+                    'icon' => $site?->icon() ?? 'fa-solid fa-link',
+                ];
+            });
     }
 
     /**

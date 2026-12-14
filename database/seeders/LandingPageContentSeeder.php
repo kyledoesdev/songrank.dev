@@ -29,7 +29,7 @@ class LandingPageContentSeeder extends Seeder
         ['slug' => 'how-it-works-title', 'name' => 'How It Works Title', 'text' => 'How It Works'],
         ['slug' => 'how-it-works-subtitle', 'name' => 'How It Works Subtitle', 'text' => 'Three ways to put your music in order'],
         ['slug' => 'how-it-works-rankings-title', 'name' => 'How It Works Rankings Title', 'text' => 'Rankings'],
-        ['slug' => 'how-it-works-rankings-text', 'name' => 'How It Works Rankings Text', 'text' => 'Pick an artist, playlist or podcast and choose between two tracks at a time. Our merge-sort algorithm keeps the comparisons to a minimum and hands you a complete, ordered list.'],
+        ['slug' => 'how-it-works-rankings-text', 'name' => 'How It Works Rankings Text', 'text' => 'Pick an artist, playlist or podcast and choose between two songs at a time until you have your full list, from your real number 1 to your last.'],
         ['slug' => 'how-it-works-tierlists-title', 'name' => 'How It Works Tier Lists Title', 'text' => 'Tier Lists'],
         ['slug' => 'how-it-works-tierlists-text', 'name' => 'How It Works Tier Lists Text', 'text' => 'Gather artists, albums or tracks and drag each one into a tier. Rename the tiers, reorder them, and publish the board when it looks right.'],
         ['slug' => 'how-it-works-reviews-title', 'name' => 'How It Works Reviews Title', 'text' => 'Reviews'],
