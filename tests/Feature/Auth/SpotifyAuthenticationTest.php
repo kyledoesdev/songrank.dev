@@ -5,11 +5,7 @@ use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Facades\Http;
-use Laravel\Socialite\Contracts\Provider;
-use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
-use Mockery\MockInterface;
-use SocialiteProviders\Manager\OAuth2\User as SpotifyUser;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertAuthenticatedAs;
@@ -235,30 +231,3 @@ describe('logging out', function () {
         assertGuest();
     });
 });
-
-function fakeSpotifyLogin(string $id, ?string $email, string $name = 'Test User', ?string $avatar = 'https://example.com/avatar.png'): void
-{
-    $spotifyUser = new SpotifyUser;
-    $spotifyUser->id = $id;
-    $spotifyUser->name = $name;
-    $spotifyUser->email = $email;
-    $spotifyUser->avatar = $avatar;
-    $spotifyUser->token = 'token';
-    $spotifyUser->refreshToken = 'refresh-token';
-
-    fakeSpotifyProvider(fn (MockInterface $provider) => $provider->shouldReceive('user')->andReturn($spotifyUser));
-}
-
-function fakeSpotifyCallbackFailure(Throwable $exception): void
-{
-    fakeSpotifyProvider(fn (MockInterface $provider) => $provider->shouldReceive('user')->andThrow($exception));
-}
-
-function fakeSpotifyProvider(Closure $expectation): void
-{
-    $provider = Mockery::mock(Provider::class);
-
-    $expectation($provider);
-
-    Socialite::shouldReceive('driver')->with('spotify')->andReturn($provider);
-}

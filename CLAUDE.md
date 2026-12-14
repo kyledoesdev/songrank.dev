@@ -244,13 +244,14 @@ Every change must be covered by a test. Three suites are registered in `phpunit.
     - `Reviews/` — the review domain (setup, creation, limits, body cleaning, management, show page, comments)
     - `Billing/` — Song Rank Pro: checkout, Stripe webhooks, licences, the billing page
     - `Catalog/` — crates: limits, settings, moving and ordering, filing records, the picker, the pages, the public catalog
+    - `HeyCatch/` — everything HeyCatch touches: the identity tag, short links, the signup and purchase events and the admin widget. It is the one exception to the Filament mirroring rule below, so the whole integration can be skipped at once: `tests/Pest.php` skips the folder unless `config('heycatch.installed')` is true (the default). Set `HEYCATCH_INSTALLED=false` after leaving HeyCatch
 - **Filament** (`tests/Filament/`) — the admin panel; gets `RefreshDatabase`. **Mirrors the `app/Filament/` directory structure**, so a test sits at the same path as the code it covers:
     - `app/Filament/Resources/Rankings/…` → `tests/Filament/Resources/Rankings/…`
     - `app/Filament/Widgets/…` → `tests/Filament/Widgets/…`
     - Name files after the surface under test (`RankingTableFiltersTest`, `TierlistInfolistTest`, `LoginsWidgetTest`), not after the resource as a whole — one resource has several surfaces (form, table, infolist, filters, relation managers)
 - **Platform** (`tests/Platform/`) — codebase-wide checks that aren't feature behaviour, e.g. Pest arch tests. No `RefreshDatabase`.
 
-Anything under `app/Filament/` is tested in the **Filament** suite, not `Feature`. Everything else goes in the `Feature/` directory matching its product area; add a new subdirectory only when an area has no existing home.
+Anything under `app/Filament/` is tested in the **Filament** suite, not `Feature`, except the HeyCatch widget. Everything else goes in the `Feature/` directory matching its product area; add a new subdirectory only when an area has no existing home.
 
 #### Testing Pro and the Admin Panel
 - No feature flag needs setting up in a test: every domain is open to any signed-in user. `proUser()` builds a user holding an active licence, and `revokePro()` takes Pro away again

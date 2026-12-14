@@ -33,7 +33,7 @@ final class SendHeyCatchEvent
                 ...$properties,
                 'heycatch_project_key' => config('heycatch.project_key'),
                 '$groups' => ['project' => config('heycatch.project_key')],
-                '$lib' => 'heycatch-python',
+                '$lib' => 'posthog-node',
                 'heycatch_custom_user_event' => true,
             ],
         ]), report: false);
