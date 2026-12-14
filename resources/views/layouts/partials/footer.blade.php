@@ -16,33 +16,24 @@
             <!-- Links -->
             <div class="flex flex-col items-center gap-1 md:gap-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-white/45 hidden md:block mb-1">Resources</span>
-                <div class="flex items-center space-x-4 md:space-x-6">
-                    <a href="{{ route('about') }}" class="text-xs md:text-sm text-white/60 hover:text-white transition-colors">About</a>
-                    <a href="{{ route('pricing') }}" class="text-xs md:text-sm text-white/60 hover:text-white transition-colors">Pricing</a>
-                    <a href="{{ route('faq') }}" class="text-xs md:text-sm text-white/60 hover:text-white transition-colors">FAQ</a>
-                    <a href="{{ route('terms') }}" class="text-xs md:text-sm text-white/60 hover:text-white transition-colors">Terms</a>
-                    <a href="{{ route('privacy') }}" class="text-xs md:text-sm text-white/60 hover:text-white transition-colors">Privacy</a>
+                <div class="flex flex-wrap items-center justify-center gap-x-1 md:gap-x-3">
+                    @foreach (['about' => 'About', 'pricing' => 'Pricing', 'faq' => 'FAQ', 'terms' => 'Terms', 'privacy' => 'Privacy'] as $route => $label)
+                        <a href="{{ route($route) }}" class="inline-flex items-center min-h-11 px-2 text-sm text-white/60 hover:text-white transition-colors">{{ $label }}</a>
+                    @endforeach
                 </div>
             </div>
 
             <!-- Social -->
             <div class="flex flex-col items-center md:items-end gap-1 md:gap-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-white/45 hidden md:block mb-1 self-stretch text-center md:text-end">Connect</span>
-                <div class="flex items-center justify-center md:justify-end space-x-4 md:space-x-5">
-                    <a target="_blank" href="https://bsky.app/profile/kyledoes.dev" class="text-white/60 hover:text-purple-400 transition-colors" aria-label="Bluesky">
-                        <i class="fa-brands fa-bluesky text-lg"></i>
-                    </a>
-                    <a target="_blank" href="https://discord.gg/zXe9kqyFEJ" class="text-white/60 hover:text-purple-400 transition-colors" aria-label="Discord">
+                <div class="flex flex-wrap items-center justify-center md:justify-end gap-1">
+                    @foreach (rescue(fn () => App\Seo\Organization::profileLinks(), collect(), false) as $profile)
+                        <a target="_blank" rel="me noopener" href="{{ $profile['url'] }}" class="inline-flex items-center justify-center size-11 rounded-lg text-white/60 hover:text-purple-400 hover:bg-white/5 transition-colors" aria-label="{{ config('app.name') }} on {{ $profile['label'] }}">
+                            <i class="{{ $profile['icon'] }} text-lg"></i>
+                        </a>
+                    @endforeach
+                    <a target="_blank" rel="noopener" href="https://discord.gg/zXe9kqyFEJ" class="inline-flex items-center justify-center size-11 rounded-lg text-white/60 hover:text-purple-400 hover:bg-white/5 transition-colors" aria-label="Discord">
                         <i class="fa-brands fa-discord text-lg"></i>
-                    </a>
-                    <a target="_blank" href="https://github.com/kyledoesdev" class="text-white/60 hover:text-purple-400 transition-colors" aria-label="Github">
-                        <i class="fa-brands fa-github text-lg"></i>
-                    </a>
-                    <a target="_blank" href="https://twitch.tv/spacelampsix" class="text-white/60 hover:text-purple-400 transition-colors" aria-label="Twitch">
-                        <i class="fa-brands fa-twitch text-lg"></i>
-                    </a>
-                    <a target="_blank" href="https://x.com/kyledoesdev" class="text-white/60 hover:text-purple-400 transition-colors" aria-label="X.com">
-                        <i class="fa-brands fa-x-twitter text-lg"></i>
                     </a>
                 </div>
             </div>

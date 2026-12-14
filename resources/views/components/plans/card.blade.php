@@ -40,7 +40,7 @@
 
         <ul class="mt-6 space-y-3 grow">
             @foreach ($features as $feature)
-                <li @class(['flex items-start gap-3 text-sm', 'text-zinc-700' => $feature->is_included, 'text-zinc-400' => ! $feature->is_included])>
+                <li @class(['flex items-start gap-3 text-sm', 'text-zinc-700' => $feature->is_included, 'max-md:hidden text-zinc-400' => ! $feature->is_included])>
                     <i @class([
                         'fa-solid mt-0.5 w-4 text-center',
                         'fa-check text-green-500' => $feature->is_included,
