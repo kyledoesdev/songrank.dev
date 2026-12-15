@@ -23,7 +23,8 @@ describe('the HeyCatch signup event', function () {
 
         Http::assertSent(fn ($request) => $request->url() === config('heycatch.capture_url')
             && $request['event'] === 'signup_completed'
-            && $request['distinct_id'] === (string) $user->getKey());
+            && $request['distinct_id'] === (string) $user->getKey()
+            && $request['properties']['$set'] === ['plan' => 'free', 'name' => $user->name]);
     });
 
     test('a returning user is not reported again', function () {

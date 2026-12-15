@@ -19,7 +19,7 @@ if (projectKey) {
     if (identity) {
         analytics.setIdentity(
             identity.content,
-            { plan: identity.dataset.plan },
+            { name: identity.dataset.name, plan: identity.dataset.plan },
             { signup_date: identity.dataset.signupDate },
         );
 
