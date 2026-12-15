@@ -29,6 +29,22 @@ Schedule::command('newsletter:send')
         Log::channel('discord_other_updates')->info('Something went wrong sending news letter emails.');
     });
 
+Schedule::command('artist-pages:rebuild')
+    ->timezone('America/New_York')
+    ->everyTenMinutes()
+    ->withoutOverlapping()
+    ->onFailure(function () {
+        Log::channel('discord_other_updates')->info('Something went wrong rebuilding stale artist pages.');
+    });
+
+Schedule::command('artist-pages:rebuild', ['--all'])
+    ->timezone('America/New_York')
+    ->dailyAt('04:00') /* daily at 4am */
+    ->withoutOverlapping()
+    ->onFailure(function () {
+        Log::channel('discord_other_updates')->info('Something went wrong rebuilding every artist page.');
+    });
+
 Schedule::command(ScheduleCheckHeartbeatCommand::class)->everyMinute();
 Schedule::command('model:prune', [
     '--model' => [

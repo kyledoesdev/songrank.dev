@@ -18,6 +18,24 @@ class ArtistQueryBuilder extends Builder
             ->first()?->artist_name;
     }
 
+    /**
+     * Artists anything public and finished is about: what an artist page is built from.
+     */
+    public function withCommunityRecords(): static
+    {
+        $public = fn (Builder $query) => $query->public()->completed();
+
+        return $this->newQuery()
+            ->where('is_podcast', false)
+            ->where(fn (Builder $query) => $query
+                ->whereHas('rankings', $public)
+                ->orWhereHas('tierlists', $public)
+                ->orWhereHas('tierlistItems.tierlist', $public)
+                ->orWhereHas('reviews', $public)
+                ->orWhereHas('albums.reviews', $public)
+                ->orWhereHas('tracks.reviews', $public));
+    }
+
     public function topArtists(int $limit = 10): static
     {
         return $this->newQuery()

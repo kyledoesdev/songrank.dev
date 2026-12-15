@@ -8,6 +8,8 @@ use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -46,6 +48,31 @@ class Artist extends Model implements SpotifyEntity
     public function reviews(): MorphMany
     {
         return $this->morphMany(Review::class, 'subject');
+    }
+
+    public function tierlists(): MorphMany
+    {
+        return $this->morphMany(Tierlist::class, 'source');
+    }
+
+    public function tierlistItems(): MorphMany
+    {
+        return $this->morphMany(TierlistItem::class, 'entryable');
+    }
+
+    public function albums(): HasMany
+    {
+        return $this->hasMany(Album::class);
+    }
+
+    public function tracks(): HasMany
+    {
+        return $this->hasMany(Track::class);
+    }
+
+    public function page(): HasOne
+    {
+        return $this->hasOne(ArtistPage::class);
     }
 
     public function cover(): ?string

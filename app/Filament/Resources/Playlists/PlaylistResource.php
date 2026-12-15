@@ -81,14 +81,14 @@ class PlaylistResource extends Resource
     {
         return $table
             ->recordTitleAttribute('name')
+            ->defaultSort('created_at', 'desc')
             ->modifyQueryUsing(fn (Builder $query) => $query->withCount('rankings'))
             ->columns([
                 ImageColumn::make('cover')
                     ->label('Cover')
-                    ->circular(),
-                TextColumn::make('playlist_id')
-                    ->label('Playlist ID')
-                    ->searchable(),
+                    ->circular()
+                    ->url(fn (Playlist $record): string => $record->spotifyUrl())
+                    ->openUrlInNewTab(),
                 TextColumn::make('name')
                     ->label('Name')
                     ->searchable(),

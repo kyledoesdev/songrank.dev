@@ -25,3 +25,23 @@ describe('admin dashboard', function () {
             ->assertSee('chart-bar-images', escape: false);
     });
 });
+
+describe('environment badge', function () {
+    test('sits in the admin topbar on a local copy', function () {
+        app()->detectEnvironment(fn () => 'local');
+
+        actingAs(kyle());
+
+        get(Dashboard::getUrl())
+            ->assertOk()
+            ->assertSee('data-environment-badge', escape: false);
+    });
+
+    test('stays out of the admin topbar anywhere else', function () {
+        actingAs(kyle());
+
+        get(Dashboard::getUrl())
+            ->assertOk()
+            ->assertDontSee('data-environment-badge', escape: false);
+    });
+});

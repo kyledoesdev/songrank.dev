@@ -77,7 +77,7 @@ Business logic lives in `app/Actions/` rather than in controllers or Livewire co
 - `Actions/Catalog/` — crates and what is filed in them (`StoreCrate`, `UpdateCrate`, `DestroyCrate`, `MoveCrate`, `ReorderCrate`, `UpdateCatalogSort`, `AddCrateItem`, `RemoveCrateItem`, `MoveCrateItem`, `SyncEntityCrates`). They trust their caller: ownership and Pro checks live in the Livewire components (see **Catalog** below)
 - `Actions/Spotify/` — every Spotify API call (`SearchArtists`, `SearchAlbums`, `SearchTracks`, `GetArtistSongs`, `GetArtistAlbums`, `GetPlaylistTracks`, `GetShowEpisodes`, `RefreshToken`). `GetArtistAppearsOnSongs` is deliberately separate: featured tracks are expensive to fetch for prolific guests, so `count()` probes cheaply during artist selection and `handle()` only runs when the user toggles the featured list on. `CountArtistReleases` is the same kind of probe for an artist's own albums and singles: one request, so a discography load can be refused before it starts (see **Search Picks and the Release Cap**)
 - `Actions/Searches/` — `RecordSearchPick`, the one way a search pick is written
-- `Actions/Artists/`, `Actions/Playlists/` — resolve a Spotify payload into local models
+- `Actions/Playlists/` and `ResolveArtists` resolve a Spotify payload into local models. The rest of `Actions/Artists/` builds community artist pages (see **Artist Pages** below)
 - `Actions/Billing/` — the Song Rank Pro purchase lifecycle (`StartProCheckout`, `FulfillProPurchase`, `RevokeProLicense`, `GrantProLicense`, `HandleStripeWebhook`)
 - `Actions/Comments/` — comment mention resolution and profanity filtering
 - `MaskProfanity` sits at the `app/Actions/` root and covers names. Every ranking, tier list, review, tier and crate name is masked by its store and update actions, public or not. Rankings, tier lists and reviews pass the name of their source or subject as `keep`, so the Spotify name a default name borrows is never touched
@@ -119,6 +119,10 @@ A signed-in user picks light or dark with `Livewire/Navigation/AppearanceToggle`
 - Flux's own `.dark` stays pinned off (`applyAppearance('light')` in the layout). Its light styles read the same palette and flip with everything else; turning `.dark` on as well would flip them twice.
 - The gradient background is plain rgba and is the same in both modes.
 
+### Local Environment Badge
+
+`x-environment-badge` pins an "App env: local" pill to the top of every page (in the admin panel it sits beside the global search) when `app()->isLocal()` and the App Settings toggle `show_environment_badge` is on, so a local copy loaded with prod data is never mistaken for the live site. It renders nothing anywhere else.
+
 ### Key Models and Relationships
 
 - `User` → has many `Ranking`, `Tierlist`, `Crate` and `ProLicense`; has one `UserPreference`. Allowance logic lives in `Models/Concerns/HasRankingAllowance`, `HasTierlistAllowance` and `HasCrateAllowance`
@@ -154,7 +158,7 @@ All page-level SEO logic (OG tags, Twitter cards, canonical URLs, JSON-LD struct
 - `FaqPage` — `FAQPage` schema from active FAQ entries
 - `WelcomePage` — `WebApplication` schema with pricing tiers and author
 
-The site-wide default meta description and OG/Twitter fallbacks are configured in `AppServiceProvider::configureHead()`. SEO keywords come from `ApplicationDashboard::seoTerms()`, cached for a week and busted by `ApplicationDashboardObserver` on save.
+The site-wide default meta description and OG/Twitter fallbacks are configured in `AppServiceProvider::configureHead()`. SEO keywords come from `ApplicationDashboard::seoTerms()`.
 
 ## Feature Flags
 
@@ -195,10 +199,22 @@ Three Pennant flags exist (`songrank-pro`, `tierlists`, `reviews`) but all three
 - A **pick** is the moment someone chooses a search result while setting up a ranking, tier list or review. `RecordSearchPick` writes it: a `SearchedEntity` per Spotify thing (keyed on `entity_type` and `spotify_id`, holding its name, cover and, for artists, `release_count`) and a `SearchPick` row per pick, with its `domain` cast to `CrateEntityType`.
 - Picks are anonymous on purpose. They count interest, not people, so there is no user id, nothing for the privacy policy and nothing for `DeleteUserJob` to clean up.
 - Picks are recorded where the choice is made, not where the record is stored: `ArtistSetup::loadArtistSongs`, the playlist and show searches, `HasEntryBank::addEntry`, the two tier list `loadDiscography` methods, `TrackSetup::importPlaylist` and `HasReviewSubject::chooseSubject`. A bulk import counts once, as a pick of the artist or playlist it came from. A refused artist still counts, which is how demand for big catalogs shows up.
-- The **release cap**: an artist with a very large catalog would be walked one sequential page at a time, which outlasts the request. `application_dashboard.max_artist_releases` (App Settings, default 200, read through `ApplicationDashboard::maxArtistReleases()` and cached until the row is saved) is the most a discography load will take on. The ranking `ArtistSetup` and the tier list `AlbumSetup` and `TrackSetup` each probe with `CountArtistReleases`, record the pick with the count, then refuse with `tooManyReleases()` when it is over. A failed probe loads as before.
+- The **release cap**: an artist with a very large catalog would be walked one sequential page at a time, which outlasts the request. `application_dashboard.max_artist_releases` (App Settings, default 200, read through `ApplicationDashboard::maxArtistReleases()`) is the most a discography load will take on. The ranking `ArtistSetup` and the tier list `AlbumSetup` and `TrackSetup` each probe with `CountArtistReleases`, record the pick with the count, then refuse with `tooManyReleases()` when it is over. A failed probe loads as before.
 - **Labels are usually compilations, not big catalogs.** Record labels like Monstercat credit their releases to the actual artists, so the label's own Spotify page has no albums or singles, only compilations, which discography loads leave out. When the probe finds zero releases, the same three setups probe again with the `compilation` group and refuse with `onlyCompilations()` if there are any, instead of the misleading "not enough tracks".
 - History before picks existed was seeded by a migration: one pick per ranking (its source), per review (its subject), per tier list with a source (the source) and per entry of a tier list without one, dated with the record.
 - The admin dashboard's **Searches** section reads it: `MostSearchedArtistsWidget`, a bar chart of the artists picked most for anything, with each artist's picture on its bar and its release count in the tooltip. A last bar gathers the next artists, listed as badges in a tooltip that scrolls. The pictures and the tooltip come from `resources/js/filament/chart-bar-images.js`, a Chart.js plugin the panel loads through a `SCRIPTS_BEFORE` render hook. A dataset opts in with `images`, `details` and `badges` lists; any other chart is left alone.
+
+## Artist Pages
+
+Community pages for an artist, built from what users have made public. This first phase is the data only; the page itself comes next.
+
+- **Only public, finished records count**: artist rankings of the artist (songs they only feature on are left out), tier lists built from the artist or holding them as an entry, and reviews of the artist or their albums and tracks. Playlist rankings and podcasts never count.
+- **The score** (`BuildArtistTrackScores`) is a Borda count normalized by list length: each ranking places a song at `(N - position) / (N - 1)`, so first is 1 and last is 0 however long the list. The mean is pulled toward 0.5 by `shrinkage_weight` phantom rankings so a song one person ranked first can't top the chart. A song left out of a ranking is unknown, not last. Versions of a song under different Spotify ids share a row through `Song::trackKey()` (the title with curly or garbled quotes straightened, lowercased and squished), the same way setup dedupes a track list. Every number and threshold lives in `config/artist-pages.php`.
+- `MeasureRankingAgreement` scores each ranking against the community order (Spearman). The closest is the page's typical ranking; the mean is the "fans agree" number. `FindArtistInsights` stores insights as `{type, track_key, numbers}` (`App\Enums\Artists\ArtistInsightType`), never as copy.
+- **Every ranking counts**, including several by one person. `contributors_count` holds how many distinct people the rankings, tier lists and reviews came from, so the page can say so.
+- **Stored, not computed per view**: `artist_pages` (counts, insights, typical ranking) and `artist_track_scores` (one row per song, in `position` order). `RebuildArtistPage` writes both and deletes the page once an artist has nothing public left.
+- **Rebuilds**: `ArtistPageObserver` on `Ranking`, `Tierlist` and `Review` marks the affected artists stale (`MarkArtistPagesStale`) when a record starts or stops counting, after commit. `artist-pages:rebuild` builds the stale ones every ten minutes, and `--all` rebuilds everything nightly at 04:00. It runs off the scheduler, not the queue. A change that lands while a page is being built leaves it stale for the next run.
+- A page is **published** once it has `application_dashboard.min_artist_page_rankings` public rankings (App Settings, default 3, read through `ApplicationDashboard::minArtistPageRankings()`). The threshold is checked when read (`ArtistPageQueryBuilder::published()`), so changing it needs no rebuild.
 
 ## Song Rank Pro (Billing)
 
@@ -224,6 +240,8 @@ Other notes:
 - `ProPurchaseReceipt` welcomes the buyer to Pro over the `mail` and `database` channels (`emails.pro-purchase-receipt`). Stripe sends its own payment receipt, so this one points at what they just unlocked rather than restating the charge.
 
 ## Admin Panel
+
+**App Settings** is the one `application_dashboard` row, edited inline on a single page (`ManageApplicationDashboards` is an `EditRecord` that opens that row, with no table or modal). The app reads it through `ApplicationDashboard::current()`, which caches the row's attributes under one key until `ApplicationDashboardObserver` forgets it on save or delete. Each setting has a static reader on the model (`seoTerms()`, `maxArtistReleases()`, `minArtistPageRankings()`, `heycatchEnabled()`, `organization()`); a new setting gets a column, a field on the page and a reader, never its own cache key.
 
 Filament 5 at `/admin`, restricted to users with the `is_dev` flag via the `IsDeveloper` middleware. `CommentResource` skips authorization: Spatie's comment policy lets only a comment's author edit or delete it, which would leave the panel unable to moderate. The comment relation managers defer to the resource, and like every relation manager they are read-only on view pages, so moderation happens from the edit pages. Resources live in `app/Filament/Resources/<Plural>/`, each with the `Pages/`, `Schemas/`, `Tables/`, `Filters/` and `RelationManagers/` subdirectories it needs. Shared pieces are in `app/Filament/Concerns/` (`HasCachedNavigationBadge`, `HasDateFilters`); dashboard widgets are in `app/Filament/Widgets/`.
 
@@ -268,7 +286,7 @@ Every Pest test file follows this order, top to bottom:
 Additional conventions:
 - Use `Pest\Laravel` functions (`get()`, `actingAs()`, `assertGuest()`, ...) instead of `$this->get()` etc. — Intelephense cannot resolve `$this` inside Pest closures
 - Avoid `$this->property` state in `beforeEach()` for the same reason; prefer helper functions
-- Cross-file helpers live in `tests/Helpers/`, grouped by the domain they build for (`users.php`, `rankings.php`, `tierlists.php`, `reviews.php`, `catalog.php`, `spotify.php`, `stripe.php`) and required from `tests/Pest.php`. `alerts.php` holds `alertsFrom()`, which reads the sweetalert2 `flash`/`confirm` payloads a component sent on its last request, and `filament.php` holds `widgetStats()` / `widgetChartData()`, which read a dashboard widget's numbers. Helper function names are global, so they must be unique across the whole suite and specific (`tierlistBoard()`, not `board()`); anything used by a single test file still lives at the bottom of that file
+- Cross-file helpers live in `tests/Helpers/`, grouped by the domain they build for (`users.php`, `rankings.php`, `tierlists.php`, `reviews.php`, `artists.php`, `catalog.php`, `spotify.php`, `stripe.php`) and required from `tests/Pest.php`. `alerts.php` holds `alertsFrom()`, which reads the sweetalert2 `flash`/`confirm` payloads a component sent on its last request, and `filament.php` holds `widgetStats()` / `widgetChartData()`, which read a dashboard widget's numbers. Helper function names are global, so they must be unique across the whole suite and specific (`tierlistBoard()`, not `board()`); anything used by a single test file still lives at the bottom of that file
 
 #### The Outside World
 - `Tests\TestCase::setUp()` seals every test: `Http::preventStrayRequests()`, a Stripe client that fails every call as if Stripe were down (`fakeStripeServices()` swaps in stand-ins), and every Discord log channel sent to a `NullHandler`. `phpunit.xml` pins dummy Spotify and Stripe credentials, `LOG_CHANNEL=null` and `NIGHTWATCH_ENABLED=false`, so a run never uses `.env` secrets or writes to `storage/logs`, and the suite passes offline

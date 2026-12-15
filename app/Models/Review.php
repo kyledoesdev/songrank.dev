@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Contracts\CrateEntity;
 use App\Enums\ReviewType;
 use App\Models\Concerns\BelongsToCrates;
+use App\Observers\ArtistPageObserver;
 use App\Observers\ExploreCountObserver;
 use App\QueryBuilders\ReviewQueryBuilder;
 use Carbon\Carbon;
@@ -15,12 +16,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Kyledoesdev\Essentials\Concerns\HasStatsAfterEvents;
 use Spatie\Comments\Models\Concerns\HasComments;
 
-#[ObservedBy(ExploreCountObserver::class)]
+#[ObservedBy([ExploreCountObserver::class, ArtistPageObserver::class])]
 #[UseEloquentBuilder(ReviewQueryBuilder::class)]
 class Review extends Model implements CrateEntity
 {
@@ -175,6 +177,14 @@ class Review extends Model implements CrateEntity
         }
 
         return $this->is_public && $this->is_published;
+    }
+
+    /**
+     * @return Collection<int, int>
+     */
+    public function artistPageIds(): Collection
+    {
+        return collect([$this->subject instanceof Artist ? $this->subject_id : $this->subject?->artist_id]);
     }
 
     public function canBeEdited(): bool

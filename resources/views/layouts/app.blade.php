@@ -45,6 +45,8 @@
         <script>window.Flux.applyAppearance('light')</script>
     </head>
     <body class="flex flex-col min-h-screen gradient-background">
+        <x-environment-badge />
+
         <main class="flex-1" id="app">
             <div class="container mx-auto p-4">
                 <livewire:session-toasts />
