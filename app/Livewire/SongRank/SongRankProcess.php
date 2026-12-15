@@ -8,7 +8,6 @@ use App\Livewire\Concerns\InteractsWithAlerts;
 use App\Models\Ranking;
 use App\Models\RankingSortingState;
 use Exception;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -33,6 +32,9 @@ class SongRankProcess extends Component
 
     public int $progressPercentage = 0;
 
+    /** @var list<int>|null */
+    protected ?array $finalSongIds = null;
+
     protected $listeners = ['toggleEmbeds'];
 
     public function mount(): void
@@ -51,9 +53,11 @@ class SongRankProcess extends Component
             $this->startNewSorting();
         }
 
-        $this->canUndo = filled($this->sortingState->sorting_state['decision_history'] ?? []);
+        $state = RankingSortingState::normalized($this->sortingState->sorting_state);
+
+        $this->canUndo = filled($state['decision_history'] ?? []);
         $this->updateProgressBar();
-        $this->continueSort();
+        $this->advanceAndSave($state);
     }
 
     protected function startNewSorting(): void
@@ -66,50 +70,93 @@ class SongRankProcess extends Component
         $this->sortingState->update(RankingSortingState::startingWith($songIds));
     }
 
-    protected function continueSort(): void
+    /**
+     * Runs the sort forward in memory until it needs the user to pick between two songs
+     * or the list is fully sorted. Nothing is saved here: the caller saves once.
+     *
+     * @param  array<string, mixed>  $state
+     * @return array<string, mixed>
+     */
+    protected function advance(array $state): array
     {
-        $this->sortingState->refresh();
-        $state = $this->sortingState->sorting_state;
+        while (true) {
+            $merge = $state['current_merge'] ?? null;
 
-        if ($state['current_merge']) {
-            $this->processMerge();
+            if ($merge) {
+                $merge += [
+                    'left_ids' => array_values($state['completed_segments'][$merge['left_key']] ?? []),
+                    'right_ids' => array_values($state['completed_segments'][$merge['right_key']] ?? []),
+                    'result_ids' => [],
+                ];
 
-            return;
-        }
+                if (filled($merge['left_ids']) && filled($merge['right_ids'])) {
+                    $state['current_merge'] = $merge;
+                    $this->showPair($merge['left_ids'][0], $merge['right_ids'][0]);
 
-        while ($task = array_pop($state['stack'])) {
+                    return $state;
+                }
+
+                $state['completed_segments']["{$merge['start']}-{$merge['end']}"] = [...$merge['result_ids'], ...$merge['left_ids'], ...$merge['right_ids']];
+                unset($state['completed_segments'][$merge['left_key']], $state['completed_segments'][$merge['right_key']]);
+                $state['current_merge'] = null;
+
+                continue;
+            }
+
+            $task = array_pop($state['stack']);
+
+            if (is_null($task)) {
+                break;
+            }
+
             if ($task['type'] === 'sort') {
-                $this->handleSortTask($task, $state);
+                $this->splitSortTask($task, $state);
             }
 
             if ($task['type'] === 'merge') {
                 $state['current_merge'] = $task;
-                $this->sortingState->update(['sorting_state' => $state]);
-                $this->processMerge();
-
-                return;
             }
         }
 
-        if (empty($state['stack']) && ! $state['current_merge']) {
-            $finalKey = RankingSortingState::finalSegmentKey($state, $this->ranking->songs->count());
+        $finalKey = RankingSortingState::finalSegmentKey($state, $this->ranking->songs->count());
 
-            if (isset($state['completed_segments'][$finalKey])) {
-                $this->complete($state['completed_segments'][$finalKey]);
-            }
+        if (isset($state['completed_segments'][$finalKey])) {
+            $this->finalSongIds = $state['completed_segments'][$finalKey];
+        }
+
+        return $state;
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     */
+    protected function advanceAndSave(array $state, ?int $completedComparisons = null): void
+    {
+        $state = $this->advance($state);
+
+        $this->sortingState->update(array_filter([
+            'sorting_state' => $state,
+            'completed_comparisons' => $completedComparisons,
+        ], fn ($value) => ! is_null($value)));
+
+        if (filled($this->finalSongIds)) {
+            $this->complete($this->finalSongIds);
         }
     }
 
-    protected function handleSortTask(array $task, array &$state): void
+    /**
+     * @param  array{start: int, end: int, depth: int}  $task
+     * @param  array<string, mixed>  $state
+     */
+    protected function splitSortTask(array $task, array &$state): void
     {
-        ['start' => $start, 'end' => $end, 'ids' => $ids, 'depth' => $depth] = $task;
+        ['start' => $start, 'end' => $end, 'depth' => $depth] = $task;
 
         if ($start >= $end) {
             $state['completed_segments']["{$start}-{$end}"] = array_values(array_diff(
-                array_slice($ids, $start, max(1, $end - $start + 1)),
+                array_slice($state['ids'], $start, max(1, $end - $start + 1)),
                 $state['removed_ids'] ?? [],
             ));
-            $this->sortingState->update(['sorting_state' => $state]);
 
             return;
         }
@@ -120,7 +167,6 @@ class SongRankProcess extends Component
         array_push($state['stack'],
             [
                 'type' => 'merge',
-                'ids' => $ids,
                 'start' => $start,
                 'mid' => $mid,
                 'end' => $end,
@@ -128,114 +174,71 @@ class SongRankProcess extends Component
                 'right_key' => ($mid + 1)."-{$end}",
                 'depth' => $depth + 1,
             ],
-            [
-                'type' => 'sort',
-                'ids' => $ids,
-                'start' => $mid + 1,
-                'end' => $end,
-                'depth' => $depth + 1,
-            ],
-            [
-                'type' => 'sort',
-                'ids' => $ids,
-                'start' => $start,
-                'end' => $mid,
-                'depth' => $depth + 1,
-            ]
+            ['type' => 'sort', 'start' => $mid + 1, 'end' => $end, 'depth' => $depth + 1],
+            ['type' => 'sort', 'start' => $start, 'end' => $mid, 'depth' => $depth + 1],
         );
-
-        $this->sortingState->update(['sorting_state' => $state]);
     }
 
-    protected function processMerge(): void
+    protected function showPair(int $leftId, int $rightId): void
     {
-        $state = $this->sortingState->sorting_state;
-        $merge = $state['current_merge'] ?? null;
+        $songs = $this->ranking->songs->whereIn('id', [$leftId, $rightId])->keyBy('id');
 
-        if (is_null($merge)) {
-            $this->continueSort();
+        $this->currentSong1 = [
+            ...$songs[$leftId]->only(['id', 'title', 'cover', 'spotify_song_id']),
+            'is_podcast' => $songs[$leftId]->artist->is_podcast,
+        ];
 
-            return;
-        }
-
-        if (! isset($merge['left_ids'])) {
-            $merge = array_merge($merge, [
-                'left_ids' => array_values($state['completed_segments'][$merge['left_key']] ?? []),
-                'right_ids' => array_values($state['completed_segments'][$merge['right_key']] ?? []),
-                'result_ids' => [],
-            ]);
-
-            $state['current_merge'] = $merge;
-            $this->sortingState->update(['sorting_state' => $state]);
-        }
-
-        if (filled($merge['left_ids']) && filled($merge['right_ids'])) {
-            $songs = $this->ranking->songs
-                ->whereIn('id', [$merge['left_ids'][0], $merge['right_ids'][0]])
-                ->keyBy('id');
-
-            $this->currentSong1 = [
-                ...$songs[$merge['left_ids'][0]]->only(['id', 'title', 'cover', 'spotify_song_id']),
-                'is_podcast' => $songs[$merge['left_ids'][0]]->artist->is_podcast,
-            ];
-
-            $this->currentSong2 = [
-                ...$songs[$merge['right_ids'][0]]->only(['id', 'title', 'cover', 'spotify_song_id']),
-                'is_podcast' => $songs[$merge['right_ids'][0]]->artist->is_podcast,
-            ];
-        } else {
-            $result = [...$merge['result_ids'], ...$merge['left_ids'], ...$merge['right_ids']];
-            $key = "{$merge['start']}-{$merge['end']}";
-
-            $state['completed_segments'][$key] = $result;
-            $state['current_merge'] = null;
-
-            $this->sortingState->update(['sorting_state' => $state]);
-            $this->continueSort();
-        }
+        $this->currentSong2 = [
+            ...$songs[$rightId]->only(['id', 'title', 'cover', 'spotify_song_id']),
+            'is_podcast' => $songs[$rightId]->artist->is_podcast,
+        ];
     }
 
     public function chooseSong(int $songId): void
     {
+        if (blank($this->sortingState->sorting_state)) {
+            return;
+        }
+
         try {
-            $state = $this->sortingState->sorting_state;
-            $merge = $state['current_merge'] ?? null;
+            $before = RankingSortingState::normalized($this->sortingState->sorting_state);
+            $merge = $before['current_merge'] ?? null;
 
-            if (is_null($merge)) {
+            if (blank($merge['left_ids'] ?? null) || blank($merge['right_ids'] ?? null)) {
                 return;
             }
 
-            if (! in_array($songId, [$this->currentSong1['id'], $this->currentSong2['id']])) {
+            $side = match ($songId) {
+                $merge['left_ids'][0] => 'left_ids',
+                $merge['right_ids'][0] => 'right_ids',
+                default => null,
+            };
+
+            if (is_null($side)) {
                 return;
             }
 
-            $decisionHistory = $state['decision_history'] ?? [];
-            $decisionHistory[] = collect($state)
-                ->except('decision_history')
-                ->put('completed_comparisons', $this->sortingState->completed_comparisons)
-                ->all();
+            $merge['result_ids'][] = array_shift($merge[$side]);
 
-            if (count($decisionHistory) > self::MAX_UNDO_HISTORY) {
-                array_shift($decisionHistory);
-            }
+            $completedComparisons = $this->sortingState->completed_comparisons;
+            $state = $this->advance([...$before, 'current_merge' => $merge]);
 
-            $chosenFromLeft = $songId === $this->currentSong1['id'];
+            $state['decision_history'] = array_slice([
+                ...($before['decision_history'] ?? []),
+                RankingSortingState::undoStep($before, $state, $completedComparisons),
+            ], -self::MAX_UNDO_HISTORY);
 
-            $merge['result_ids'][] = $chosenFromLeft
-                ? array_shift($merge['left_ids'])
-                : array_shift($merge['right_ids']);
-
-            $state['current_merge'] = $merge;
-            $state['decision_history'] = $decisionHistory;
-
-            DB::transaction(function () use ($state) {
-                $this->sortingState->increment('completed_comparisons');
-                $this->sortingState->update(['sorting_state' => $state]);
-            });
+            $this->sortingState->update([
+                'sorting_state' => $state,
+                'completed_comparisons' => $completedComparisons + 1,
+            ]);
 
             $this->canUndo = true;
             $this->updateProgressBar();
-            $this->processMerge();
+
+            if (filled($this->finalSongIds)) {
+                $this->complete($this->finalSongIds);
+            }
         } catch (Exception $e) {
             Log::channel('discord_other_updates')->error('Error in chooseSong', ['error' => $e->getMessage()]);
         }
@@ -243,7 +246,11 @@ class SongRankProcess extends Component
 
     public function undoLastChoice(): void
     {
-        $state = $this->sortingState->sorting_state;
+        if (blank($this->sortingState->sorting_state)) {
+            return;
+        }
+
+        $state = RankingSortingState::normalized($this->sortingState->sorting_state);
         $decisionHistory = $state['decision_history'] ?? [];
 
         if (empty($decisionHistory)) {
@@ -251,22 +258,13 @@ class SongRankProcess extends Component
         }
 
         try {
-            $snapshot = array_pop($decisionHistory);
-            $completedComparisons = $snapshot['completed_comparisons'];
-            unset($snapshot['completed_comparisons']);
+            $step = array_pop($decisionHistory);
 
-            $snapshot['decision_history'] = $decisionHistory;
-
-            DB::transaction(function () use ($snapshot, $completedComparisons) {
-                $this->sortingState->update([
-                    'sorting_state' => $snapshot,
-                    'completed_comparisons' => $completedComparisons,
-                ]);
-            });
+            $state = [...RankingSortingState::undone($state, $step), 'decision_history' => $decisionHistory];
 
             $this->canUndo = filled($decisionHistory);
+            $this->advanceAndSave($state, $step['completed_comparisons']);
             $this->updateProgressBar();
-            $this->processMerge();
         } catch (Exception $e) {
             Log::channel('discord_other_updates')->error('Error in undoLastChoice', ['error' => $e->getMessage()]);
         }
@@ -303,8 +301,8 @@ class SongRankProcess extends Component
 
             $this->dispatch('in-progress-song-removed');
 
+            $this->advanceAndSave($this->sortingState->sorting_state);
             $this->updateProgressBar();
-            $this->processMerge();
         } catch (Exception $e) {
             Log::channel('discord_other_updates')->error('Error in removeInProgressSong', ['error' => $e->getMessage()]);
         }
