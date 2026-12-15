@@ -249,16 +249,18 @@ describe('removing from the progress modal', function () {
 
 describe('pruning the sorting state', function () {
     test('a song is taken out of everything already sorted and every undo snapshot', function () {
-        $stack = [['type' => 'sort', 'ids' => [1, 2, 3], 'start' => 0, 'end' => 2, 'depth' => 0]];
+        $stack = [['type' => 'sort', 'start' => 0, 'end' => 2, 'depth' => 0]];
 
         $state = [
+            'ids' => [1, 2, 3],
             'stack' => $stack,
             'current_merge' => ['type' => 'merge', 'left_key' => '0-0', 'right_key' => '1-1', 'start' => 0, 'mid' => 0, 'end' => 1],
             'completed_segments' => ['0-0' => [1], '1-1' => [2]],
             'decision_history' => [[
-                'stack' => $stack,
                 'current_merge' => ['left_ids' => [2], 'right_ids' => [3], 'result_ids' => [1]],
-                'completed_segments' => ['0-0' => [2]],
+                'stack' => $stack,
+                'added_segments' => ['1-1'],
+                'replaced_segments' => ['0-0' => [2]],
                 'completed_comparisons' => 3,
             ]],
         ];
@@ -266,12 +268,13 @@ describe('pruning the sorting state', function () {
         $pruned = RankingSortingState::withoutSong($state, 2);
 
         expect($pruned['stack'])->toBe($stack)
+            ->and($pruned['ids'])->toBe([1, 2, 3])
             ->and($pruned['current_merge'])->toBe($state['current_merge'])
             ->and($pruned['completed_segments'])->toBe(['0-0' => [1], '1-1' => []])
             ->and($pruned['removed_ids'])->toBe([2])
             ->and($pruned['decision_history'][0]['current_merge'])->toBe(['left_ids' => [], 'right_ids' => [3], 'result_ids' => [1]])
-            ->and($pruned['decision_history'][0]['completed_segments'])->toBe(['0-0' => []])
-            ->and($pruned['decision_history'][0]['removed_ids'])->toBe([2])
+            ->and($pruned['decision_history'][0]['replaced_segments'])->toBe(['0-0' => []])
+            ->and($pruned['decision_history'][0]['added_segments'])->toBe(['1-1'])
             ->and($pruned['decision_history'][0]['completed_comparisons'])->toBe(3);
     });
 

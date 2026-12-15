@@ -75,6 +75,7 @@
                         :ranking="$ranking"
                         :songs="$ranking->songs"
                         :sorting-state="$sortingState"
+                        :key="'progress-modal-'.$ranking->getKey()"
                     />
 
                     @unless ($ranking->isShowType())

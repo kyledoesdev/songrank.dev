@@ -60,20 +60,19 @@
     @endif
 
     @if($current_merge)
-        <div class="border border-gray-200 bg-gray-50 rounded-lg overflow-hidden">
+        <div class="border border-gray-200 bg-gray-50 rounded-lg overflow-hidden" x-data="{ showAdvancedStats: $wire.$entangle('showAdvancedStats') }">
             <div class="px-4 py-3">
                 <label class="flex items-center cursor-pointer select-none">
                     <input 
                         type="checkbox" 
-                        wire:model.live="showAdvancedStats"
+                        x-model="showAdvancedStats"
                         class="w-4 h-4 text-purple-600 bg-gray-100 border-gray-300 rounded-sm focus:ring-purple-500"
                     >
                     <span class="ml-2 text-sm font-medium text-gray-700">Show Advanced Merge Details</span>
                 </label>
             </div>
 
-            @if($showAdvancedStats)
-                <div class="border-t border-gray-200 bg-white">
+            <div x-show="showAdvancedStats" @if (! $showAdvancedStats) x-cloak @endif class="border-t border-gray-200 bg-white">
                     <div class="px-4 py-3 bg-purple-100 border-b border-purple-200">
                         <h4 class="font-semibold text-purple-800">
                             Currently Merging
@@ -145,7 +144,6 @@
                         @endif
                     </div>
                 </div>
-            @endif
         </div>
     @endif
 </div>
