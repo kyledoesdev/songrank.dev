@@ -43,10 +43,10 @@ class RankingSortingState extends Model
 
         return [
             'sorting_state' => [
+                'ids' => $songIds,
                 'stack' => [
                     [
                         'type' => 'sort',
-                        'ids' => $songIds,
                         'start' => 0,
                         'end' => $songsCount - 1,
                         'depth' => 0,
@@ -113,9 +113,11 @@ class RankingSortingState extends Model
             ->values()
             ->all();
 
-        $state['completed_segments'] = collect($state['completed_segments'] ?? [])
-            ->map($without)
-            ->all();
+        foreach (['completed_segments', 'replaced_segments'] as $segments) {
+            if (array_key_exists($segments, $state)) {
+                $state[$segments] = collect($state[$segments])->map($without)->all();
+            }
+        }
 
         if (filled($state['current_merge'] ?? null)) {
             $state['current_merge'] = [

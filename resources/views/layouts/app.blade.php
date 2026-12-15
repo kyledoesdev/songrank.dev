@@ -27,7 +27,7 @@
             <meta name="heycatch-project-key" content="{{ config('heycatch.project_key') }}">
 
             @auth
-                <meta name="heycatch-identity" content="{{ auth()->id() }}" data-plan="{{ auth()->user()->is_pro ? 'pro' : 'free' }}" data-signup-date="{{ auth()->user()->created_at->toDateString() }}">
+                <meta name="heycatch-identity" content="{{ auth()->id() }}" data-name="{{ auth()->user()->name }}" data-plan="{{ auth()->user()->is_pro ? 'pro' : 'free' }}" data-signup-date="{{ auth()->user()->created_at->toDateString() }}">
             @endauth
         @endif
 

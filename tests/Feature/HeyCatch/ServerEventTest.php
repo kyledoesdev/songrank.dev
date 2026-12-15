@@ -44,4 +44,16 @@ describe('server events', function () {
             && $request['properties']['$lib'] === 'posthog-node'
             && $request['properties']['$groups']['project'] === config('heycatch.project_key'));
     });
+
+    it('names the user and keeps the caller\'s own person properties', function () {
+        Http::fake();
+        config(['heycatch.enabled' => true]);
+        $user = User::factory()->createOne(['email' => 'listener@example.com']);
+
+        (new SendHeyCatchEvent)->handle($user, 'pro_purchased', ['$set' => ['plan' => 'pro']]);
+
+        Http::assertSent(fn ($request) => $request['distinct_id'] === (string) $user->getKey()
+            && $request['properties']['$set'] === ['plan' => 'pro', 'name' => $user->name]
+            && ! str_contains($request->body(), $user->email));
+    });
 });
