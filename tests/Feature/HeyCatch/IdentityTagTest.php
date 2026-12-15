@@ -25,6 +25,16 @@ describe('the HeyCatch identity tag', function () {
             ->assertSee(heycatchIdentityTag($user, 'pro'), false);
     });
 
+    it('names the account by its display name and nothing more personal', function () {
+        $user = User::factory()->createOne(['email' => 'listener@example.com']);
+
+        $tag = heycatchIdentityTagIn(actingAs($user)->get(route('explore'))->assertOk()->getContent());
+
+        expect($tag)
+            ->toContain('data-name="'.e($user->name).'"')
+            ->not->toContain($user->email);
+    });
+
     it('loads nothing when HeyCatch is switched off', function () {
         ApplicationDashboard::query()->first()->update(['heycatch_enabled' => false]);
 
@@ -40,11 +50,19 @@ describe('the HeyCatch identity tag', function () {
         get(route('explore'))
             ->assertOk()
             ->assertSee('<meta name="heycatch-project-key" content="'.config('heycatch.project_key').'">', false)
-            ->assertDontSee('name="heycatch-identity"', false);
+            ->assertDontSee('name="heycatch-identity"', false)
+            ->assertDontSee('data-name=', false);
     });
 });
 
 function heycatchIdentityTag(User $user, string $plan): string
 {
-    return "content=\"{$user->id}\" data-plan=\"{$plan}\" data-signup-date=\"{$user->created_at->toDateString()}\"";
+    return "content=\"{$user->id}\" data-name=\"".e($user->name)."\" data-plan=\"{$plan}\" data-signup-date=\"{$user->created_at->toDateString()}\"";
+}
+
+function heycatchIdentityTagIn(string $html): string
+{
+    preg_match('/<meta name="heycatch-identity"[^>]*>/', $html, $matches);
+
+    return $matches[0] ?? '';
 }
