@@ -32,9 +32,6 @@ class SongRankProcess extends Component
 
     public int $progressPercentage = 0;
 
-    /** @var list<int>|null */
-    protected ?array $finalSongIds = null;
-
     protected $listeners = ['toggleEmbeds'];
 
     public function mount(): void
@@ -53,11 +50,11 @@ class SongRankProcess extends Component
             $this->startNewSorting();
         }
 
-        $state = RankingSortingState::normalized($this->sortingState->sorting_state);
+        $state = $this->sortingState->sorting_state;
 
         $this->canUndo = filled($state['decision_history'] ?? []);
         $this->updateProgressBar();
-        $this->advanceAndSave($state);
+        $this->save($this->advance($state));
     }
 
     protected function startNewSorting(): void
@@ -118,29 +115,25 @@ class SongRankProcess extends Component
             }
         }
 
-        $finalKey = RankingSortingState::finalSegmentKey($state, $this->ranking->songs->count());
-
-        if (isset($state['completed_segments'][$finalKey])) {
-            $this->finalSongIds = $state['completed_segments'][$finalKey];
-        }
-
         return $state;
     }
 
     /**
+     * Saves the state in one write, then finishes the ranking if the whole list is sorted.
+     *
      * @param  array<string, mixed>  $state
      */
-    protected function advanceAndSave(array $state, ?int $completedComparisons = null): void
+    protected function save(array $state, ?int $completedComparisons = null): void
     {
-        $state = $this->advance($state);
-
-        $this->sortingState->update(array_filter([
+        $this->sortingState->update([
             'sorting_state' => $state,
-            'completed_comparisons' => $completedComparisons,
-        ], fn ($value) => ! is_null($value)));
+            'completed_comparisons' => $completedComparisons ?? $this->sortingState->completed_comparisons,
+        ]);
 
-        if (filled($this->finalSongIds)) {
-            $this->complete($this->finalSongIds);
+        $finalKey = RankingSortingState::finalSegmentKey($state, $this->ranking->songs->count());
+
+        if (isset($state['completed_segments'][$finalKey])) {
+            $this->complete($state['completed_segments'][$finalKey]);
         }
     }
 
@@ -201,7 +194,7 @@ class SongRankProcess extends Component
         }
 
         try {
-            $before = RankingSortingState::normalized($this->sortingState->sorting_state);
+            $before = $this->sortingState->sorting_state;
             $merge = $before['current_merge'] ?? null;
 
             if (blank($merge['left_ids'] ?? null) || blank($merge['right_ids'] ?? null)) {
@@ -225,20 +218,12 @@ class SongRankProcess extends Component
 
             $state['decision_history'] = array_slice([
                 ...($before['decision_history'] ?? []),
-                RankingSortingState::undoStep($before, $state, $completedComparisons),
+                $this->undoStep($before, $state, $completedComparisons),
             ], -self::MAX_UNDO_HISTORY);
 
-            $this->sortingState->update([
-                'sorting_state' => $state,
-                'completed_comparisons' => $completedComparisons + 1,
-            ]);
-
             $this->canUndo = true;
+            $this->save($state, $completedComparisons + 1);
             $this->updateProgressBar();
-
-            if (filled($this->finalSongIds)) {
-                $this->complete($this->finalSongIds);
-            }
         } catch (Exception $e) {
             Log::channel('discord_other_updates')->error('Error in chooseSong', ['error' => $e->getMessage()]);
         }
@@ -250,7 +235,7 @@ class SongRankProcess extends Component
             return;
         }
 
-        $state = RankingSortingState::normalized($this->sortingState->sorting_state);
+        $state = $this->sortingState->sorting_state;
         $decisionHistory = $state['decision_history'] ?? [];
 
         if (empty($decisionHistory)) {
@@ -260,14 +245,57 @@ class SongRankProcess extends Component
         try {
             $step = array_pop($decisionHistory);
 
-            $state = [...RankingSortingState::undone($state, $step), 'decision_history' => $decisionHistory];
+            $state = [...$this->undone($state, $step), 'decision_history' => $decisionHistory];
 
             $this->canUndo = filled($decisionHistory);
-            $this->advanceAndSave($state, $step['completed_comparisons']);
+            $this->save($this->advance($state), $step['completed_comparisons']);
             $this->updateProgressBar();
         } catch (Exception $e) {
             Log::channel('discord_other_updates')->error('Error in undoLastChoice', ['error' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * What it takes to go from the state after a pick back to the state before it: the
+     * merge and stack as they were, and only the segments the pick added or replaced.
+     *
+     * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $after
+     * @return array{current_merge: array<string, mixed>|null, stack: list<array<string, mixed>>, added_segments: list<string>, replaced_segments: array<string, list<int>>, completed_comparisons: int}
+     */
+    protected function undoStep(array $before, array $after, int $completedComparisons): array
+    {
+        $beforeSegments = $before['completed_segments'];
+        $afterSegments = $after['completed_segments'];
+
+        return [
+            'current_merge' => $before['current_merge'],
+            'stack' => $before['stack'],
+            'added_segments' => array_map('strval', array_keys(array_diff_key($afterSegments, $beforeSegments))),
+            'replaced_segments' => array_filter(
+                $beforeSegments,
+                fn (array $ids, string $key) => ($afterSegments[$key] ?? null) !== $ids,
+                ARRAY_FILTER_USE_BOTH,
+            ),
+            'completed_comparisons' => $completedComparisons,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     * @param  array<string, mixed>  $step
+     * @return array<string, mixed>
+     */
+    protected function undone(array $state, array $step): array
+    {
+        $segments = array_diff_key($state['completed_segments'], array_flip($step['added_segments']));
+
+        return [
+            ...$state,
+            'current_merge' => $step['current_merge'],
+            'stack' => $step['stack'],
+            'completed_segments' => array_replace($segments, $step['replaced_segments']),
+        ];
     }
 
     #[On('remove-in-progress-song')]
@@ -301,7 +329,7 @@ class SongRankProcess extends Component
 
             $this->dispatch('in-progress-song-removed');
 
-            $this->advanceAndSave($this->sortingState->sorting_state);
+            $this->save($this->advance($this->sortingState->sorting_state));
             $this->updateProgressBar();
         } catch (Exception $e) {
             Log::channel('discord_other_updates')->error('Error in removeInProgressSong', ['error' => $e->getMessage()]);

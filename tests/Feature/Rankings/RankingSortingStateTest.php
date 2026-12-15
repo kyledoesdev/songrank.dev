@@ -115,7 +115,7 @@ describe('picking a song', function () {
     });
 });
 
-describe('rankings saved in the older shape', function () {
+describe('slimming states saved in the older shape', function () {
     test('a sort with no comparisons yet runs to the right order', function () {
         $user = User::factory()->createOne();
         $expectedSongTitles = expectedSongTitles(5);
@@ -135,12 +135,16 @@ describe('rankings saved in the older shape', function () {
             'completed_comparisons' => 0,
         ]);
 
+        runSortingStateSlimming();
+
+        expect($sortingState->fresh()->sorting_state)
+            ->ids->toBe($songIds)
+            ->stack->toBe([['type' => 'sort', 'start' => 0, 'end' => 4, 'depth' => 0]]);
+
         $component = Livewire::actingAs($user)->test(SongRankProcess::class, [
             'ranking' => $ranking,
-            'sortingState' => $sortingState,
+            'sortingState' => $sortingState->fresh(),
         ]);
-
-        expect($sortingState->fresh()->sorting_state['ids'])->toBe($songIds);
 
         simulateRankingComparisons($component, maxComparisons: 50);
 
@@ -151,30 +155,29 @@ describe('rankings saved in the older shape', function () {
         }
     });
 
-    test('a sort part way through resumes, undoes and finishes', function () {
+    test('a sort part way through resumes on the same pair and finishes', function () {
         $user = User::factory()->createOne();
         $expectedSongTitles = expectedSongTitles(3);
         $ranking = algorithmRanking($user, 'Legacy Mid Sort', $expectedSongTitles);
         [$first, $second, $third] = legacySortSongIds($ranking);
         $sortingState = legacySortAfterOnePick($ranking, $first, $second, $third);
 
+        runSortingStateSlimming();
+
+        expect($sortingState->fresh()->sorting_state)
+            ->ids->toBe([$first, $second, $third])
+            ->completed_segments->toBe(['0-1' => [$first, $second], '2-2' => [$third]])
+            ->decision_history->toBe([])
+            ->current_merge->not->toHaveKey('ids');
+
         $component = Livewire::actingAs($user)->test(SongRankProcess::class, [
             'ranking' => $ranking,
-            'sortingState' => $sortingState,
+            'sortingState' => $sortingState->fresh(),
         ]);
 
         expect([$component->get('currentSong1')['id'], $component->get('currentSong2')['id']])->toBe([$first, $third]);
 
-        $resumed = $sortingState->fresh()->sorting_state;
-
-        expect($resumed['ids'])->toBe([$first, $second, $third])
-            ->and($resumed['decision_history'])->toHaveCount(1)
-            ->and($resumed['decision_history'][0])->not->toHaveKey('completed_segments');
-
-        $component->call('undoLastChoice');
-
-        expect([$component->get('currentSong1')['id'], $component->get('currentSong2')['id']])->toBe([$first, $second])
-            ->and($sortingState->fresh()->completed_comparisons)->toBe(0);
+        $component->assertSet('canUndo', false);
 
         simulateRankingComparisons($component, maxComparisons: 50);
 
@@ -184,7 +187,32 @@ describe('rankings saved in the older shape', function () {
             expect($song->title)->toBe($expectedSongTitles[$song->rank]);
         }
     });
+
+    test('a state already in the slim shape is left alone', function () {
+        $user = User::factory()->createOne();
+        $ranking = algorithmRanking($user, 'Already Slim', expectedSongTitles(5));
+        $sortingState = sortingStateInOrder($ranking);
+
+        $component = Livewire::actingAs($user)->test(SongRankProcess::class, [
+            'ranking' => $ranking,
+            'sortingState' => $sortingState,
+        ]);
+
+        simulateRankingComparisons($component, maxComparisons: 2);
+
+        $before = $sortingState->fresh()->sorting_state;
+
+        runSortingStateSlimming();
+
+        expect($sortingState->fresh()->sorting_state)->toBe($before)
+            ->and($before['decision_history'])->toHaveCount(2);
+    });
 });
+
+function runSortingStateSlimming(): void
+{
+    (require database_path('migrations/2026_12_15_050644_slim_ranking_sorting_states.php'))->up();
+}
 
 /**
  * The ranking's three songs, best first.
