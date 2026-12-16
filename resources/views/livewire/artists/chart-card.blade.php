@@ -13,7 +13,7 @@
             <ol class="divide-y divide-gray-100">
                 @foreach ($this->pages as $page)
                     <li wire:key="{{ $card->value }}-{{ $page->getKey() }}">
-                        <a href="{{ $page->artist->pageRoute() }}" class="flex items-center gap-3 px-4 py-2 hover:bg-gray-50">
+                        <a href="{{ $page->artist->pageRoute() }}" wire:navigate class="flex items-center gap-3 px-4 py-2 hover:bg-gray-50">
                             <img
                                 src="{{ spotify_image($page->artist->artist_img, 160) }}"
                                 alt=""

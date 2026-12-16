@@ -46,6 +46,22 @@ describe('who is in the spotlight', function () {
     });
 });
 
+describe('the count it leads with', function () {
+    it('counts only this month\'s rankings for a monthly pick', function () {
+        $page = ArtistPage::factory()->published()->rankedThisMonth(3)->createOne(['public_rankings_count' => 40]);
+
+        Livewire::test(Spotlight::class)
+            ->assertSeeHtml('data-spotlight-count="'.$page->rankings_this_month.'"')
+            ->assertDontSeeHtml('data-spotlight-count="'.$page->public_rankings_count.'"');
+    });
+
+    it('counts every ranking in a quiet month', function () {
+        $page = ArtistPage::factory()->published()->createOne(['public_rankings_count' => 40]);
+
+        Livewire::test(Spotlight::class)->assertSeeHtml('data-spotlight-count="'.$page->public_rankings_count.'"');
+    });
+});
+
 describe('hiding it', function () {
     it('hides it for a signed-in user for the rest of the month', function () {
         ArtistPage::factory()->published()->createOne();

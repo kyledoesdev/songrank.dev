@@ -42,9 +42,14 @@
 
                         <h2 class="text-3xl sm:text-4xl font-bold">{{ $artist->artist_name }}</h2>
 
-                        <p class="text-sm text-white/80">
-                            {{ number_format($this->page->public_rankings_count) }} {{ Str::plural('ranking', $this->page->public_rankings_count) }}
-                            by {{ number_format($this->page->rankers_count) }} {{ Str::plural('person', $this->page->rankers_count) }}
+                        <p class="text-sm text-white/80" data-spotlight-count="{{ $this->page->rankings_this_month > 0 ? $this->page->rankings_this_month : $this->page->public_rankings_count }}">
+                            @if ($this->page->rankings_this_month > 0)
+                                {{ number_format($this->page->rankings_this_month) }} {{ Str::plural('ranking', $this->page->rankings_this_month) }} this month,
+                                {{ number_format($this->page->public_rankings_count) }} in all
+                            @else
+                                {{ number_format($this->page->public_rankings_count) }} {{ Str::plural('ranking', $this->page->public_rankings_count) }}
+                                by {{ number_format($this->page->rankers_count) }} {{ Str::plural('person', $this->page->rankers_count) }}
+                            @endif
                         </p>
 
                         <div class="flex flex-wrap gap-2 pt-1">

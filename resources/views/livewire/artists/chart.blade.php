@@ -39,7 +39,7 @@
                     <li wire:key="chart-{{ $period->value }}-{{ $page->getKey() }}" class="flex items-center gap-3 px-4 py-3">
                         <span class="w-6 shrink-0 text-right text-sm font-bold text-zinc-500">{{ $loop->iteration }}</span>
 
-                        <a href="{{ $artist->pageRoute() }}" class="flex flex-1 min-w-0 items-center gap-3">
+                        <a href="{{ $artist->pageRoute() }}" wire:navigate class="flex flex-1 min-w-0 items-center gap-3">
                             <img
                                 src="{{ spotify_image($artist->artist_img, 160) }}"
                                 alt=""
