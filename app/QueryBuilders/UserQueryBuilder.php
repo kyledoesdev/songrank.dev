@@ -2,6 +2,10 @@
 
 namespace App\QueryBuilders;
 
+use App\Models\Artist;
+use App\Models\Ranking;
+use App\Models\Review;
+use App\Models\Tierlist;
 use Illuminate\Database\Eloquent\Builder;
 
 class UserQueryBuilder extends Builder
@@ -17,6 +21,22 @@ class UserQueryBuilder extends Builder
             ->withCount(['rankings' => fn (Builder $query) => $query->public()->completed()])
             ->orderByDesc('rankings_count')
             ->orderBy('name')
+            ->limit($limit);
+    }
+
+    /**
+     * The people behind an artist's public rankings, tier lists and reviews, with only what an avatar needs.
+     */
+    public function forArtistPageContributors(Artist $artist, int $limit): static
+    {
+        return $this->newQuery()
+            ->select(['users.id', 'users.name', 'users.avatar', 'users.spotify_id'])
+            ->where(fn (Builder $query) => $query
+                ->whereIn('users.id', Ranking::query()->forArtistPage($artist)->reorder()->select('user_id'))
+                ->orWhereIn('users.id', Tierlist::query()->forArtistPage($artist)->reorder()->select('user_id'))
+                ->orWhereIn('users.id', Review::query()->forArtistPage($artist)->reorder()->select('user_id')))
+            ->orderBy('name')
+            ->orderBy('id')
             ->limit($limit);
     }
 

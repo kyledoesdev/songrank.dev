@@ -24,6 +24,30 @@ class TierlistQueryBuilder extends Builder
             ->orderBy('completed_at', 'desc');
     }
 
+    /**
+     * Public, finished tier lists built from the artist or holding the artist
+     * as an entry, newest first.
+     */
+    public function forArtistPage(Artist $artist): static
+    {
+        return $this->newQuery()
+            ->public()
+            ->completed()
+            ->where(fn (Builder $query) => $query
+                ->whereMorphedTo('source', $artist)
+                ->orWhereHas('items', fn (Builder $items) => $items->whereMorphedTo('entryable', $artist)))
+            ->orderBy('completed_at', 'desc')
+            ->orderBy('id', 'desc');
+    }
+
+    public function forArtistPageRecords(Artist $artist): static
+    {
+        return $this->forArtistPage($artist)
+            ->with('user', 'source')
+            ->withTopTier()
+            ->withCount('items');
+    }
+
     public function forProfilePage(User $user): static
     {
         return $this->newQuery()

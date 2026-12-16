@@ -8,6 +8,8 @@ use App\Filament\Resources\Artists\Pages\ViewArtist;
 use App\Filament\Resources\Artists\RelationManagers\RankingsRelationManager;
 use App\Models\Artist;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -35,10 +37,14 @@ class ArtistResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('page'))
+            ->defaultSort('created_at', 'desc')
             ->columns([
                 ImageColumn::make('artist_img')
                     ->label('')
-                    ->circular(),
+                    ->circular()
+                    ->url(fn (Artist $record): string => $record->pageUrl() ?? $record->spotifyUrl())
+                    ->openUrlInNewTab(),
                 TextColumn::make('artist_name')
                     ->label('Artist Name')
                     ->searchable()
@@ -56,7 +62,18 @@ class ArtistResource extends Resource
             ])
             ->filters([])
             ->recordActions([
-                ViewAction::make(),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    Action::make('viewPage')
+                        ->label('View artist page')
+                        ->icon(Heroicon::GlobeAlt)
+                        ->visible(fn (Artist $record): bool => ! is_null($record->pageUrl()))
+                        ->url(fn (Artist $record): ?string => $record->pageUrl(), shouldOpenInNewTab: true),
+                    Action::make('openOnSpotify')
+                        ->label('Open on Spotify')
+                        ->icon(Heroicon::ArrowTopRightOnSquare)
+                        ->url(fn (Artist $record): string => $record->spotifyUrl(), shouldOpenInNewTab: true),
+                ]),
             ])
             ->toolbarActions([]);
     }

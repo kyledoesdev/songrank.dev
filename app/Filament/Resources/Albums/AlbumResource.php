@@ -38,13 +38,13 @@ class AlbumResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns([
                 ImageColumn::make('cover')
                     ->label('')
-                    ->circular(),
-                TextColumn::make('album_id')
-                    ->label('Album ID')
-                    ->searchable(),
+                    ->circular()
+                    ->url(fn (Album $record): string => $record->spotifyUrl())
+                    ->openUrlInNewTab(),
                 TextColumn::make('name')
                     ->label('Name')
                     ->searchable()

@@ -111,6 +111,7 @@ Cross-file helpers live in `tests/Helpers/`, grouped by the domain they build fo
 | `rankings.php` | `publicCompletedRanking()`, `algorithmRanking()`, `simulateRankingComparisons()`, `expectedSongTitles()`, `sortingStateInOrder()` |
 | `tierlists.php` | `publicCompletedTierlist()`, `artistEntry()`, `albumEntry()`, `trackEntry()`, `queriesRunBy()` |
 | `reviews.php` | `publicPublishedReview()` |
+| `artists.php` | `publicArtistRanking()`, `fillerSongTitles()`, `rebuiltArtistPage()`, `artistPageTitles()` |
 | `catalog.php` | `crateEntry()`, `crateContents()`, `crateNamesShown()` |
 | `spotify.php` | `fakeSearch()`, `fakeDiscography()`, `fakeArtistAlbums()`, `fakeCompilationsOnlyArtist()`, `fakePlaylist()`, `fakeShow()`, `spotifyArtist()`, `spotifyAlbum()`, `spotifyAlbumWithTracks()`, `spotifyTrack()` |
 | `stripe.php` | `fakeStripeServices()`, `unreachableStripeService()` |

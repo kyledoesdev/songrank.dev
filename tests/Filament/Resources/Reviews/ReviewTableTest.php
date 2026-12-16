@@ -65,4 +65,14 @@ describe('review table', function () {
             ->filterTable('trashed', true)
             ->assertCanSeeTableRecords([$review]);
     });
+
+    test('lists the newest reviews first', function () {
+        $older = Review::factory()->published()->createOne(['created_at' => now()->subWeek()]);
+        $newer = Review::factory()->published()->createOne(['created_at' => now()]);
+        $oldest = Review::factory()->published()->createOne(['created_at' => now()->subMonth()]);
+
+        Livewire::actingAs(kyle())
+            ->test(ListReviews::class)
+            ->assertCanSeeTableRecords([$newer, $older, $oldest], inOrder: true);
+    });
 });

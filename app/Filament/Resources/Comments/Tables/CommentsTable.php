@@ -6,8 +6,11 @@ use App\Models\Comment;
 use App\Models\Ranking;
 use App\Models\Review;
 use App\Models\Tierlist;
+use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -15,6 +18,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 
 class CommentsTable
@@ -22,11 +26,20 @@ class CommentsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns([
+                TextColumn::make('id')
+                    ->label('ID')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('commentator.name')
                     ->label('User Name')
                     ->icon(Heroicon::User)
-                    ->searchable(),
+                    ->searchable()
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy(
+                        User::query()->select('name')->whereColumn('users.id', 'comments.commentator_id'),
+                        $direction,
+                    )),
                 TextColumn::make('commentable.name')
                     ->label('Commented On')
                     ->placeholder('Reply'),
@@ -36,10 +49,12 @@ class CommentsTable
                     ->searchable(['original_text']),
                 TextColumn::make('created_at')
                     ->label('Created At')
-                    ->dateTime('M j, Y g:i A', Auth::user()->timezone),
+                    ->dateTime('M j, Y g:i A', Auth::user()->timezone)
+                    ->sortable(),
                 TextColumn::make('updated_at')
                     ->label('Updated At')
-                    ->dateTime('M j, Y g:i A', Auth::user()->timezone),
+                    ->dateTime('M j, Y g:i A', Auth::user()->timezone)
+                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('commentable_type')
@@ -52,13 +67,16 @@ class CommentsTable
                     ]),
             ])
             ->recordActions([
-                Action::make('viewOnSite')
-                    ->label('View on site')
-                    ->icon(Heroicon::ArrowTopRightOnSquare)
-                    ->url(fn (Comment $record): string => $record->commentUrl(), shouldOpenInNewTab: true)
-                    ->visible(fn (Comment $record): bool => filled($record->topLevel()->commentable)),
-                ViewAction::make(),
-                EditAction::make(),
+                ActionGroup::make([
+                    Action::make('viewOnSite')
+                        ->label('View on site')
+                        ->icon(Heroicon::ArrowTopRightOnSquare)
+                        ->url(fn (Comment $record): string => $record->commentUrl(), shouldOpenInNewTab: true)
+                        ->visible(fn (Comment $record): bool => filled($record->topLevel()->commentable)),
+                    ViewAction::make(),
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

@@ -14,6 +14,7 @@ class TierlistTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns(static::columns())
             ->filters([]);
     }

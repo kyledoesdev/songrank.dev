@@ -21,6 +21,7 @@ class UserPreference extends Model
         'catalog_sort',
         'catalog_is_public',
         'appearance',
+        'artists_spotlight_hidden_at',
     ];
 
     protected $attributes = [
@@ -37,6 +38,7 @@ class UserPreference extends Model
             'catalog_sort' => CatalogSort::class,
             'catalog_is_public' => 'boolean',
             'appearance' => Appearance::class,
+            'artists_spotlight_hidden_at' => 'datetime',
         ];
     }
 

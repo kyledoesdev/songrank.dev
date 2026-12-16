@@ -14,15 +14,11 @@ class ApplicationDashboard extends Model
     use HasFactory;
     use SoftDeletes;
 
-    public const string SEO_TERMS_CACHE_KEY = 'seo-terms';
-
-    public const string MAX_ARTIST_RELEASES_CACHE_KEY = 'max-artist-releases';
+    public const string CACHE_KEY = 'application-dashboard';
 
     public const int DEFAULT_MAX_ARTIST_RELEASES = 200;
 
-    public const string HEYCATCH_ENABLED_CACHE_KEY = 'heycatch-enabled';
-
-    public const string ORGANIZATION_CACHE_KEY = 'organization';
+    public const int DEFAULT_MIN_ARTIST_PAGE_RANKINGS = 1;
 
     protected $table = 'application_dashboard';
 
@@ -33,7 +29,9 @@ class ApplicationDashboard extends Model
         'version',
         'slideshow_speed',
         'max_artist_releases',
+        'min_artist_page_rankings',
         'heycatch_enabled',
+        'show_environment_badge',
         'seo_terms',
         'site_description',
         'organization_profiles',
@@ -43,62 +41,69 @@ class ApplicationDashboard extends Model
     protected function casts(): array
     {
         return [
+            'max_artist_releases' => 'integer',
+            'min_artist_page_rankings' => 'integer',
             'heycatch_enabled' => 'boolean',
+            'show_environment_badge' => 'boolean',
             'organization_profiles' => 'array',
             'founder_profiles' => 'array',
         ];
     }
 
     /**
-     * The meta keywords every page renders, cached because the head is built on every request.
+     * The settings row, cached until it is saved because nearly every page reads from it.
      */
+    public static function current(): ?self
+    {
+        $attributes = cache()->remember(self::CACHE_KEY, now()->addWeek(), fn () => self::query()->first()?->getAttributes());
+
+        return ! is_null($attributes) ? (new self)->newFromBuilder($attributes) : null;
+    }
+
     public static function seoTerms(): string
     {
-        return cache()->remember(self::SEO_TERMS_CACHE_KEY, now()->addWeek(), fn () => (string) self::query()->first()?->seo_terms);
+        return (string) self::current()?->seo_terms;
     }
 
     /**
-     * The most releases an artist can have before a discography load is refused. Labels
-     * like Monstercat list thousands, and walking them all outlasts the request.
+     * The most releases an artist can have before a discography load is refused.
      */
     public static function maxArtistReleases(): int
     {
-        return cache()->remember(
-            self::MAX_ARTIST_RELEASES_CACHE_KEY,
-            now()->addWeek(),
-            fn () => (int) (self::query()->value('max_artist_releases') ?? self::DEFAULT_MAX_ARTIST_RELEASES),
-        );
+        return self::current()?->max_artist_releases ?? self::DEFAULT_MAX_ARTIST_RELEASES;
     }
 
     /**
-     * Whether HeyCatch is switched on from the admin dashboard. Read on every
-     * page for the tracking script, so it is cached until the row is saved.
+     * How many public rankings an artist needs before their page is shown in full and indexed.
      */
+    public static function minArtistPageRankings(): int
+    {
+        return self::current()?->min_artist_page_rankings ?? self::DEFAULT_MIN_ARTIST_PAGE_RANKINGS;
+    }
+
     public static function heycatchEnabled(): bool
     {
-        return cache()->remember(
-            self::HEYCATCH_ENABLED_CACHE_KEY,
-            now()->addWeek(),
-            fn () => (bool) (self::query()->value('heycatch_enabled') ?? true),
-        );
+        return self::current()?->heycatch_enabled ?? true;
+    }
+
+    public static function showEnvironmentBadge(): bool
+    {
+        return self::current()?->show_environment_badge ?? true;
     }
 
     /**
-     * The site description and the profiles behind SongRank, read on every page for
-     * the meta description and Organization schema, so cached until the row is saved.
+     * The site description and the profiles behind SongRank, for the meta description and Organization schema.
      *
      * @return array{description: string, profiles: list<string>, founder_profiles: list<string>}
      */
     public static function organization(): array
     {
-        return cache()->remember(self::ORGANIZATION_CACHE_KEY, now()->addWeek(), function (): array {
-            $dashboard = self::query()->first(['site_description', 'organization_profiles', 'founder_profiles']);
+        $dashboard = self::current();
 
-            return [
-                'description' => (string) $dashboard?->site_description,
-                'profiles' => array_values($dashboard?->organization_profiles ?? []),
-                'founder_profiles' => array_values($dashboard?->founder_profiles ?? []),
-            ];
-        });
+        return [
+            'description' => (string) $dashboard?->site_description,
+            'profiles' => array_values($dashboard?->organization_profiles ?? []),
+            'founder_profiles' => array_values($dashboard?->founder_profiles ?? []),
+        ];
     }
 }

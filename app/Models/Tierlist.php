@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Contracts\CrateEntity;
 use App\Enums\TierlistType;
 use App\Models\Concerns\BelongsToCrates;
+use App\Observers\ArtistPageObserver;
 use App\Observers\ExploreCountObserver;
 use App\QueryBuilders\TierlistQueryBuilder;
 use Carbon\Carbon;
@@ -22,7 +23,7 @@ use Illuminate\Support\Facades\Auth;
 use Kyledoesdev\Essentials\Concerns\HasStatsAfterEvents;
 use Spatie\Comments\Models\Concerns\HasComments;
 
-#[ObservedBy(ExploreCountObserver::class)]
+#[ObservedBy([ExploreCountObserver::class, ArtistPageObserver::class])]
 #[UseEloquentBuilder(TierlistQueryBuilder::class)]
 class Tierlist extends Model implements CrateEntity
 {
@@ -114,6 +115,19 @@ class Tierlist extends Model implements CrateEntity
     }
 
     /* Helpers */
+
+    /**
+     * @return Collection<int, int>
+     */
+    public function artistPageIds(): Collection
+    {
+        $artist = (new Artist)->getMorphClass();
+
+        return $this->items()
+            ->where('entryable_type', $artist)
+            ->pluck('entryable_id')
+            ->when($this->source_type === $artist, fn (Collection $ids) => $ids->push($this->source_id));
+    }
 
     /**
      * The placement tiers, bank excluded, in board order.

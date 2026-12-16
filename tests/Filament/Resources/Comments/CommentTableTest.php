@@ -2,8 +2,10 @@
 
 use App\Filament\Resources\Comments\Pages\ListComments;
 use App\Models\Comment;
+use App\Models\Ranking;
 use App\Models\Review;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
 
@@ -63,3 +65,66 @@ describe('viewing a comment on the site', function () {
             ->assertActionHasUrl(TestAction::make('viewOnSite')->table($reply), $ranking->url()."#comment-{$reply->getKey()}");
     });
 });
+
+describe('sorting comments', function () {
+    it('lists the newest comments first', function () {
+        $ranking = publicCompletedRanking();
+        $older = commentWrittenAt($ranking, now()->subWeek());
+        $newer = commentWrittenAt($ranking, now());
+        $oldest = commentWrittenAt($ranking, now()->subMonth());
+
+        Livewire::test(ListComments::class)
+            ->assertCanSeeTableRecords([$newer, $older, $oldest], inOrder: true);
+    });
+
+    it('sorts by who wrote it', function () {
+        $ranking = publicCompletedRanking();
+        $byZed = Comment::find($ranking->comment('great list', User::factory()->createOne(['name' => 'Zed']))->getKey());
+        $byAmy = Comment::find($ranking->comment('great list', User::factory()->createOne(['name' => 'Amy']))->getKey());
+
+        Livewire::test(ListComments::class)
+            ->sortTable('commentator.name')
+            ->assertCanSeeTableRecords([$byAmy, $byZed], inOrder: true)
+            ->sortTable('commentator.name', 'desc')
+            ->assertCanSeeTableRecords([$byZed, $byAmy], inOrder: true);
+    });
+
+    it('finds a comment by its ID', function () {
+        $ranking = publicCompletedRanking();
+        $wanted = Comment::find($ranking->comment('great list', User::factory()->createOne())->getKey());
+        $other = Comment::find($ranking->comment('great list', User::factory()->createOne())->getKey());
+
+        Livewire::test(ListComments::class)
+            ->assertTableColumnStateSet('id', $wanted->getKey(), $wanted)
+            ->searchTable((string) $wanted->getKey())
+            ->assertCanSeeTableRecords([$wanted])
+            ->assertCanNotSeeTableRecords([$other]);
+    });
+});
+
+describe('moderating a comment', function () {
+    it('deletes a comment from the table after confirming', function () {
+        $ranking = publicCompletedRanking();
+        $comment = Comment::find($ranking->comment('spam', User::factory()->createOne())->getKey());
+        $kept = Comment::find($ranking->comment('great list', User::factory()->createOne())->getKey());
+
+        Livewire::test(ListComments::class)
+            ->assertActionVisible(TestAction::make('view')->table($comment))
+            ->assertActionVisible(TestAction::make('edit')->table($comment))
+            ->mountAction(TestAction::make('delete')->table($comment))
+            ->assertActionMounted(TestAction::make('delete')->table($comment))
+            ->callMountedAction()
+            ->assertHasNoActionErrors();
+
+        expect(Comment::find($comment->getKey()))->toBeNull()
+            ->and(Comment::find($kept->getKey()))->not->toBeNull();
+    });
+});
+
+function commentWrittenAt(Ranking $ranking, CarbonInterface $at): Comment
+{
+    $comment = Comment::find($ranking->comment('great list', User::factory()->createOne())->getKey());
+    $comment->forceFill(['created_at' => $at])->saveQuietly();
+
+    return $comment;
+}

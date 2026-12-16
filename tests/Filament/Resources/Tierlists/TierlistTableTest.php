@@ -45,4 +45,14 @@ describe('tierlist table', function () {
             ->assertCanSeeTableRecords([$artist])
             ->assertCanNotSeeTableRecords([$album]);
     });
+
+    test('lists the newest tier lists first', function () {
+        $older = Tierlist::factory()->complete()->createOne(['created_at' => now()->subWeek()]);
+        $newer = Tierlist::factory()->complete()->createOne(['created_at' => now()]);
+        $oldest = Tierlist::factory()->complete()->createOne(['created_at' => now()->subMonth()]);
+
+        Livewire::actingAs(kyle())
+            ->test(ListTierlists::class)
+            ->assertCanSeeTableRecords([$newer, $older, $oldest], inOrder: true);
+    });
 });

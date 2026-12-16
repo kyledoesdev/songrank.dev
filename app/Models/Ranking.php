@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Contracts\CrateEntity;
 use App\Enums\RankingType;
 use App\Models\Concerns\BelongsToCrates;
+use App\Observers\ArtistPageObserver;
 use App\Observers\ExploreCountObserver;
 use App\QueryBuilders\RankingQueryBuilder;
 use Carbon\Carbon;
@@ -17,11 +18,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Kyledoesdev\Essentials\Concerns\HasStatsAfterEvents;
 use Spatie\Comments\Models\Concerns\HasComments;
 
-#[ObservedBy(ExploreCountObserver::class)]
+#[ObservedBy([ExploreCountObserver::class, ArtistPageObserver::class])]
 #[UseEloquentBuilder(RankingQueryBuilder::class)]
 class Ranking extends Model implements CrateEntity
 {
@@ -114,6 +116,14 @@ class Ranking extends Model implements CrateEntity
     }
 
     /* Helpers */
+
+    /**
+     * @return Collection<int, int>
+     */
+    public function artistPageIds(): Collection
+    {
+        return collect($this->type === RankingType::ARTIST ? [$this->source_id] : []);
+    }
 
     public function canBeEdited(): bool
     {

@@ -28,3 +28,14 @@ describe('who has Pro', function () {
             ->assertCanNotSeeTableRecords([$free]);
     });
 });
+
+describe('ordering', function () {
+    it('lists the newest sign ups first', function () {
+        $older = User::factory()->createOne(['created_at' => now()->subWeek()]);
+        $newer = User::factory()->createOne(['created_at' => now()]);
+        $oldest = User::factory()->createOne(['created_at' => now()->subMonth()]);
+
+        Livewire::test(ListUsers::class)
+            ->assertCanSeeTableRecords([$newer, $older, $oldest], inOrder: true);
+    });
+});

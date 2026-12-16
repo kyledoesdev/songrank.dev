@@ -15,6 +15,9 @@ class SongRankSetup extends Component
     #[Url(nullable: true)]
     public ?RankingType $type = null;
 
+    #[Url(nullable: true)]
+    public ?string $artist = null;
+
     public function mount(): void
     {
         $this->type ??= RankingType::ARTIST;
@@ -29,6 +32,7 @@ class SongRankSetup extends Component
     public function switchType(string $type): void
     {
         $this->type = RankingType::from($type);
+        $this->artist = null;
     }
 
     public function setupComponent(): string

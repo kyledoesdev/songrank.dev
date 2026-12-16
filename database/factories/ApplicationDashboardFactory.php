@@ -22,6 +22,8 @@ class ApplicationDashboardFactory extends Factory
             'version' => '2.0',
             'slideshow_speed' => 3,
             'max_artist_releases' => ApplicationDashboard::DEFAULT_MAX_ARTIST_RELEASES,
+            'show_environment_badge' => true,
+            'min_artist_page_rankings' => ApplicationDashboard::DEFAULT_MIN_ARTIST_PAGE_RANKINGS,
             'seo_terms' => 'song, ranking, spotify',
             'site_description' => fake()->realText(150),
             'organization_profiles' => ['https://github.com/'.fake()->userName()],

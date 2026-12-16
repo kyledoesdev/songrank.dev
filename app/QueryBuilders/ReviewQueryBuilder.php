@@ -24,6 +24,29 @@ class ReviewQueryBuilder extends Builder
             ->orderBy('published_at', 'desc');
     }
 
+    /**
+     * Public, published reviews of the artist or of one of their albums or
+     * tracks, newest first.
+     */
+    public function forArtistPage(Artist $artist): static
+    {
+        return $this->newQuery()
+            ->public()
+            ->published()
+            ->whereHasMorph('subject', [Artist::class, Album::class, Track::class], fn (Builder $query, string $type) => $type === Artist::class
+                ? $query->whereKey($artist->getKey())
+                : $query->where('artist_id', $artist->getKey()))
+            ->orderBy('published_at', 'desc')
+            ->orderBy('id', 'desc');
+    }
+
+    public function forArtistPageRecords(Artist $artist): static
+    {
+        return $this->forArtistPage($artist)
+            ->with('user', 'subject')
+            ->withCount('comments');
+    }
+
     public function forProfilePage(User $user): static
     {
         return $this->newQuery()
