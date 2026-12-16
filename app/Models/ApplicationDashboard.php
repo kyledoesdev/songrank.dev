@@ -18,7 +18,7 @@ class ApplicationDashboard extends Model
 
     public const int DEFAULT_MAX_ARTIST_RELEASES = 200;
 
-    public const int DEFAULT_MIN_ARTIST_PAGE_RANKINGS = 3;
+    public const int DEFAULT_MIN_ARTIST_PAGE_RANKINGS = 1;
 
     protected $table = 'application_dashboard';
 

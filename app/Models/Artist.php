@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 #[UseEloquentBuilder(ArtistQueryBuilder::class)]
 class Artist extends Model implements SpotifyEntity
@@ -93,5 +94,23 @@ class Artist extends Model implements SpotifyEntity
     public function spotifyUrl(): string
     {
         return "https://open.spotify.com/artist/{$this->artist_id}";
+    }
+
+    public function slug(): string
+    {
+        return Str::slug($this->artist_name);
+    }
+
+    public function pageRoute(): string
+    {
+        return route('artist', array_filter(['spotifyId' => $this->artist_id, 'slug' => $this->slug()]));
+    }
+
+    /**
+     * The community page's address once it is published. Eager load `page` before calling this in a list.
+     */
+    public function pageUrl(): ?string
+    {
+        return $this->page?->isPublished() ? $this->pageRoute() : null;
     }
 }

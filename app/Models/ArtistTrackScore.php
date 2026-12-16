@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\QueryBuilders\ArtistTrackScoreQueryBuilder;
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[UseEloquentBuilder(ArtistTrackScoreQueryBuilder::class)]
 class ArtistTrackScore extends Model
 {
     use HasFactory;

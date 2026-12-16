@@ -14,7 +14,7 @@ return [
     /*
     | A song is listed once it appears in this share of the artist's rankings,
     | and never in fewer than `min_appearances`. Rankers leave out intros,
-    | skits and alternate versions, and a song nobody else ranked says little.
+    | skits and alternate versions.
     */
 
     'min_appearance_share' => 0.25,
@@ -26,7 +26,14 @@ return [
     | counted in rankings of at least this many songs.
     */
 
-    'top_ten_min_songs' => 20,
+    'top_ten_min_songs' => 10,
+
+    /*
+    | How many months of ranking counts each page keeps for its chart, ending
+    | with the current one. Months are counted in UTC.
+    */
+
+    'monthly_rankings_months' => 36,
 
     'insights' => [
 
@@ -62,6 +69,39 @@ return [
             'min_rankings' => 3,
         ],
 
+    ],
+
+    /*
+    | The community page. `tracks_preview` songs show before "Show all", and
+    | each kind of record loads `records_per_page` at a time up to `records_cap`.
+    */
+
+    'page' => [
+        'tracks_preview' => 10,
+        'top_ten_chart' => 10,
+        'records_per_page' => 4,
+        'records_cap' => 24,
+        'seo_schema_tracks' => 50,
+        'contributors_shown' => 100,
+    ],
+
+    /*
+    | The Artists directory. Shelves and chart cards load more a page at a
+    | time up to their cap. The agree and split lists only count artists with
+    | enough rankings for agreement to mean something.
+    */
+
+    'directory' => [
+        'spotlight_tracks' => 5,
+        'shelf_per_page' => 10,
+        'shelf_cap' => 30,
+        'fresh_days' => 7,
+        'chart_per_page' => 10,
+        'chart_cap' => 50,
+        'chart_bars' => 6,
+        'card_per_page' => 5,
+        'card_cap' => 25,
+        'agreement_min_rankings' => 5,
     ],
 
 ];

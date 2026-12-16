@@ -173,6 +173,35 @@ describe('rebuilding', function () {
     });
 });
 
+describe('directory stats', function () {
+    it('stores how closely the rankings agree', function () {
+        $artist = Artist::factory()->createOne();
+        collect(range(1, 3))->each(fn () => publicArtistRanking($artist, ['One', 'Two', 'Three', 'Four']));
+
+        expect(rebuiltArtistPage($artist)->agreement)->toBeGreaterThan(0.9);
+    });
+
+    it('leaves agreement empty when the rankings share too few songs to compare', function () {
+        $artist = Artist::factory()->createOne();
+        publicArtistRanking($artist, ['One', 'Two']);
+
+        expect(rebuiltArtistPage($artist)->agreement)->toBeNull();
+    });
+
+    it('counts only the people who ranked as rankers', function () {
+        $artist = Artist::factory()->createOne();
+        $fan = User::factory()->createOne();
+        publicArtistRanking($artist, ['One', 'Two'], ['user_id' => $fan->getKey()]);
+        publicArtistRanking($artist, ['One', 'Two'], ['user_id' => $fan->getKey()]);
+        publicCompletedTierlist(['source_type' => $artist->getMorphClass(), 'source_id' => $artist->getKey()]);
+
+        $page = rebuiltArtistPage($artist);
+
+        expect($page->rankers_count)->toBe(1)
+            ->and($page->contributors_count)->toBe(2);
+    });
+});
+
 describe('the rebuild command', function () {
     it('rebuilds only the stale pages', function () {
         $stale = Artist::factory()->createOne();

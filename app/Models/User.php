@@ -107,6 +107,14 @@ class User extends Authenticatable implements CanComment, FilamentUser
         return $this->preferences->appearance ?? Appearance::LIGHT;
     }
 
+    /**
+     * Hiding the spotlight on the Artists page lasts until the month ends, when a new artist takes it.
+     */
+    public function hidesArtistsSpotlight(): bool
+    {
+        return $this->preferences?->artists_spotlight_hidden_at?->gte(now()->startOfMonth()) ?? false;
+    }
+
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);

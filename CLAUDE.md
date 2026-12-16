@@ -43,7 +43,7 @@ The **Catalog** sits on top of all three: each user files their own rankings, ti
 ## Tech Stack
 
 - **Backend:** PHP 8.5, Laravel 13
-- **Frontend:** Livewire 4 with Blade templates, Alpine.js, Tailwind CSS v4, Vite. sweetalert2 for dialogs. Flux UI (Pro) is installed, but **only** for session-flash toasts and the rich text editor
+- **Frontend:** Livewire 4 with Blade templates, Alpine.js, Tailwind CSS v4, Vite. sweetalert2 for dialogs. Flux UI (Pro) is installed, but **only** for session-flash toasts, the rich text editor, the appearance toggle and charts
 - **Admin Panel:** Filament 5
 - **Auth:** Laravel Socialite with the Spotify provider
 - **Billing:** Laravel Cashier (Stripe), for a single one-time purchase
@@ -57,7 +57,7 @@ The **Catalog** sits on top of all three: each user files their own rankings, ti
 
 ### Routes
 
-`routes/web.php` holds the public and account routes, then requires one file per domain: `routes/rankings.php`, `routes/billing.php`, `routes/tierlists.php`, `routes/reviews.php` and `routes/catalog.php`. Pages are Livewire components registered with `Route::livewire()` and titled with `->withHead()`.
+`routes/web.php` holds the public and account routes, then requires one file per domain: `routes/rankings.php`, `routes/billing.php`, `routes/tierlists.php`, `routes/reviews.php`, `routes/catalog.php` and `routes/artists.php`. Pages are Livewire components registered with `Route::livewire()` and titled with `->withHead()`.
 
 Developer-only routes use `IsDeveloper` from `kyledoesdev/essentials`.
 
@@ -86,7 +86,7 @@ Business logic lives in `app/Actions/` rather than in controllers or Livewire co
 
 The primary UI layer. Each page is a Livewire component in `app/Livewire/`:
 
-- `SongRank/SongRankSetup` — a shell that renders the setup component for the chosen `RankingType` (mapped in `setupComponent()`). Each of `SongRank/Setup/{Artist,Playlist,Show}Setup` owns its own search, track selection and persistence
+- `SongRank/SongRankSetup` — a shell that renders the setup component for the chosen `RankingType` (mapped in `setupComponent()`). Each of `SongRank/Setup/{Artist,Playlist,Show}Setup` owns its own search, track selection and persistence. `?artist={spotifyId}` preselects one of our own artists (the artist page's call to action), through the same release checks as a search pick
 - `SongRank/SongRankProcess` — the core pair-comparison UI, with `SongRank/ProgressTabs/` and `SongRankProgressModal` beside it
 - `Tierlist/TierlistSetup` — the same shell pattern for `TierlistType`, dispatching to `Tierlist/Setup/{Artist,Album,Track}Setup`
 - `Tierlist/TierlistBuilder` — the drag-and-drop board; `Tierlist/TierlistPanel` is its read-only counterpart
@@ -96,6 +96,7 @@ The primary UI layer. Each page is a Livewire component in `app/Livewire/`:
 - `Explorer`, with `Explorer/RankingsFeed`, `Explorer/TierlistsFeed` and `Explorer/ReviewsFeed` — browse public records. The three feeds share `Livewire/Concerns/HasInfiniteFeed`
 - `Ranking/Ranking`, `Ranking/EditRanking`, `Tierlist/TierlistShow`, `Tierlist/EditTierlist` — view and manage one record
 - `Catalog/Catalog` and `Catalog/CrateShow` — the catalog and one crate's page, sharing `Catalog/Concerns/HasCrateList`. `Catalog/CrateSettings` is a crate's cog popover, `Catalog/AddToCrateModal` files records from inside a crate, and `Catalog/CratePicker` files one record into crates from its setup form or its finished show page. `Catalog/CatalogModal` is the read-only catalog a profile opens
+- `Artists/ArtistShow` (one artist page) with an `Artists/ArtistRecords` per kind of record, and `Artists/Directory` (the Artists page). The directory keeps its tab in the URL and mounts only that tab: `Artists/Discover` (one `Artists/Shelf` each), `Artists/AllArtists` and `Artists/Charts` (`Artists/Chart` and an `Artists/ChartCard` each). `Artists/Spotlight` sits above the tabs
 - `Profile/Profile`, `Profile/Settings`, `Billing/Billing`, `Navigation/Bar` (with `Navigation/AppearanceToggle`), `Notifications/ShowAll`
 
 Shared behaviour lives in traits rather than base classes: `Livewire/Concerns/InteractsWithAlerts` centralizes flash messaging for every component (see **Alerts** below), and per-domain concerns sit in `SongRank/Concerns/` (`HasTrackList`, `HasRankingForm`, `HasSetupFlashErrors`) `Tierlist/Concerns/` (`HasEntryBank`, `HasTierlistForm`, `HasTierlistFlashErrors`) `Reviews/Concerns/` (`HasReviewSubject`, `HasReviewForm`, `HasReviewFlashErrors`) and `Catalog/Concerns/` (`HasCrateList`, `FilesIntoCrates`). Form objects are in `Livewire/Forms/`, and shared markup in `resources/views/livewire/{song-rank,tierlist}/setup/partials/`.
@@ -107,7 +108,7 @@ Two separate things, deliberately not merged:
 - **`Livewire/Concerns/InteractsWithAlerts` is sweetalert2.** `flash()` and `confirmAction()` encode a payload and hand it to `resources/js/alerts.js` through `$this->js()`. A confirm calls back into the asking component by Livewire id. Its confirm button is primary purple, except a delete, which passes `destructive: true` (to `confirmAction()` or to an inline `window.confirm({...})`) for the red `btn-danger` one; `alerts.js` owns the button classes, so a caller never styles them. This is the dialog system; leave it alone.
 - **Session flashes are Flux toasts.** `App\Livewire\SessionToasts` is mounted once in the layout and raises a toast from `mount()` for `session('success')` and the error bag. `Flux::toast()` needs a live Livewire component to dispatch from, which a full page load otherwise has nowhere to find.
 
-Flux is installed for toasts, the review editor and the appearance toggle only. Nav, cards, buttons, inputs, dialogs and theming stay homegrown.
+Flux is installed for toasts, the review editor, the appearance toggle and charts (`flux:chart` on artist pages and the Artists charts) only. Nav, cards, buttons, inputs, dialogs and theming stay homegrown.
 
 ### Dark Mode
 
@@ -118,6 +119,7 @@ A signed-in user picks light or dark with `Livewire/Navigation/AppearanceToggle`
 - Anything dark in both modes (tooltips, the footer, text on colored buttons) uses `ink`, `silver` or `black`/`white` with opacity, because those never flip. A neutral like `bg-zinc-800` would turn light.
 - Flux's own `.dark` stays pinned off (`applyAppearance('light')` in the layout). Its light styles read the same palette and flip with everything else; turning `.dark` on as well would flip them twice.
 - The gradient background is plain rgba and is the same in both modes.
+- Flux charts take their colors from light `text-*` classes on each mark (`text-purple-400`); their axes and tooltip read the zinc palette and flip with it. A chart draws in the browser, so its numbers also go on the page as text.
 
 ### Local Environment Badge
 
@@ -146,7 +148,7 @@ Every model with non-trivial reads has a builder in `app/QueryBuilders/`, attach
 
 ### Global Helpers
 
-`app/global/functions.php` is autoloaded via the `files` array in `composer.json`.
+`app/global/functions.php` is autoloaded via the `files` array in `composer.json`. `spotify_image($url, $size)` swaps a Spotify image URL for a smaller stored size (artists 160, 320, 640; albums 64, 300, 640); use it for every artist and cover image on the artist pages.
 
 ### SEO
 
@@ -157,6 +159,8 @@ All page-level SEO logic (OG tags, Twitter cards, canonical URLs, JSON-LD struct
 - `ReviewPage` — OG/Twitter/canonical + `Review` schema with `Rating` for public reviews
 - `FaqPage` — `FAQPage` schema from active FAQ entries
 - `WelcomePage` — `WebApplication` schema with pricing tiers and author
+- `CommunityArtistPage` — OG/Twitter/canonical plus `MusicGroup`, an `ItemList` of `MusicRecording` and a `BreadcrumbList` for a published artist page. No `aggregateRating`
+- `ArtistsDirectoryPage` — `CollectionPage` for the Artists page, canonical `/artists` whatever the tab
 
 The site-wide default meta description and OG/Twitter fallbacks are configured in `AppServiceProvider::configureHead()`. SEO keywords come from `ApplicationDashboard::seoTerms()`.
 
@@ -206,15 +210,18 @@ Three Pennant flags exist (`songrank-pro`, `tierlists`, `reviews`) but all three
 
 ## Artist Pages
 
-Community pages for an artist, built from what users have made public. This first phase is the data only; the page itself comes next.
+Community pages for an artist, built from what users have made public, at `/artist/{spotifyId}/{slug?}`. A missing or stale slug 301s to `Artist::pageRoute()`, and anything not published is a 404. The Artists page (`/artists`) is the directory of them.
 
 - **Only public, finished records count**: artist rankings of the artist (songs they only feature on are left out), tier lists built from the artist or holding them as an entry, and reviews of the artist or their albums and tracks. Playlist rankings and podcasts never count.
 - **The score** (`BuildArtistTrackScores`) is a Borda count normalized by list length: each ranking places a song at `(N - position) / (N - 1)`, so first is 1 and last is 0 however long the list. The mean is pulled toward 0.5 by `shrinkage_weight` phantom rankings so a song one person ranked first can't top the chart. A song left out of a ranking is unknown, not last. Versions of a song under different Spotify ids share a row through `Song::trackKey()` (the title with curly or garbled quotes straightened, lowercased and squished), the same way setup dedupes a track list. Every number and threshold lives in `config/artist-pages.php`.
 - `MeasureRankingAgreement` scores each ranking against the community order (Spearman). The closest is the page's typical ranking; the mean is the "fans agree" number. `FindArtistInsights` stores insights as `{type, track_key, numbers}` (`App\Enums\Artists\ArtistInsightType`), never as copy.
-- **Every ranking counts**, including several by one person. `contributors_count` holds how many distinct people the rankings, tier lists and reviews came from, so the page can say so.
+- **Every ranking counts**, including several by one person. `contributors_count` holds how many distinct people the rankings, tier lists and reviews came from, and `rankers_count` how many made the rankings. The page's people count opens a popover of their avatars (`UserQueryBuilder::forArtistPageContributors()`, read live and capped by `page.contributors_shown`), each linking to that person's profile.
+- **Directory stats** are stored on the page too: `agreement` (the mean Spearman score), `rankings_this_month` (the trending number: new rankings this month, nothing subtracted) and `monthly_rankings` for the charts. Months are counted in UTC, and a full rebuild runs at 00:05 UTC on the 1st so a new month starts at zero.
+- **The directory**: Discover shelves, All artists and Charts, with `tab`, `sort`, `q` and `period` in the URL. Every sort is an `ArtistDirectorySort` case read by `ArtistPageQueryBuilder::forArtistsDirectory()`, and every page size and cap is under `directory` in `config/artist-pages.php`. Divisiveness is `agreement` lowest first, only for pages with `agreement_min_rankings`, and the number itself is never shown. Directory rows link with `pageRoute()`, never `pageUrl()`, which reads App Settings on every call.
+- **The spotlight** is the artist ranked most this month, or the most ranked of all time in a quiet month. A signed-in user can hide it until the month ends (`user_preferences.artists_spotlight_hidden_at`); a guest's close is not saved.
 - **Stored, not computed per view**: `artist_pages` (counts, insights, typical ranking) and `artist_track_scores` (one row per song, in `position` order). `RebuildArtistPage` writes both and deletes the page once an artist has nothing public left.
 - **Rebuilds**: `ArtistPageObserver` on `Ranking`, `Tierlist` and `Review` marks the affected artists stale (`MarkArtistPagesStale`) when a record starts or stops counting, after commit. `artist-pages:rebuild` builds the stale ones every ten minutes, and `--all` rebuilds everything nightly at 04:00. It runs off the scheduler, not the queue. A change that lands while a page is being built leaves it stale for the next run.
-- A page is **published** once it has `application_dashboard.min_artist_page_rankings` public rankings (App Settings, default 3, read through `ApplicationDashboard::minArtistPageRankings()`). The threshold is checked when read (`ArtistPageQueryBuilder::published()`), so changing it needs no rebuild.
+- A page is **published** once it has `application_dashboard.min_artist_page_rankings` public rankings (App Settings, default 1, read through `ApplicationDashboard::minArtistPageRankings()`). The threshold is checked when read (`ArtistPageQueryBuilder::published()`), so changing it needs no rebuild.
 
 ## Song Rank Pro (Billing)
 
@@ -286,7 +293,7 @@ Every Pest test file follows this order, top to bottom:
 Additional conventions:
 - Use `Pest\Laravel` functions (`get()`, `actingAs()`, `assertGuest()`, ...) instead of `$this->get()` etc. — Intelephense cannot resolve `$this` inside Pest closures
 - Avoid `$this->property` state in `beforeEach()` for the same reason; prefer helper functions
-- Cross-file helpers live in `tests/Helpers/`, grouped by the domain they build for (`users.php`, `rankings.php`, `tierlists.php`, `reviews.php`, `artists.php`, `catalog.php`, `spotify.php`, `stripe.php`) and required from `tests/Pest.php`. `alerts.php` holds `alertsFrom()`, which reads the sweetalert2 `flash`/`confirm` payloads a component sent on its last request, and `filament.php` holds `widgetStats()` / `widgetChartData()`, which read a dashboard widget's numbers. Helper function names are global, so they must be unique across the whole suite and specific (`tierlistBoard()`, not `board()`); anything used by a single test file still lives at the bottom of that file
+- Cross-file helpers live in `tests/Helpers/`, grouped by the domain they build for (`users.php`, `rankings.php`, `tierlists.php`, `reviews.php`, `artists.php`, `catalog.php`, `spotify.php`, `stripe.php`) and required from `tests/Pest.php`. `alerts.php` holds `alertsFrom()`, which reads the sweetalert2 `flash`/`confirm` payloads a component sent on its last request, `filament.php` holds `widgetStats()` / `widgetChartData()`, which read a dashboard widget's numbers, and `seo.php` holds `seoTitle()`, `seoDescriptions()` and `seoSchemas()`, which read a page's head. Helper function names are global, so they must be unique across the whole suite and specific (`tierlistBoard()`, not `board()`); anything used by a single test file still lives at the bottom of that file
 
 #### The Outside World
 - `Tests\TestCase::setUp()` seals every test: `Http::preventStrayRequests()`, a Stripe client that fails every call as if Stripe were down (`fakeStripeServices()` swaps in stand-ins), and every Discord log channel sent to a `NullHandler`. `phpunit.xml` pins dummy Spotify and Stripe credentials, `LOG_CHANNEL=null` and `NIGHTWATCH_ENABLED=false`, so a run never uses `.env` secrets or writes to `storage/logs`, and the suite passes offline

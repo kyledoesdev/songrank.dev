@@ -37,12 +37,13 @@ class ArtistResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('page'))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 ImageColumn::make('artist_img')
                     ->label('')
                     ->circular()
-                    ->url(fn (Artist $record): string => $record->spotifyUrl())
+                    ->url(fn (Artist $record): string => $record->pageUrl() ?? $record->spotifyUrl())
                     ->openUrlInNewTab(),
                 TextColumn::make('artist_name')
                     ->label('Artist Name')
@@ -63,6 +64,11 @@ class ArtistResource extends Resource
             ->recordActions([
                 ActionGroup::make([
                     ViewAction::make(),
+                    Action::make('viewPage')
+                        ->label('View artist page')
+                        ->icon(Heroicon::GlobeAlt)
+                        ->visible(fn (Artist $record): bool => ! is_null($record->pageUrl()))
+                        ->url(fn (Artist $record): ?string => $record->pageUrl(), shouldOpenInNewTab: true),
                     Action::make('openOnSpotify')
                         ->label('Open on Spotify')
                         ->icon(Heroicon::ArrowTopRightOnSquare)

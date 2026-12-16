@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('application_dashboard', function (Blueprint $table) {
-            $table->unsignedInteger('min_artist_page_rankings')->default(3)->after('max_artist_releases');
+            $table->unsignedInteger('min_artist_page_rankings')->default(1)->after('max_artist_releases');
         });
     }
 

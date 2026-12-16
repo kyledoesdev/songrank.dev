@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ArtistPage;
 use App\Models\Ranking;
 use App\Models\Review;
 use App\Models\Tierlist;
@@ -27,7 +28,8 @@ class SitemapController extends Controller
             ->merge($this->rankings())
             ->merge($this->tierlists())
             ->merge($this->reviews())
-            ->merge($this->profiles());
+            ->merge($this->profiles())
+            ->merge($this->artistPages());
 
         $entries = $urls->map(fn (array $entry) => $this->urlEntry($entry))->implode("\n");
 
@@ -50,6 +52,7 @@ class SitemapController extends Controller
             ['loc' => route('pricing'), 'changefreq' => 'monthly', 'priority' => '0.8'],
             ['loc' => route('explore'), 'changefreq' => 'daily', 'priority' => '0.9'],
             ['loc' => route('leaderboards'), 'changefreq' => 'daily', 'priority' => '0.8'],
+            ['loc' => route('artists'), 'changefreq' => 'daily', 'priority' => '0.8'],
             ['loc' => route('faq'), 'changefreq' => 'monthly', 'priority' => '0.6'],
             ['loc' => route('privacy'), 'changefreq' => 'yearly', 'priority' => '0.3'],
             ['loc' => route('terms'), 'changefreq' => 'yearly', 'priority' => '0.3'],
@@ -126,6 +129,22 @@ class SitemapController extends Controller
                 'loc' => route('profile', ['id' => $user->spotify_id]),
                 'changefreq' => 'weekly',
                 'priority' => '0.5',
+            ]);
+    }
+
+    /**
+     * @return Collection<int, array{loc: string, changefreq: string, priority: string, lastmod: string}>
+     */
+    private function artistPages(): Collection
+    {
+        return ArtistPage::query()
+            ->forSitemap()
+            ->get()
+            ->map(fn (ArtistPage $page) => [
+                'loc' => $page->artist->pageRoute(),
+                'changefreq' => 'weekly',
+                'priority' => '0.7',
+                'lastmod' => ($page->built_at ?? now())->toDateString(),
             ]);
     }
 

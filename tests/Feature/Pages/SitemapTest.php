@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\ApplicationDashboard;
+use App\Models\Artist;
 use App\Models\Ranking;
 use App\Models\Review;
 use App\Models\Tierlist;
@@ -110,5 +112,21 @@ describe('sitemap', function () {
 
         $doc = new DOMDocument;
         expect($doc->loadXML($xml))->toBeTrue();
+    });
+
+    test('includes published artist pages and leaves out the rest', function () {
+        ApplicationDashboard::query()->firstOrFail()->update(['min_artist_page_rankings' => 2]);
+        $published = artistWithPublishedPage('Published');
+        $thin = Artist::factory()->createOne(['artist_name' => 'Thin']);
+        publicArtistRanking($thin, ['One', 'Two']);
+        rebuiltArtistPage($thin);
+        $deleted = artistWithPublishedPage('Deleted');
+        $deleted->delete();
+
+        $xml = get(route('sitemap'))->assertOk()->getContent();
+
+        expect($xml)->toContain($published->pageRoute())
+            ->not->toContain($thin->pageRoute())
+            ->not->toContain($deleted->pageRoute());
     });
 });

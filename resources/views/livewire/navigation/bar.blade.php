@@ -47,6 +47,12 @@
                         Explore
                     </a>
                 @endif
+                @if (Route::currentRouteName() !== 'artists')
+                    <a href="{{ route('artists') }}" class="flex items-center px-3 py-2 text-sm font-medium text-zinc-800 rounded-md hover:bg-gray-100">
+                        <i class="fa fa-microphone-lines mr-3"></i>
+                        Artists
+                    </a>
+                @endif
                 @if (Route::currentRouteName() !== 'leaderboards')
                     <a href="{{ route('leaderboards') }}" class="flex items-center px-3 py-2 text-sm font-medium text-zinc-800 rounded-md hover:bg-gray-100">
                         <i class="fa fa-trophy mr-3"></i>
@@ -119,12 +125,17 @@
                         </a>
                     @endauth
 
-                    <a href="{{ route('explore') }}" class="h-10 flex items-center me-4 rounded-lg cursor-pointer p-2 {{ Route::currentRouteName() == 'explore' ? 'bg-purple-100 border-b-3 border-purple-400' : 'bg-gray-100' }}">
+                    <a href="{{ route('explore') }}" @if (Route::currentRouteName() == 'explore') aria-current="page" @endif class="h-10 flex items-center me-4 rounded-lg cursor-pointer p-2 {{ Route::currentRouteName() == 'explore' ? 'bg-purple-100 border-b-3 border-purple-400' : 'bg-gray-100' }}">
                         <i class="fa fa-compass mr-1"></i>
                         <span class="text-xs font-medium text-zinc-800 mx-1">Explore</span>
                     </a>
 
-                    <a href="{{ route('leaderboards') }}" class="h-10 flex items-center me-4 rounded-lg cursor-pointer p-2 {{ Route::currentRouteName() == 'leaderboards' ? 'bg-purple-100 border-b-3 border-purple-400' : 'bg-gray-100' }}">
+                    <a href="{{ route('artists') }}" @if (in_array(Route::currentRouteName(), ['artists', 'artist'])) aria-current="page" @endif class="h-10 flex items-center me-4 rounded-lg cursor-pointer p-2 {{ in_array(Route::currentRouteName(), ['artists', 'artist']) ? 'bg-purple-100 border-b-3 border-purple-400' : 'bg-gray-100' }}">
+                        <i class="fa fa-microphone-lines mr-1"></i>
+                        <span class="text-xs font-medium text-zinc-800 mx-1">Artists</span>
+                    </a>
+
+                    <a href="{{ route('leaderboards') }}" @if (Route::currentRouteName() == 'leaderboards') aria-current="page" @endif class="h-10 flex items-center me-4 rounded-lg cursor-pointer p-2 {{ Route::currentRouteName() == 'leaderboards' ? 'bg-purple-100 border-b-3 border-purple-400' : 'bg-gray-100' }}">
                         <i class="fa fa-trophy mr-1"></i>
                         <span class="text-xs font-medium text-zinc-800 mx-1">Leaderboards</span>
                     </a>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Artists\RebuildArtistPage;
+use App\Models\ApplicationDashboard;
 use App\Models\Artist;
 use App\Models\ArtistPage;
 use App\Models\Ranking;
@@ -51,4 +52,21 @@ function rebuiltArtistPage(Artist $artist): ?ArtistPage
 function artistPageTitles(Artist $artist): Collection
 {
     return rebuiltArtistPage($artist)?->trackScores->pluck('title') ?? collect();
+}
+
+/**
+ * An artist with a rebuilt page that has enough rankings to be published.
+ *
+ * @param  list<string>  $titles
+ */
+function artistWithPublishedPage(string $name = 'Published Artist', array $titles = ['One', 'Two', 'Three', 'Four']): Artist
+{
+    $artist = Artist::factory()->createOne(['artist_name' => $name]);
+
+    collect(range(1, ApplicationDashboard::minArtistPageRankings()))
+        ->each(fn () => publicArtistRanking($artist, array_values($titles)));
+
+    rebuiltArtistPage($artist);
+
+    return $artist->load('page');
 }

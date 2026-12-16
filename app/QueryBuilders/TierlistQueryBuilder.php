@@ -40,6 +40,14 @@ class TierlistQueryBuilder extends Builder
             ->orderBy('id', 'desc');
     }
 
+    public function forArtistPageRecords(Artist $artist): static
+    {
+        return $this->forArtistPage($artist)
+            ->with('user', 'source')
+            ->withTopTier()
+            ->withCount('items');
+    }
+
     public function forProfilePage(User $user): static
     {
         return $this->newQuery()

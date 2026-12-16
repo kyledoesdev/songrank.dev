@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[UseEloquentBuilder(ArtistPageQueryBuilder::class)]
 class ArtistPage extends Model
@@ -20,7 +21,11 @@ class ArtistPage extends Model
         'public_tierlists_count',
         'public_reviews_count',
         'contributors_count',
+        'rankers_count',
         'average_review_stars',
+        'agreement',
+        'rankings_this_month',
+        'monthly_rankings',
         'typical_ranking_id',
         'insights',
         'last_ranked_at',
@@ -32,6 +37,8 @@ class ArtistPage extends Model
     {
         return [
             'average_review_stars' => 'float',
+            'agreement' => 'float',
+            'monthly_rankings' => 'array',
             'insights' => 'array',
             'last_ranked_at' => 'datetime',
             'stale_at' => 'datetime',
@@ -52,6 +59,11 @@ class ArtistPage extends Model
     public function trackScores(): HasMany
     {
         return $this->hasMany(ArtistTrackScore::class)->orderBy('position');
+    }
+
+    public function topTrack(): HasOne
+    {
+        return $this->hasOne(ArtistTrackScore::class)->where('position', 1);
     }
 
     public function isPublished(): bool

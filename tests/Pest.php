@@ -48,3 +48,4 @@ require_once __DIR__.'/Helpers/spotify.php';
 require_once __DIR__.'/Helpers/stripe.php';
 require_once __DIR__.'/Helpers/alerts.php';
 require_once __DIR__.'/Helpers/filament.php';
+require_once __DIR__.'/Helpers/seo.php';

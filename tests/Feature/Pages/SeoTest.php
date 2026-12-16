@@ -3,7 +3,6 @@
 use App\Models\ApplicationDashboard;
 use App\Models\User;
 use App\Seo\Organization;
-use Illuminate\Testing\TestResponse;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
@@ -15,7 +14,7 @@ describe('page titles and descriptions', function () {
         expect(mb_strlen(seoTitle($response)))->toBeBetween(30, 60)
             ->and(seoDescriptions($response))->toHaveCount(1)
             ->and(mb_strlen(seoDescriptions($response)[0]))->toBeBetween(110, 160);
-    })->with(['welcome', 'about', 'faq', 'pricing', 'explore', 'leaderboards', 'terms', 'privacy']);
+    })->with(['welcome', 'about', 'faq', 'pricing', 'explore', 'leaderboards', 'artists', 'terms', 'privacy']);
 
     test('a profile names its owner in the title and description', function () {
         $user = User::factory()->create(['name' => 'Taylor']);
@@ -45,7 +44,7 @@ describe('page schema', function () {
         get(route($route))
             ->assertOk()
             ->assertSee('"@type":"'.$type.'"', escape: false);
-    })->with([['explore', 'CollectionPage'], ['leaderboards', 'ItemList']]);
+    })->with([['explore', 'CollectionPage'], ['leaderboards', 'ItemList'], ['artists', 'CollectionPage']]);
 
     test('every page carries the Organization behind the site', function (string $route) {
         $organization = collect(seoSchemas(get(route($route))->assertOk()))
@@ -95,30 +94,3 @@ describe('llms.txt link', function () {
             ->assertSee('<link rel="help" type="text/plain" href="/llms.txt">', escape: false);
     });
 });
-
-function seoTitle(TestResponse $response): string
-{
-    preg_match('/<title>(.*?)<\/title>/s', $response->getContent(), $matches);
-
-    return html_entity_decode(trim($matches[1] ?? ''), ENT_QUOTES | ENT_HTML5);
-}
-
-/**
- * @return list<string>
- */
-function seoDescriptions(TestResponse $response): array
-{
-    preg_match_all('/<meta name="description" content="([^"]*)"/', $response->getContent(), $matches);
-
-    return array_map(fn (string $description) => html_entity_decode($description, ENT_QUOTES | ENT_HTML5), $matches[1]);
-}
-
-/**
- * @return list<array<string, mixed>>
- */
-function seoSchemas(TestResponse $response): array
-{
-    preg_match_all('/<script type="application\/ld\+json">(.*?)<\/script>/s', $response->getContent(), $matches);
-
-    return array_map(fn (string $json) => json_decode($json, true), $matches[1]);
-}

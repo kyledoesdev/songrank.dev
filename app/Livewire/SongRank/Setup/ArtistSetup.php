@@ -14,6 +14,7 @@ use App\Livewire\SongRank\Concerns\HasRankingForm;
 use App\Livewire\SongRank\Concerns\HasSetupFlashErrors;
 use App\Livewire\SongRank\Concerns\HasTrackList;
 use App\Models\ApplicationDashboard;
+use App\Models\Artist;
 use App\Models\Ranking;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -37,9 +38,13 @@ class ArtistSetup extends Component
 
     public int $appearsOnCount = 0;
 
-    public function mount(): void
+    public function mount(?string $artist = null): void
     {
         $this->randomArtist = random_artist();
+
+        if (! is_null($artist)) {
+            $this->preselectArtist($artist);
+        }
     }
 
     public function render()
@@ -118,6 +123,30 @@ class ArtistSetup extends Component
 
         $this->selectedTracks = $tracks;
         $this->appearsOnCount = (new GetArtistAppearsOnSongs)->count(Auth::user(), $artistId);
+    }
+
+    /**
+     * Only an artist we already hold can be preselected, so a crafted link never sends an arbitrary id to Spotify.
+     */
+    private function preselectArtist(string $spotifyId): void
+    {
+        if ($this->rankingLimitReached()) {
+            return;
+        }
+
+        $artist = Artist::query()
+            ->where('artist_id', $spotifyId)
+            ->where('is_podcast', false)
+            ->first();
+
+        if (is_null($artist)) {
+            return;
+        }
+
+        $this->searchTerm = $artist->artist_name;
+        $this->searchedArtists = collect([['id' => $artist->artist_id, 'name' => $artist->artist_name, 'cover' => $artist->artist_img]]);
+
+        $this->loadArtistSongs($artist->artist_id);
     }
 
     /**

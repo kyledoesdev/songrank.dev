@@ -45,6 +45,14 @@ Schedule::command('artist-pages:rebuild', ['--all'])
         Log::channel('discord_other_updates')->info('Something went wrong rebuilding every artist page.');
     });
 
+Schedule::command('artist-pages:rebuild', ['--all'])
+    ->timezone('UTC')
+    ->monthlyOn(1, '00:05') /* months are counted in UTC, so every page starts its new month at zero */
+    ->withoutOverlapping()
+    ->onFailure(function () {
+        Log::channel('discord_other_updates')->info('Something went wrong rebuilding artist pages for the new month.');
+    });
+
 Schedule::command(ScheduleCheckHeartbeatCommand::class)->everyMinute();
 Schedule::command('model:prune', [
     '--model' => [

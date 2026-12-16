@@ -15,10 +15,14 @@ return new class extends Migration
             $table->unsignedInteger('public_tierlists_count')->default(0);
             $table->unsignedInteger('public_reviews_count')->default(0);
             $table->unsignedInteger('contributors_count')->default(0);
+            $table->unsignedInteger('rankers_count')->default(0);
             $table->decimal('average_review_stars', 3, 1)->nullable();
+            $table->decimal('agreement', 5, 4)->nullable()->index();
+            $table->unsignedInteger('rankings_this_month')->default(0)->index();
+            $table->json('monthly_rankings')->nullable();
             $table->foreignId('typical_ranking_id')->nullable()->constrained('rankings')->nullOnDelete();
             $table->json('insights')->nullable();
-            $table->timestamp('last_ranked_at')->nullable();
+            $table->timestamp('last_ranked_at')->nullable()->index();
             $table->timestamp('stale_at')->nullable()->index();
             $table->timestamp('built_at')->nullable();
             $table->timestamps();

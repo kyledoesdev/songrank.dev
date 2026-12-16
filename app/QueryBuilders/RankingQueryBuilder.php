@@ -42,6 +42,24 @@ class RankingQueryBuilder extends Builder
             ->orderBy('id', 'desc');
     }
 
+    /**
+     * The artist's public, finished rankings as cards, the typical one first.
+     */
+    public function forArtistPageRecords(Artist $artist, ?int $typicalRankingId = null): static
+    {
+        return $this->newQuery()
+            ->public()
+            ->completed()
+            ->where('type', RankingType::ARTIST->value)
+            ->where('source_id', $artist->getKey())
+            ->with('user', 'source')
+            ->with('songs', fn ($query) => $query->where('rank', 1))
+            ->withCount('songs')
+            ->when($typicalRankingId, fn (Builder $query, int $id) => $query->orderByRaw('id = ? desc', [$id]))
+            ->orderBy('completed_at', 'desc')
+            ->orderBy('id', 'desc');
+    }
+
     public function forProfilePage(User $user): static
     {
         return $this->newQuery()
