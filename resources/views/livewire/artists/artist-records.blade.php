@@ -36,5 +36,39 @@
                 </x-card.footer>
             @endif
         </x-card>
+    @else
+        <x-card>
+            <x-card.header>
+                <h2 class="font-semibold text-gray-800">
+                    <i class="fa-solid {{ $kind->icon() }} text-primary-icon mr-1"></i>
+                    {{ $kind->label() }}
+                </h2>
+            </x-card.header>
+
+            <div class="p-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                <p class="text-sm text-zinc-600">
+                    @switch ($kind)
+                        @case (CrateEntityType::RANKING)
+                            Nobody has ranked {{ $this->page->artist->artist_name }} yet. You could be the first.
+                            @break
+                        @case (CrateEntityType::TIERLIST)
+                            Nobody has made a tier list with {{ $this->page->artist->artist_name }} yet. You could be the first.
+                            @break
+                        @case (CrateEntityType::REVIEW)
+                            Nobody has reviewed {{ $this->page->artist->artist_name }} yet. You could be the first.
+                            @break
+                    @endswitch
+                </p>
+
+                <a href="{{ $this->createUrl }}" class="btn-primary inline-flex items-center gap-2 mx-0 px-4 py-2 text-sm font-semibold whitespace-nowrap" data-artist-records-create>
+                    <i class="fa-solid {{ $kind->icon() }}"></i>
+                    {{ match ($kind) {
+                        CrateEntityType::RANKING => 'Rank them yourself',
+                        CrateEntityType::TIERLIST => 'Make a tier list',
+                        CrateEntityType::REVIEW => 'Write a review',
+                    } }}
+                </a>
+            </div>
+        </x-card>
     @endif
 </div>

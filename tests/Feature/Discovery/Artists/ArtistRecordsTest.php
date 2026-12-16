@@ -1,7 +1,9 @@
 <?php
 
 use App\Enums\CrateEntityType;
+use App\Enums\RankingType;
 use App\Enums\ReviewType;
+use App\Enums\TierlistType;
 use App\Livewire\Artists\ArtistRecords;
 use App\Models\Album;
 use App\Models\Artist;
@@ -122,6 +124,33 @@ describe('records on an artist page', function () {
         $render = fn (ArtistPage $page) => fn () => Livewire::test(ArtistRecords::class, ['page' => $page, 'kind' => CrateEntityType::RANKING])->html();
 
         expect(queriesRunBy($render(rebuiltArtistPage($many))))->toBe(queriesRunBy($render(rebuiltArtistPage($few))));
+    });
+});
+
+describe('when there are none yet', function () {
+    it('invites the first one of its kind', function (CrateEntityType $kind, Closure $create) {
+        $artist = Artist::factory()->createOne();
+
+        $kind === CrateEntityType::REVIEW
+            ? publicArtistRanking($artist, ['One', 'Two'])
+            : publicPublishedReview(['subject_type' => $artist->getMorphClass(), 'subject_id' => $artist->getKey()]);
+
+        artistRecords($artist, $kind)
+            ->assertSeeHtml('data-artist-records-create')
+            ->assertSeeHtml('href="'.e($create($artist)).'"');
+    })->with([
+        'rankings' => [CrateEntityType::RANKING, fn (Artist $artist) => route('rankings.create', ['type' => RankingType::ARTIST->value, 'artist' => $artist->artist_id])],
+        'tier lists' => [CrateEntityType::TIERLIST, fn () => route('tierlists.create', ['type' => TierlistType::ARTIST->value])],
+        'reviews' => [CrateEntityType::REVIEW, fn () => route('reviews.create', ['type' => ReviewType::ARTIST->value])],
+    ]);
+
+    it('drops the invitation once there is one', function () {
+        $artist = Artist::factory()->createOne();
+        publicArtistRanking($artist, ['One', 'Two']);
+        publicPublishedReview(['subject_type' => $artist->getMorphClass(), 'subject_id' => $artist->getKey()]);
+
+        artistRecords($artist, CrateEntityType::REVIEW)->assertDontSeeHtml('data-artist-records-create');
+        artistRecords($artist, CrateEntityType::RANKING)->assertDontSeeHtml('data-artist-records-create');
     });
 });
 

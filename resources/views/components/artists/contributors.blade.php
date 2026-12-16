@@ -50,7 +50,6 @@
                             <li wire:key="contributor-{{ $contributor->getKey() }}">
                                 <a
                                     href="{{ route('profile', ['id' => $contributor->spotify_id]) }}"
-                                    wire:navigate
                                     x-on:mouseenter="name = @js($contributor->name)"
                                     x-on:focus="name = @js($contributor->name)"
                                     aria-label="{{ $contributor->name }}"

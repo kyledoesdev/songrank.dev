@@ -7,7 +7,7 @@
                     {{ $shelf->label() }}
                 </h2>
 
-                <a href="{{ $shelf->seeAllUrl() }}" wire:navigate class="text-xs font-medium text-primary-icon whitespace-nowrap">
+                <a href="{{ $shelf->seeAllUrl() }}" class="text-xs font-medium text-primary-icon whitespace-nowrap">
                     See all <i class="fa-solid fa-angle-right ml-0.5"></i>
                 </a>
             </x-card.header>

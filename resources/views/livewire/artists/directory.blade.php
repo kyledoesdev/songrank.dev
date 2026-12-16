@@ -10,7 +10,6 @@
             @foreach (ArtistsTab::cases() as $case)
                 <a
                     href="{{ route('artists', ['tab' => $case->value]) }}"
-                    wire:navigate
                     @if ($tab === $case) aria-current="page" @endif
                     @class([
                         'px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors',

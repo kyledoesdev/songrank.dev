@@ -3,6 +3,9 @@
 namespace App\Livewire\Artists;
 
 use App\Enums\CrateEntityType;
+use App\Enums\RankingType;
+use App\Enums\ReviewType;
+use App\Enums\TierlistType;
 use App\Models\ArtistPage;
 use App\Models\Ranking;
 use App\Models\Review;
@@ -57,6 +60,19 @@ class ArtistRecords extends Component
         };
 
         return $query->limit(min($this->limit, $this->total))->get();
+    }
+
+    /**
+     * Where to start the first one of this kind for the artist, shown when there are none yet.
+     */
+    #[Computed]
+    public function createUrl(): string
+    {
+        return match ($this->kind) {
+            CrateEntityType::RANKING => route('rankings.create', ['type' => RankingType::ARTIST->value, 'artist' => $this->page->artist->artist_id]),
+            CrateEntityType::TIERLIST => route('tierlists.create', ['type' => TierlistType::ARTIST->value]),
+            CrateEntityType::REVIEW => route('reviews.create', ['type' => ReviewType::ARTIST->value]),
+        };
     }
 
     public function loadMore(): void
