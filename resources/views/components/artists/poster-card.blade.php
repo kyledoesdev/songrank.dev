@@ -22,7 +22,7 @@
     >
     <div class="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent"></div>
 
-    <span class="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-ink">
+    <span class="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
         <i class="fa-solid fa-ranking-star mr-0.5"></i>{{ short_number($page->public_rankings_count) }}
     </span>
 
