@@ -6,6 +6,7 @@
 
 <a
     href="{{ $artist->pageRoute() }}"
+    wire:navigate
     {{ $attributes->class(['group relative block aspect-[3/4] overflow-hidden rounded-lg bg-gray-200 shadow-md']) }}
 >
     <img
