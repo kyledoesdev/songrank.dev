@@ -23,4 +23,123 @@
             background-position: 100% 50%;
         }
     }
+
+    .crt-webring {
+        width: 88px;
+        height: 31px;
+        padding: 3px;
+        display: block;
+        background: linear-gradient(180deg, #4a4640, #23211e);
+        border: 1px solid black;
+        border-radius: 5px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .crt-webring-screen {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 4px / 6px;
+        background: radial-gradient(ellipse at center, #1d1a14 0%, #0b0a08 100%);
+        box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.9);
+        animation: crt-webring-flicker 4s steps(1) infinite;
+    }
+
+    .crt-webring-screen::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0.35) 1px, transparent 1px, transparent 2px);
+    }
+
+    .crt-webring-screen::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 8px;
+        pointer-events: none;
+        background: linear-gradient(180deg, transparent, rgba(255, 214, 150, 0.12), transparent);
+        animation: crt-webring-roll 3s linear infinite;
+    }
+
+    .crt-webring-text {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #f3d9a4;
+        text-shadow: 0 0 3px rgba(255, 190, 90, 0.9), 1px 0 0 rgba(255, 60, 60, 0.35), -1px 0 0 rgba(60, 200, 255, 0.35);
+    }
+
+    .crt-webring-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 9999px;
+        background: #ff4d3d;
+        box-shadow: 0 0 4px #ff4d3d;
+        animation: crt-webring-blink 1.2s steps(1) infinite;
+    }
+
+    .crt-webring:hover .crt-webring-screen {
+        animation: crt-webring-glitch 0.3s steps(2) infinite;
+    }
+
+    @keyframes crt-webring-roll {
+        from {
+            top: -8px;
+        }
+
+        to {
+            top: 100%;
+        }
+    }
+
+    @keyframes crt-webring-blink {
+        50% {
+            opacity: 0;
+        }
+    }
+
+    @keyframes crt-webring-flicker {
+        0%,
+        100% {
+            filter: brightness(1);
+        }
+
+        92% {
+            filter: brightness(1.3);
+        }
+
+        94% {
+            filter: brightness(0.85);
+        }
+    }
+
+    @keyframes crt-webring-glitch {
+        0% {
+            transform: translateX(0);
+            filter: brightness(1.2) hue-rotate(0deg);
+        }
+
+        50% {
+            transform: translateX(1px) skewX(-4deg);
+            filter: brightness(1.4) hue-rotate(-15deg);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .crt-webring-screen,
+        .crt-webring-screen::after,
+        .crt-webring-dot,
+        .crt-webring:hover .crt-webring-screen {
+            animation: none;
+        }
+    }
 }

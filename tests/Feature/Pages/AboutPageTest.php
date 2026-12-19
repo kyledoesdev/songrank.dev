@@ -15,4 +15,11 @@ describe('about page', function () {
             ->assertSee('Welcome to SongRank')
             ->assertSee('Rank the tracks you love.');
     });
+
+    test('links every site in the webring', function () {
+        get(route('about'))
+            ->assertOk()
+            ->assertSee('href="https://kyledoes.dev"', false)
+            ->assertSee('href="https://ab-angel.dev"', false);
+    });
 });
