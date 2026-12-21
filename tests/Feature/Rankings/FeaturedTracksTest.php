@@ -54,7 +54,7 @@ describe('the featured tracks toggle', function () {
         $featuredUuid = $component->get('featuredTracks')->first()['uuid'];
 
         $component
-            ->call('removeTrack', $featuredUuid)
+            ->call('removeTracks', [$featuredUuid])
             ->call('beginRanking')
             ->assertHasNoErrors();
 
@@ -245,7 +245,7 @@ describe('filter modals with featured tracks loaded', function () {
     test('render once, so a filters button opens a single modal', function () {
         $component = featuredTracksSetup()->set('appearsOnCount', 1);
 
-        $component->call('removeTrack', $component->get('selectedTracks')->first()['uuid']);
+        $component->call('removeTracks', [$component->get('selectedTracks')->first()['uuid']]);
 
         $html = $component->html();
 

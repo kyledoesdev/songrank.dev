@@ -135,16 +135,12 @@ trait HasEntryBank
 
     // -- Removing entries --
 
-    public function removeEntry(string $id): void
+    /**
+     * @param  array<int, string>  $ids
+     */
+    public function removeEntries(array $ids): void
     {
-        $entry = $this->bank->firstWhere('id', $id);
-
-        if (is_null($entry)) {
-            return;
-        }
-
-        $this->bank = $this->bank->reject(fn (array $e) => $e['id'] === $id)->values();
-        $this->removedEntries->push($entry);
+        $this->bulkRemove(collect($ids));
     }
 
     public function bulkRemove(Collection $ids): void

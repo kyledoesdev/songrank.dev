@@ -38,7 +38,7 @@
         <button
             type="button"
             class="text-gray-500 hover:text-red-600 transition-all duration-200 p-1 shrink-0 cursor-pointer transform hover:scale-110"
-            @click="removing = true; $wire.removeEntry('{{ $entry['id'] }}')"
+            @click="removing = true; $dispatch('entry-removed', { id: @js($entry['id']) })"
             title="Take off the board"
         >
             <i class="fa-solid fa-trash-can"></i>

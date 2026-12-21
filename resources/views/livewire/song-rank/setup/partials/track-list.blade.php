@@ -19,6 +19,7 @@
 
 <div
     x-data="{
+        ...batchedCall('removeTracks'),
         query: '',
         removed: @js($removed->values()),
         items: @js($items),
@@ -40,9 +41,10 @@
             }
         });
     "
-    @track-removed.window="
+    @track-removed="
         if (! removed.includes($event.detail.uuid)) {
             removed.push($event.detail.uuid);
+            queue($event.detail.uuid);
         }
     "
     @tracks-batch-restored.window="

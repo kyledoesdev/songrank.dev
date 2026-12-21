@@ -1,10 +1,13 @@
 import './bootstrap';
 import './heycatch';
 import './support-bubble';
+import '../../vendor/spatie/laravel-comments-livewire/resources/dist/comments.js';
 import LivewireSweetAlert from './alerts';
 import LivewireLoader from './loader';
+import batchedCall from './batched-call';
 import AutoAnimate from '@marcreichel/alpine-auto-animate';
-import '../../vendor/spatie/laravel-comments-livewire/resources/dist/comments.js';
+
+window.batchedCall = batchedCall;
 
 document.addEventListener('livewire:init', () => {
     new LivewireLoader();

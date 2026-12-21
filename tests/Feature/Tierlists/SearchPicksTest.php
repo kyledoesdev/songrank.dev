@@ -47,7 +47,7 @@ describe('putting a search result on the board', function () {
             ->set('searchTerm', 'tame impala')
             ->call('search')
             ->call('addEntry', 'tame-impala-id')
-            ->call('removeEntry', 'tame-impala-id')
+            ->call('removeEntries', ['tame-impala-id'])
             ->call('addEntry', 'tame-impala-id');
 
         expect(SearchPick::query()->count())->toBe(1);

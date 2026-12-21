@@ -12,7 +12,7 @@ describe('removed tracks bank', function () {
         $uuid = $component->get('selectedTracks')->first()['uuid'];
 
         $component
-            ->call('removeTrack', $uuid)
+            ->call('removeTracks', [$uuid])
             ->call('restoreTrack', $uuid);
 
         expect($component->get('removedTrackUuids'))->toBeEmpty();
@@ -23,7 +23,7 @@ describe('removed tracks bank', function () {
         $uuid = $component->get('selectedTracks')->first()['uuid'];
 
         $component
-            ->call('removeTrack', $uuid)
+            ->call('removeTracks', [$uuid])
             ->call('restoreTrack', $uuid)
             ->assertDispatched('tracks-batch-restored');
     });
@@ -32,7 +32,7 @@ describe('removed tracks bank', function () {
         $component = setupWithAlbums();
         $tracks = $component->get('selectedTracks');
 
-        $component->call('removeTrack', $tracks[0]['uuid']);
+        $component->call('removeTracks', [$tracks[0]['uuid']]);
 
         $component->call('removedTracks')->assertReturned(function ($removed) use ($tracks) {
             return count($removed) === 1 && $removed[0]['uuid'] === $tracks[0]['uuid'];
@@ -52,12 +52,27 @@ describe('removed tracks bank', function () {
         $tracks = $component->get('selectedTracks');
 
         $component
-            ->call('removeTrack', $tracks[0]['uuid'])
-            ->call('removeTrack', $tracks[1]['uuid'])
+            ->call('removeTracks', [$tracks[0]['uuid']])
+            ->call('removeTracks', [$tracks[1]['uuid']])
             ->call('restoreTrack', $tracks[0]['uuid']);
 
         expect($component->get('removedTrackUuids'))->toHaveCount(1)
             ->toContain($tracks[1]['uuid']);
+    });
+
+    test('several tracks can be removed in one call, each counted once', function () {
+        $component = setupWithAlbums();
+        $tracks = $component->get('selectedTracks');
+
+        $component->call('removeTracks', [$tracks[0]['uuid'], $tracks[1]['uuid'], $tracks[0]['uuid']]);
+
+        expect($component->get('removedTrackUuids')->all())->toBe([$tracks[0]['uuid'], $tracks[1]['uuid']]);
+    });
+
+    test('track removals are sent to the server in batches', function () {
+        setupWithAlbums()
+            ->assertSeeHtml("batchedCall('removeTracks')")
+            ->assertSeeHtml('@track-removed=');
     });
 
     test('reset clears all removed tracks', function () {
@@ -65,7 +80,7 @@ describe('removed tracks bank', function () {
         $uuid = $component->get('selectedTracks')->first()['uuid'];
 
         $component
-            ->call('removeTrack', $uuid)
+            ->call('removeTracks', [$uuid])
             ->call('resetSetup');
 
         expect($component->get('removedTrackUuids'))->toBeEmpty();
@@ -123,7 +138,7 @@ describe('album filtering', function () {
         $firstUuid = $albumATracks->first()['uuid'];
 
         $component
-            ->call('removeTrack', $firstUuid)
+            ->call('removeTracks', [$firstUuid])
             ->call('toggleAlbum', 'album-a-id');
 
         $albumAUuids = $albumATracks->pluck('uuid')->toArray();
@@ -152,7 +167,7 @@ describe('album filtering', function () {
         $albumATracks = $component->get('selectedTracks')->where('album_id', 'album-a-id');
 
         foreach ($albumATracks as $track) {
-            $component->call('removeTrack', $track['uuid']);
+            $component->call('removeTracks', [$track['uuid']]);
         }
 
         $component->call('albums')->assertReturned(function ($albums) {
