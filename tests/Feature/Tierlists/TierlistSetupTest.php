@@ -111,11 +111,41 @@ describe('filling the board', function () {
             ->set('searchTerm', 'radiohead')
             ->call('search')
             ->call('addEntry', 'tame-impala-id')
-            ->call('removeEntry', 'tame-impala-id');
+            ->call('removeEntries', ['tame-impala-id']);
 
         expect($component->get('bank'))->toBeEmpty()
             ->and($component->get('removedEntries'))->toHaveCount(1)
             ->and($component->get('removedEntries')->first()['id'])->toBe('tame-impala-id');
+    });
+
+    it('takes several entries off the board in one call', function () {
+        fakeSearch('artists', [
+            spotifyArtist(['id' => 'one', 'name' => 'One']),
+            spotifyArtist(['id' => 'two', 'name' => 'Two']),
+            spotifyArtist(['id' => 'three', 'name' => 'Three']),
+        ]);
+
+        $component = artistTierlistSetup()
+            ->set('searchTerm', 'heads')
+            ->call('search')
+            ->call('addEntry', 'one')
+            ->call('addEntry', 'two')
+            ->call('addEntry', 'three')
+            ->call('removeEntries', ['one', 'three', 'never-added']);
+
+        expect($component->get('bank')->pluck('id')->all())->toBe(['two'])
+            ->and($component->get('removedEntries')->pluck('id')->sort()->values()->all())->toBe(['one', 'three']);
+    });
+
+    it('sends board removals to the server in batches', function () {
+        fakeSearch('artists', [spotifyArtist()]);
+
+        artistTierlistSetup()
+            ->set('searchTerm', 'radiohead')
+            ->call('search')
+            ->call('addEntry', 'tame-impala-id')
+            ->assertSeeHtml("batchedCall('removeEntries')")
+            ->assertSeeHtml('entry-removed');
     });
 
     it('says nothing was found when nothing was', function () {
@@ -269,7 +299,7 @@ describe('undoing a removal', function () {
             ->set('searchTerm', 'radiohead')
             ->call('search')
             ->call('addEntry', 'tame-impala-id')
-            ->call('removeEntry', 'tame-impala-id')
+            ->call('removeEntries', ['tame-impala-id'])
             ->call('restoreEntry', 'tame-impala-id');
 
         expect($component->get('bank'))->toHaveCount(1)
@@ -296,7 +326,7 @@ describe('undoing a removal', function () {
         expect($component->get('bank'))->toHaveCount(2);
 
         $component
-            ->call('removeEntry', 'one')
+            ->call('removeEntries', ['one'])
             ->call('addEntry', 'three')
             ->call('restoreEntry', 'one');
 
@@ -312,7 +342,7 @@ describe('undoing a removal', function () {
             ->set('searchTerm', 'radiohead')
             ->call('search')
             ->call('addEntry', 'tame-impala-id')
-            ->call('removeEntry', 'tame-impala-id')
+            ->call('removeEntries', ['tame-impala-id'])
             ->call('addEntry', 'tame-impala-id');
 
         expect($component->get('bank'))->toHaveCount(1)
@@ -330,8 +360,8 @@ describe('undoing a removal', function () {
             ->call('search')
             ->call('addEntry', 'one')
             ->call('addEntry', 'two')
-            ->call('removeEntry', 'one')
-            ->call('removeEntry', 'two')
+            ->call('removeEntries', ['one'])
+            ->call('removeEntries', ['two'])
             ->call('clearRemovedEntries');
 
         expect($component->get('bank'))->toBeEmpty()
@@ -352,7 +382,7 @@ describe('undoing a removal', function () {
             ->call('addEntry', 'one')
             ->call('addEntry', 'two')
             ->call('addEntry', 'three')
-            ->call('removeEntry', 'two')
+            ->call('removeEntries', ['two'])
             ->set('form.name', 'Test')
             ->call('startTierlist')
             ->assertRedirect();
@@ -370,7 +400,7 @@ describe('undoing a removal', function () {
             ->set('searchTerm', 'radiohead')
             ->call('search')
             ->call('addEntry', 'tame-impala-id')
-            ->call('removeEntry', 'tame-impala-id')
+            ->call('removeEntries', ['tame-impala-id'])
             ->call('resetSetup');
 
         expect($component->get('bank'))->toBeEmpty()

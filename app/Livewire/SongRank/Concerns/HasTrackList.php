@@ -4,7 +4,6 @@ namespace App\Livewire\SongRank\Concerns;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
-use Livewire\Attributes\On;
 
 trait HasTrackList
 {
@@ -49,10 +48,12 @@ trait HasTrackList
 
     // -- Removing tracks --
 
-    #[On('track-removed')]
-    public function removeTrack(string $uuid): void
+    /**
+     * @param  array<int, string>  $uuids
+     */
+    public function removeTracks(array $uuids): void
     {
-        $this->removedTrackUuids->push($uuid);
+        $this->removedTrackUuids = $this->removedTrackUuids->merge($uuids)->unique()->values();
     }
 
     public function removeTracksMatching(string $term): void
