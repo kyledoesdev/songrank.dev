@@ -92,6 +92,8 @@ class EditReview extends Component
 
         (new PublishReview)->handle($this->review);
 
+        session()->flash('confetti', true);
+
         $this->redirect(route('review', ['id' => $this->review->getKey()]));
     }
 

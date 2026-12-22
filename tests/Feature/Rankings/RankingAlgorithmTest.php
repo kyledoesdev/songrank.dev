@@ -57,7 +57,13 @@ describe('ranking algorithm', function () {
                 'sortingState' => $sortingState,
             ]);
 
-        simulateRankingComparisons($component, maxComparisons: 5);
+        $component->assertSessionMissing('confetti');
+
+        simulateRankingComparisons($component, maxComparisons: 1);
+
+        $component
+            ->assertRedirect(route('ranking', ['id' => $ranking->getKey()]))
+            ->assertSessionHas('confetti');
 
         $ranking->refresh();
 

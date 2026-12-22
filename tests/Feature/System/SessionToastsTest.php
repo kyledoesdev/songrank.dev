@@ -31,8 +31,18 @@ describe('session flashes', function () {
             });
     });
 
+    it('pops confetti when something was just finished', function () {
+        withSession(['confetti' => true]);
+
+        $toasts = Livewire::test(SessionToasts::class);
+
+        expect(data_get($toasts->effects, 'xjs.*.expression'))->toBe(['window.confetti()']);
+    });
+
     it('raises nothing when the session is quiet', function () {
-        Livewire::test(SessionToasts::class)->assertNotDispatched('toast-show');
+        $toasts = Livewire::test(SessionToasts::class)->assertNotDispatched('toast-show');
+
+        expect($toasts->effects)->not->toHaveKey('xjs');
     });
 
     it('reaches the page on a real request', function () {

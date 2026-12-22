@@ -134,7 +134,8 @@ describe('publishing', function () {
         editReview($review)
             ->call('setStars', 9)
             ->call('publish')
-            ->assertRedirect(route('review', ['id' => $review->getKey()]));
+            ->assertRedirect(route('review', ['id' => $review->getKey()]))
+            ->assertSessionHas('confetti');
 
         $review->refresh();
 
@@ -149,7 +150,8 @@ describe('publishing', function () {
         editReview($review)
             ->set('body', '')
             ->call('publish')
-            ->assertHasErrors(['body']);
+            ->assertHasErrors(['body'])
+            ->assertSessionMissing('confetti');
 
         expect($review->fresh()->is_published)->toBeFalse();
     });
