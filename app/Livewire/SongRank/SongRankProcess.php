@@ -354,6 +354,8 @@ class SongRankProcess extends Component
             'finalSongIds' => $finalSongIds,
         ]);
 
+        session()->flash('confetti', true);
+
         $this->redirect(route('ranking', ['id' => $this->ranking->getKey()]), navigate: true);
     }
 

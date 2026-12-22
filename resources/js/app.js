@@ -5,9 +5,11 @@ import '../../vendor/spatie/laravel-comments-livewire/resources/dist/comments.js
 import LivewireSweetAlert from './alerts';
 import LivewireLoader from './loader';
 import batchedCall from './batched-call';
+import confetti from './confetti';
 import AutoAnimate from '@marcreichel/alpine-auto-animate';
 
 window.batchedCall = batchedCall;
+window.confetti = confetti;
 
 document.addEventListener('livewire:init', () => {
     new LivewireLoader();

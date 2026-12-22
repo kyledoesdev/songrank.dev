@@ -184,6 +184,8 @@ class TierlistBuilder extends Component
             return;
         }
 
+        session()->flash('confetti', true);
+
         $this->redirect(route('tierlist', ['id' => $this->tierlist->getKey()]));
     }
 

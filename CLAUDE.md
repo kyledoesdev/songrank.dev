@@ -101,12 +101,15 @@ The primary UI layer. Each page is a Livewire component in `app/Livewire/`:
 
 Shared behaviour lives in traits rather than base classes: `Livewire/Concerns/InteractsWithAlerts` centralizes flash messaging for every component (see **Alerts** below), and per-domain concerns sit in `SongRank/Concerns/` (`HasTrackList`, `HasRankingForm`, `HasSetupFlashErrors`) `Tierlist/Concerns/` (`HasEntryBank`, `HasTierlistForm`, `HasTierlistFlashErrors`) `Reviews/Concerns/` (`HasReviewSubject`, `HasReviewForm`, `HasReviewFlashErrors`) and `Catalog/Concerns/` (`HasCrateList`, `FilesIntoCrates`). Form objects are in `Livewire/Forms/`, and shared markup in `resources/views/livewire/{song-rank,tierlist}/setup/partials/`.
 
+A click that can be repeated quickly (removing a track or a bank entry in setup) never calls the server one item at a time: a burst of clicks during a slow request would go past Livewire's `payload.max_calls`. The row dispatches a local event instead, and the list's Alpine scope spreads `batchedCall('method')` (`resources/js/batched-call.js`, on `window`), which queues the ids and sends them as one array, one request at a time, retrying a failed batch. The server side takes an array (`HasTrackList::removeTracks()`, `HasEntryBank::removeEntries()`).
+
 ### Alerts
 
 Two separate things, deliberately not merged:
 
 - **`Livewire/Concerns/InteractsWithAlerts` is sweetalert2.** `flash()` and `confirmAction()` encode a payload and hand it to `resources/js/alerts.js` through `$this->js()`. A confirm calls back into the asking component by Livewire id. Its confirm button is primary purple, except a delete, which passes `destructive: true` (to `confirmAction()` or to an inline `window.confirm({...})`) for the red `btn-danger` one; `alerts.js` owns the button classes, so a caller never styles them. This is the dialog system; leave it alone.
 - **Session flashes are Flux toasts.** `App\Livewire\SessionToasts` is mounted once in the layout and raises a toast from `mount()` for `session('success')` and the error bag. `Flux::toast()` needs a live Livewire component to dispatch from, which a full page load otherwise has nowhere to find.
+- **Finishing pops confetti.** Completing a ranking or publishing a tier list or review flashes `confetti` to the session before its redirect, and `SessionToasts` calls `window.confetti()` (`resources/js/confetti.js`, no dependency) on the page it lands on. It does nothing for anyone who prefers reduced motion.
 
 Flux is installed for toasts, the review editor, the appearance toggle and charts (`flux:chart` on artist pages and the Artists charts) only. Nav, cards, buttons, inputs, dialogs and theming stay homegrown.
 

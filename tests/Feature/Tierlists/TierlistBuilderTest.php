@@ -189,7 +189,9 @@ describe('publishing', function () {
     it('will not publish while the bank still holds something', function () {
         $board = tierlistBuilder();
 
-        $board->component->call('finish')->assertNoRedirect();
+        $board->component->call('finish')
+            ->assertNoRedirect()
+            ->assertSessionMissing('confetti');
 
         expect($board->tierlist->fresh()->is_complete)->toBeFalse();
     });
@@ -200,7 +202,8 @@ describe('publishing', function () {
         $board->component
             ->call('moveItem', $board->item->getKey(), 0, $board->tier->getKey())
             ->call('finish')
-            ->assertRedirect(route('tierlist', ['id' => $board->tierlist->getKey()]));
+            ->assertRedirect(route('tierlist', ['id' => $board->tierlist->getKey()]))
+            ->assertSessionHas('confetti');
 
         expect($board->tierlist->fresh())
             ->is_complete->toBeTrue()
