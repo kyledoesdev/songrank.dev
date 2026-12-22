@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Models\BlogPost;
 use App\Models\Comment;
 use App\Models\Ranking;
 use App\Models\Review;
@@ -15,7 +16,7 @@ class NewComment extends Notification
 
     public function __construct(
         public Comment $comment,
-        public Ranking|Tierlist|Review $commentable,
+        public Ranking|Tierlist|Review|BlogPost $commentable,
     ) {}
 
     /**

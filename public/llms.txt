@@ -19,10 +19,11 @@ SongRank is a web application that lets users authenticate with Spotify and enga
 
 ## Links
 
-- Website: https://songrank.dev (also https://song-rank.com)
+- Website: https://songrank.dev
 - About: https://songrank.dev/about
 - Explore: https://songrank.dev/explore
 - Leaderboards: https://songrank.dev/leaderboards
+- Blog: https://songrank.dev/blog (every post is also available as Markdown: add .md to its address)
 - FAQ: https://songrank.dev/faq
 - Terms: https://songrank.dev/terms
 - Privacy: https://songrank.dev/privacy

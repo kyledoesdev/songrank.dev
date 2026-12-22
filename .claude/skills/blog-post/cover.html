@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<style>
+    * { box-sizing: border-box; margin: 0; }
+    body { width: 1200px; height: 630px; padding: 72px 80px; display: flex; flex-direction: column; justify-content: space-between; font-family: Inter, 'Noto Sans', sans-serif; color: #27272a; background: linear-gradient(125deg, #c084fc 0%, #d8b4fe 38%, #86efac 100%); }
+    header { display: flex; align-items: center; gap: 20px; font-size: 32px; font-weight: 600; }
+    header img { width: 64px; height: 64px; border-radius: 16px; }
+    #label { font-size: 34px; font-weight: 600; opacity: .7; margin-bottom: 16px; }
+    h1 { font-size: 84px; line-height: 1.05; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; max-width: 1000px; }
+</style>
+<header><img src="../../../public/images/logo.png" alt="">SongRank</header>
+<main><p id="label"></p><h1 id="title"></h1></main>
+<script>
+    const params = new URLSearchParams(location.search);
+    document.getElementById('label').textContent = params.get('label');
+    document.getElementById('title').textContent = params.get('title');
+</script>
+</html>

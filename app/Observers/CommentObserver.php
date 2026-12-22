@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Models\BlogPost;
 use App\Models\Comment;
 use App\Models\Notification;
 use App\Models\Ranking;
@@ -15,7 +16,7 @@ class CommentObserver
     {
         $commentable = $comment->commentable;
 
-        if (! ($commentable instanceof Ranking || $commentable instanceof Tierlist || $commentable instanceof Review)) {
+        if (! ($commentable instanceof Ranking || $commentable instanceof Tierlist || $commentable instanceof Review || $commentable instanceof BlogPost)) {
             return;
         }
 

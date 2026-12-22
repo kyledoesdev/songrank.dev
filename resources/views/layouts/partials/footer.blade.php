@@ -17,7 +17,7 @@
             <div class="flex flex-col items-center gap-1 md:gap-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-white/45 hidden md:block mb-1">Resources</span>
                 <div class="flex flex-wrap items-center justify-center gap-x-1 md:gap-x-3">
-                    @foreach (['about' => 'About', 'pricing' => 'Pricing', 'faq' => 'FAQ', 'terms' => 'Terms', 'privacy' => 'Privacy'] as $route => $label)
+                    @foreach (['about' => 'About', 'blog' => 'Blog', 'pricing' => 'Pricing', 'faq' => 'FAQ', 'terms' => 'Terms', 'privacy' => 'Privacy'] as $route => $label)
                         <a href="{{ route($route) }}" class="inline-flex items-center min-h-11 px-2 text-sm text-white/60 hover:text-white transition-colors">{{ $label }}</a>
                     @endforeach
                 </div>
