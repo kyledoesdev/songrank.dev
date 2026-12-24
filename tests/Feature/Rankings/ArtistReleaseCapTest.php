@@ -52,7 +52,7 @@ describe('an artist past the release cap', function () {
     it('loads as before when Spotify will not say how big the catalog is', function () {
         Http::fake([
             'https://accounts.spotify.com/*' => Http::response(['access_token' => 'fresh-token']),
-            'https://api.spotify.com/v1/artists/*/albums*' => fn (Request $request) => $request['limit'] === '1'
+            'https://api.spotify.com/v1/artists/*/albums*' => fn (Request $request) => (int) $request['limit'] === 1
                 ? Http::response(status: 500)
                 : Http::response(['total' => 2, 'items' => [['id' => 'currents-id'], ['id' => 'eventually-single-id']]]),
             'https://api.spotify.com/v1/albums*' => Http::response(['albums' => twoAlbumCatalog()]),
