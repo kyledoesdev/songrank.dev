@@ -3,12 +3,12 @@
         <x-card>
             <x-card.header class="flex items-center justify-between gap-3">
                 <h2 class="font-semibold text-gray-800">
-                    <i class="fa-solid {{ $shelf->icon() }} mr-1"></i>
+                    <flux:icon :name="$shelf->icon()" variant="outline" class="icon-inline mr-1 {{ $shelf->iconColor() }}" />
                     {{ $shelf->label() }}
                 </h2>
 
                 <a href="{{ $shelf->seeAllUrl() }}" wire:navigate class="text-xs font-medium text-primary-icon whitespace-nowrap">
-                    See all <i class="fa-solid fa-angle-right ml-0.5"></i>
+                    See all <flux:icon.chevron-right variant="mini" class="icon-inline ml-0.5" />
                 </a>
             </x-card.header>
 
@@ -28,8 +28,8 @@
                         wire:click="loadMore"
                         class="w-36 sm:w-40 shrink-0 snap-start aspect-[3/4] rounded-lg border-2 border-dashed border-gray-300 text-sm font-medium text-zinc-500 hover:border-purple-400 hover:text-zinc-700 cursor-pointer"
                     >
-                        <span wire:loading.remove wire:target="loadMore"><i class="fa-solid fa-plus mb-1 block"></i> Load more</span>
-                        <span wire:loading wire:target="loadMore"><i class="fa-solid fa-spinner fa-spin"></i></span>
+                        <span wire:loading.remove wire:target="loadMore"><flux:icon.plus variant="mini" class="icon-inline mb-1 block mx-auto" /> Load more</span>
+                        <span wire:loading wire:target="loadMore"><flux:icon.loading variant="mini" class="icon-inline" /></span>
                     </button>
                 @endif
             </div>

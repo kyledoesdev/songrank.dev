@@ -9,7 +9,7 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Support\HtmlString;
+use Illuminate\Contracts\View\View;
 
 class CrateIconTable
 {
@@ -19,7 +19,7 @@ class CrateIconTable
             ->columns([
                 TextColumn::make('icon')
                     ->label('Preview')
-                    ->formatStateUsing(fn (string $state): HtmlString => new HtmlString('<i class="fa-solid '.e($state).' fa-lg"></i>')),
+                    ->formatStateUsing(fn (CrateIcon $record): View => view('filament.crate-icon', ['icon' => $record->drawableIcon()])),
                 TextColumn::make('name')
                     ->searchable(['name', 'icon'])
                     ->description(fn (CrateIcon $record): string => $record->icon),

@@ -22,7 +22,7 @@
                     {{ Str::limit($ranking->name, 30) }}
                 </h5>
                 <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-{{ $ranking->type->color() }}-100 text-{{ $ranking->type->color() }}-700 whitespace-nowrap">
-                    <i class="fa-solid {{ $ranking->type->icon() }}"></i>
+                    <flux:icon :name="$ranking->type->icon()" variant="mini" class="icon-inline" />
                     {{ $ranking->type->label() }}
                 </span>
             </div>
@@ -36,21 +36,21 @@
             <div class="flex flex-wrap gap-2 mb-3">
                 {{-- Top Song --}}
                 <span class="inline-flex items-center gap-1.5 text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg">
-                    <i class="fa-regular fa-star text-amber-500"></i>
+                    <flux:icon.star variant="outline" class="icon-inline text-amber-500" />
                     {{-- Null check ->title here because deleting a ranking through card on profile can refresh the profile before delete transaction completes --}}
                     {{ $ranking->is_ranked ? Str::limit($ranking->songs->first()?->title, 20) : 'N/A' }}
                 </span>
 
                 {{-- Track Count --}}
                 <span class="inline-flex items-center gap-1.5 text-xs bg-zinc-100 text-zinc-600 px-2.5 py-1 rounded-lg">
-                    <i class="fa-solid fa-hashtag text-zinc-400"></i>
+                    <flux:icon.hashtag variant="mini" class="icon-inline text-zinc-400" />
                     {{ $ranking->songs_count }} {{ $ranking->type->itemLabel() }}
                 </span>
 
                 {{-- Status (only show if incomplete) --}}
                 @unless ($ranking->is_ranked)
                     <span class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">
-                        <i class="fa-solid fa-spinner"></i>
+                        <flux:icon.loader variant="mini" class="icon-inline" />
                         In Progress
                     </span>
                 @endunless
@@ -61,16 +61,16 @@
                 @if (Route::currentRouteName() != 'profile')
                     <div class="relative z-10">
                         <a href="{{ route('profile', ['id' => $ranking->user->spotify_id]) }}" class="inline-flex items-center gap-1 hover:text-zinc-600 transition-colors">
-                            <i class="fa-regular fa-user"></i>
+                            <flux:icon.user variant="outline" class="icon-inline" />
                             {{ $ranking->user->name }}
                             <x-pro-badge :user="$ranking->user" />
-                            <i class="fa fa-arrow-up-right-from-square text-blue-500"></i>
+                            <flux:icon.arrow-top-right-on-square variant="mini" class="icon-inline text-blue-500" />
                         </a>
                     </div>
                     <span class="text-zinc-300">|</span>
                 @endif
                 <span title="{{ $ranking->formatted_completed_at }}">
-                    <i class="fa-regular fa-clock mr-0.5"></i>
+                    <flux:icon.clock variant="outline" class="icon-inline mr-0.5" />
                     {{ $ranking->completed_at }}
                 </span>
             </div>

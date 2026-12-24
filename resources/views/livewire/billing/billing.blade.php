@@ -8,7 +8,7 @@
                     <h4 class="text-lg font-semibold text-slate-900">{{ config('app.name') }} Pro</h4>
 
                     <span class="inline-flex items-center gap-1 rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-700">
-                        <i class="fa fa-solid fa-star"></i>
+                        <flux:icon.star variant="mini" class="icon-inline" />
                         Pro
                     </span>
                 </x-card.header>
@@ -40,7 +40,7 @@
                 <x-plans.card :plan="App\Enums\Billing\Plan::FREE" :features="$features->get('free', collect())">
                     <x-slot:action>
                         <div class="w-full py-3 inline-flex items-center justify-center gap-2 rounded-md bg-zinc-100 text-sm font-semibold text-zinc-500">
-                            <i class="fa-solid fa-circle-check"></i>
+                            <flux:icon.check-circle variant="mini" class="icon-inline" />
                             Your current plan
                         </div>
                     </x-slot:action>
@@ -51,7 +51,7 @@
                         <form method="POST" action="{{ route('billing.checkout') }}">
                             @csrf
                             <button type="submit" class="btn-primary w-full mx-0 my-0 py-3 inline-flex items-center justify-center gap-2 font-semibold">
-                                <i class="fa-solid fa-star"></i>
+                                <flux:icon.star variant="mini" class="icon-inline" />
                                 Unlock forever
                             </button>
                         </form>

@@ -13,15 +13,15 @@
 
                 <div class="flex items-center shrink-0">
                     <button type="button" class="btn-danger my-0 px-2 py-1" wire:click="confirmDestroy" title="Delete this ranking">
-                        <i class="fa fa-solid fa-trash text-sm"></i>
+                        <flux:icon.trash variant="mini" class="icon-inline text-sm" />
                     </button>
 
                     <a href="{{ route('ranking', ['id' => $ranking->getKey()]) }}" class="btn-secondary my-0 px-2 py-1" title="View the ranking">
-                        <i class="fa fa-solid fa-eye text-sm"></i>
+                        <flux:icon.eye variant="mini" class="icon-inline text-sm" />
                     </a>
 
                     <a href="{{ route('dashboard') }}" class="btn-primary my-0 px-2 py-1" title="Dashboard">
-                        <i class="fa fa-solid fa-house text-sm"></i>
+                        <flux:icon.home variant="mini" class="icon-inline text-sm" />
                     </a>
                 </div>
             </div>

@@ -37,7 +37,7 @@
                         class="text-zinc-400 hover:text-zinc-600 cursor-pointer"
                         aria-label="Close"
                     >
-                        <i class="fa fa-times"></i>
+                        <flux:icon.x-mark variant="mini" class="icon-inline" />
                     </button>
                 </div>
 

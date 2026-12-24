@@ -3,7 +3,7 @@
         <div class="border border-yellow-300 bg-yellow-50 rounded-lg overflow-hidden">
             <div class="px-4 py-3 bg-yellow-100 border-b border-yellow-200">
                 <h4 class="font-semibold text-yellow-800 text-center">
-                    <i class="fa-solid fa-bolt mr-2"></i>
+                    <flux:icon.bolt variant="mini" class="icon-inline mr-2" />
                     Current Matchup
                 </h4>
             </div>
@@ -54,7 +54,7 @@
 
     @if(!$current_merge && !$best_order)
         <div class="text-center py-8 text-gray-500">
-            <i class="fa-solid fa-sort text-4xl mb-4"></i>
+            <flux:icon.chevron-up-down variant="mini" class="icon-inline text-4xl mb-4" />
             <p>Start comparing to see your ordering take shape!</p>
         </div>
     @endif
@@ -112,7 +112,7 @@
                                                 <div class="flex items-center gap-2 p-2 rounded bg-yellow-50 border border-yellow-200 {{ $index === 0 ? 'ring-2 ring-yellow-400' : '' }}">
                                                     @if($index === 0)
                                                         <span class="w-5 h-5 flex items-center justify-center bg-yellow-400 text-white text-xs rounded flex-shrink-0">
-                                                            <i class="fa-solid fa-arrow-right"></i>
+                                                            <flux:icon.arrow-right variant="mini" class="icon-inline" />
                                                         </span>
                                                     @endif
                                                     <div class="flex-1 min-w-0">
@@ -129,7 +129,7 @@
                                                 <div class="flex items-center gap-2 p-2 rounded bg-yellow-50 border border-yellow-200 {{ $index === 0 ? 'ring-2 ring-yellow-400' : '' }}">
                                                     @if($index === 0)
                                                         <span class="w-5 h-5 flex items-center justify-center bg-yellow-400 text-white text-xs rounded flex-shrink-0">
-                                                            <i class="fa-solid fa-arrow-right"></i>
+                                                            <flux:icon.arrow-right variant="mini" class="icon-inline" />
                                                         </span>
                                                     @endif
                                                     <div class="flex-1 min-w-0">

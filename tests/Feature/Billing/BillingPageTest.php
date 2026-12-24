@@ -72,7 +72,8 @@ describe('the Pro view', function () {
         Livewire::actingAs($user)
             ->test(Billing::class)
             ->assertSee($license->hosted_invoice_url, escape: false)
-            ->assertSee($license->invoice_pdf_url, escape: false);
+            ->assertSee($license->invoice_pdf_url, escape: false)
+            ->assertSeeHtml('data-invoice-pdf');
     });
 
     it('never shows card details, because none are stored', function () {
@@ -89,7 +90,7 @@ describe('a complimentary licence', function () {
         Livewire::actingAs($user)
             ->test(Billing::class)
             ->assertOk()
-            ->assertDontSee('fa-file-pdf', escape: false);
+            ->assertDontSeeHtml('data-invoice-pdf');
     });
 
     it('still counts as Pro', function () {

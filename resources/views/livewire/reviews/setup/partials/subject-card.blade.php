@@ -3,7 +3,7 @@
 <x-card>
     <x-card.header>
         <h4 class="font-semibold text-gray-800">
-            <i class="fa-solid {{ $type->icon() }} mr-1 text-primary-icon"></i>
+            <flux:icon :name="$type->icon()" variant="mini" class="icon-inline mr-1 text-primary-icon" />
             {{ $type->label() }}
         </h4>
     </x-card.header>
@@ -33,7 +33,7 @@
             class="btn-secondary px-2 py-1 shrink-0"
             title="Pick something else"
         >
-            <i class="fa-solid fa-rotate-left"></i>
+            <flux:icon.rotate-ccw variant="mini" class="icon-inline" />
         </button>
     </div>
 </x-card>

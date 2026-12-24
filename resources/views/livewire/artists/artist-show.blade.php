@@ -22,7 +22,7 @@
                 <x-card wire:key="chart-top-ten" :class="collect($page->monthly_rankings)->sum('rankings') === 0 ? 'lg:col-span-2' : ''">
                     <x-card.header>
                         <h2 class="font-semibold text-gray-800">
-                            <i class="fa-solid fa-chart-bar text-primary-icon mr-1"></i>
+                            <flux:icon.chart-bar-big variant="mini" class="icon-inline text-primary-icon mr-1" />
                             Most top 10 finishes
                         </h2>
                     </x-card.header>
@@ -53,7 +53,7 @@
                 <x-card wire:key="chart-monthly" :class="count($this->topTenFinishes) ? '' : 'lg:col-span-2'" x-data="{ interval: @js(RankingsInterval::MONTH->value) }">
                     <x-card.header class="flex items-center justify-between gap-3">
                         <h2 class="font-semibold text-gray-800">
-                            <i class="fa-solid fa-chart-line text-primary-icon mr-1"></i>
+                            <flux:icon.chart-line variant="mini" class="icon-inline text-primary-icon mr-1" />
                             Rankings over time
                         </h2>
 

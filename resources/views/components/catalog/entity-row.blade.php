@@ -7,7 +7,7 @@
         <img src="{{ $cover }}" alt="{{ $entity->name }}" class="w-12 h-12 rounded-lg object-cover border border-zinc-200 shrink-0">
     @else
         <div class="w-12 h-12 rounded-lg bg-zinc-100 flex items-center justify-center shrink-0">
-            <i class="fa-solid {{ $entity->type->icon() }} text-zinc-400"></i>
+            <flux:icon :name="$entity->type->icon()" variant="mini" class="icon-inline text-zinc-400" />
         </div>
     @endif
 

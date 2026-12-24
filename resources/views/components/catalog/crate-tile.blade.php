@@ -11,13 +11,13 @@
 
             <div class="flex flex-wrap gap-2 mt-1">
                 <span class="inline-flex items-center gap-1.5 text-xs bg-zinc-100 text-zinc-600 px-2 py-1 rounded">
-                    <i class="fa-solid fa-hashtag text-zinc-400"></i>
+                    <flux:icon.hashtag variant="mini" class="icon-inline text-zinc-400" />
                     {{ $crate->items_count }} {{ Str::plural('item', $crate->items_count) }}
                 </span>
 
                 @if ($crate->children_count)
                     <span class="inline-flex items-center gap-1.5 text-xs bg-zinc-100 text-zinc-600 px-2 py-1 rounded">
-                        <i class="fa-solid fa-folder-tree text-zinc-400"></i>
+                        <flux:icon.folder-tree variant="mini" class="icon-inline text-zinc-400" />
                         {{ $crate->children_count }} {{ Str::plural('crate', $crate->children_count) }}
                     </span>
                 @endif
@@ -33,7 +33,7 @@
                     class="h-8 w-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 cursor-grab active:cursor-grabbing"
                     title="Drag to reorder"
                 >
-                    <i class="fa-solid fa-grip-vertical"></i>
+                    <flux:icon.grip-vertical variant="mini" class="icon-inline" />
                 </span>
             @endif
 

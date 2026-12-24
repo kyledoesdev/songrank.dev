@@ -66,12 +66,12 @@ class Stats extends Component
         $colors = ['purple', 'green', 'blue'];
 
         $stats = collect([
-            ['value' => self::getUserCount(), 'label' => $content->get('stats-users-label'), 'icon' => 'fa-users'],
-            ['value' => self::getRankingCount(), 'label' => $content->get('stats-rankings-label'), 'icon' => 'fa-ranking-star'],
-            ['value' => self::getArtistCount(), 'label' => $content->get('stats-artists-label'), 'icon' => 'fa-guitar'],
-            ['value' => self::getPlaylistCount(), 'label' => $content->get('stats-playlists-label'), 'icon' => 'fa-headphones'],
-            self::hasEnoughTierlists() ? ['value' => self::getTierlistCount(), 'label' => $content->get('stats-tierlists-label'), 'icon' => 'fa-layer-group'] : null,
-            self::hasEnoughReviews() ? ['value' => self::getReviewCount(), 'label' => $content->get('stats-reviews-label'), 'icon' => 'fa-pen-nib'] : null,
+            ['value' => self::getUserCount(), 'label' => $content->get('stats-users-label'), 'icon' => 'users'],
+            ['value' => self::getRankingCount(), 'label' => $content->get('stats-rankings-label'), 'icon' => 'ranking-star'],
+            ['value' => self::getArtistCount(), 'label' => $content->get('stats-artists-label'), 'icon' => 'guitar'],
+            ['value' => self::getPlaylistCount(), 'label' => $content->get('stats-playlists-label'), 'icon' => 'headphones'],
+            self::hasEnoughTierlists() ? ['value' => self::getTierlistCount(), 'label' => $content->get('stats-tierlists-label'), 'icon' => 'square-3-stack-3d'] : null,
+            self::hasEnoughReviews() ? ['value' => self::getReviewCount(), 'label' => $content->get('stats-reviews-label'), 'icon' => 'pen-tool'] : null,
         ])
             ->filter()
             ->values()

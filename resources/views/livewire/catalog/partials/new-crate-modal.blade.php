@@ -33,10 +33,10 @@
 
             <x-card.footer class="flex justify-end gap-2">
                 <button type="button" class="btn-secondary px-3 py-1.5 text-sm" wire:click="cancelCreatingCrate" title="Cancel">
-                    <i class="fa-solid fa-xmark"></i>
+                    <flux:icon.x-mark variant="mini" class="icon-inline" />
                 </button>
                 <button type="button" class="btn-primary px-3 py-1.5 text-sm" wire:click="createCrate">
-                    <i class="fa-solid fa-check mr-1"></i>
+                    <flux:icon.check variant="mini" class="icon-inline mr-1" />
                     Create
                 </button>
             </x-card.footer>

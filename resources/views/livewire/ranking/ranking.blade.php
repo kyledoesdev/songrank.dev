@@ -15,13 +15,13 @@
                     <div class="flex items-center shrink-0">
                         @if (prev_route() == 'explore')
                             <a onclick="history.back()" class="btn-secondary my-0 px-2 py-1" title="Back">
-                                <i class="fa fa-solid fa-arrow-left text-sm"></i>
+                                <flux:icon.arrow-left variant="mini" class="icon-inline text-sm" />
                             </a>
                         @endif
 
                         @if (auth()->id() === $ranking->user_id)
                             <a href="{{ route('rank.edit', ['id' => $ranking->getKey()]) }}" class="btn-secondary my-0 px-2 py-1" title="Edit">
-                                <i class="fa fa-solid fa-pencil text-sm"></i>
+                                <flux:icon.pencil variant="mini" class="icon-inline text-sm" />
                             </a>
 
                             <livewire:catalog.crate-picker :entity="$ranking" class="btn-helper my-0 px-2 py-1" wire:key="crate-picker" />
@@ -29,7 +29,7 @@
 
                         @auth
                             <a href="{{ route('dashboard') }}" class="btn-primary my-0 px-2 py-1" title="Dashboard">
-                                <i class="fa fa-solid fa-house text-sm"></i>
+                                <flux:icon.home variant="mini" class="icon-inline text-sm" />
                             </a>
                         @endauth
                     </div>
@@ -47,7 +47,7 @@
                             >
                         @else
                             <div class="h-10 w-10 rounded-full bg-primary-muted flex items-center justify-center shrink-0">
-                                <i class="fa-regular fa-user text-primary-icon"></i>
+                                <flux:icon.user variant="outline" class="icon-inline text-primary-icon" />
                             </div>
                         @endif
 
@@ -57,13 +57,13 @@
                                 <a href="{{ route('profile', ['id' => $ranking->user->spotify_id]) }}" class="text-primary hover:underline">
                                     {{ $ranking->user->name }}
                                     <x-pro-badge :user="$ranking->user" />
-                                    <i class="fa fa-arrow-up-right-from-square text-blue-500 text-xs"></i>
+                                    <flux:icon.arrow-top-right-on-square variant="mini" class="icon-inline text-blue-500 text-xs" />
                                 </a>
                             </p>
                             <p class="text-xs text-zinc-500 truncate" title="{{ $ranking->formatted_completed_at }}">
                                 {{ $ranking->songs->count() }} {{ $ranking->type->itemLabel() }}
                                 <span class="text-zinc-300 mx-1">|</span>
-                                <i class="fa-regular fa-clock mr-0.5"></i>
+                                <flux:icon.clock variant="outline" class="icon-inline mr-0.5" />
                                 {{ $ranking->completed_at }}
                             </p>
                         </div>

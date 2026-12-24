@@ -21,7 +21,7 @@
                 @disabled(! $this->canFinish())
                 title="{{ $this->canFinish() ? 'Publish this tier list' : 'Place everything first' }}"
             >
-                <i class="fa-solid fa-check mr-1"></i>
+                <flux:icon.check variant="mini" class="icon-inline mr-1" />
                 Publish
             </button>
         </div>
@@ -30,7 +30,7 @@
     <div class="p-2 sm:p-4">
         @if ($showEmbeds)
             <p class="mb-3 text-xs text-zinc-500 bg-amber-50 border border-amber-200 rounded-lg p-2">
-                <i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i>
+                <flux:icon.exclamation-triangle variant="mini" class="icon-inline text-amber-500 mr-1" />
                 Players make the tier list heavier. Turn them off if it starts feeling laggy.
             </p>
         @endif
@@ -54,7 +54,7 @@
                             @disabled($loop->first)
                             title="Move up"
                         >
-                            <i class="fa-solid fa-chevron-up text-[10px]"></i>
+                            <flux:icon.chevron-up variant="mini" class="icon-inline text-[10px]" />
                         </button>
 
                         <button
@@ -63,7 +63,7 @@
                             wire:click="editTier({{ $tier->getKey() }})"
                             title="Tier settings"
                         >
-                            <i class="fa-solid fa-gear text-xs"></i>
+                            <flux:icon.cog-6-tooth variant="mini" class="icon-inline text-xs" />
                         </button>
 
                         <button
@@ -73,7 +73,7 @@
                             @disabled($loop->last)
                             title="Move down"
                         >
-                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            <flux:icon.chevron-down variant="mini" class="icon-inline text-[10px]" />
                         </button>
                     </div>
 
@@ -93,7 +93,7 @@
 
         <div class="mt-2">
             <button type="button" class="text-xs px-3 py-1.5 rounded-lg border border-zinc-200 hover:border-zinc-300 cursor-pointer" wire:click="addTier">
-                <i class="fa-solid fa-plus mr-1"></i>
+                <flux:icon.plus variant="mini" class="icon-inline mr-1" />
                 Add a tier
             </button>
         </div>
@@ -167,16 +167,16 @@
 
                 <x-card.footer class="flex items-center justify-between">
                     <button type="button" class="btn-danger px-3 py-1.5 text-sm" wire:click="deleteTier({{ $editingTierId }})">
-                        <i class="fa-solid fa-trash-can mr-1"></i>
+                        <flux:icon.trash variant="mini" class="icon-inline mr-1" />
                         Delete tier
                     </button>
 
                     <div class="flex gap-2">
                         <button type="button" class="btn-secondary px-3 py-1.5 text-sm" wire:click="cancelEdit" aria-label="Cancel">
-                            <i class="fa-solid fa-xmark"></i>
+                            <flux:icon.x-mark variant="mini" class="icon-inline" />
                         </button>
                         <button type="button" class="btn-primary px-3 py-1.5 text-sm" wire:click="saveTier" aria-label="Save tier">
-                            <i class="fa-solid fa-check"></i>
+                            <flux:icon.check variant="mini" class="icon-inline" />
                         </button>
                     </div>
                 </x-card.footer>

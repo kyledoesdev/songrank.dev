@@ -20,9 +20,9 @@ enum RankingType: string
     public function icon(): string
     {
         return match ($this) {
-            self::ARTIST => 'fa-microphone-lines',
-            self::PLAYLIST => 'fa-bars-staggered',
-            self::SHOW => 'fa-podcast',
+            self::ARTIST => 'microphone-lines',
+            self::PLAYLIST => 'bars-3-center-left',
+            self::SHOW => 'signal',
         };
     }
 

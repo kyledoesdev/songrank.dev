@@ -20,9 +20,18 @@ enum ArtistShelf: string
     public function icon(): string
     {
         return match ($this) {
-            self::MOST_RANKED => 'fa-trophy text-primary-icon',
-            self::FRESH => 'fa-bolt text-amber-500',
-            self::DIVIDED => 'fa-scale-unbalanced text-red-400',
+            self::MOST_RANKED => 'trophy',
+            self::FRESH => 'bolt',
+            self::DIVIDED => 'scale',
+        };
+    }
+
+    public function iconColor(): string
+    {
+        return match ($this) {
+            self::MOST_RANKED => 'text-primary-icon',
+            self::FRESH => 'text-amber-500',
+            self::DIVIDED => 'text-red-400',
         };
     }
 

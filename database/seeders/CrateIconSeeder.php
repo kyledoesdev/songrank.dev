@@ -8,25 +8,25 @@ use Illuminate\Database\Seeder;
 class CrateIconSeeder extends Seeder
 {
     /**
-     * Font Awesome loads from a kit, so these stay inside the free solid set.
+     * Names of Flux icons: Heroicons, or one of our own in resources/views/flux/icon.
      *
      * @var list<array{name: string, icon: string}>
      */
     protected array $icons = [
-        ['name' => 'Folder', 'icon' => 'fa-folder'],
-        ['name' => 'Open Folder', 'icon' => 'fa-folder-open'],
-        ['name' => 'Folder Tree', 'icon' => 'fa-folder-tree'],
-        ['name' => 'Archive', 'icon' => 'fa-box-archive'],
-        ['name' => 'Vinyl', 'icon' => 'fa-record-vinyl'],
-        ['name' => 'Compact Disc', 'icon' => 'fa-compact-disc'],
-        ['name' => 'Music', 'icon' => 'fa-music'],
-        ['name' => 'Headphones', 'icon' => 'fa-headphones'],
-        ['name' => 'Microphone', 'icon' => 'fa-microphone'],
-        ['name' => 'Guitar', 'icon' => 'fa-guitar'],
-        ['name' => 'Star', 'icon' => 'fa-star'],
-        ['name' => 'Heart', 'icon' => 'fa-heart'],
-        ['name' => 'Fire', 'icon' => 'fa-fire'],
-        ['name' => 'Crown', 'icon' => 'fa-crown'],
+        ['name' => 'Folder', 'icon' => 'folder'],
+        ['name' => 'Open Folder', 'icon' => 'folder-open'],
+        ['name' => 'Folder Tree', 'icon' => 'folder-tree'],
+        ['name' => 'Archive', 'icon' => 'archive-box'],
+        ['name' => 'Vinyl', 'icon' => 'disc'],
+        ['name' => 'Compact Disc', 'icon' => 'disc-3'],
+        ['name' => 'Music', 'icon' => 'musical-note'],
+        ['name' => 'Headphones', 'icon' => 'headphones'],
+        ['name' => 'Microphone', 'icon' => 'microphone'],
+        ['name' => 'Guitar', 'icon' => 'guitar'],
+        ['name' => 'Star', 'icon' => 'star'],
+        ['name' => 'Heart', 'icon' => 'heart'],
+        ['name' => 'Fire', 'icon' => 'fire'],
+        ['name' => 'Crown', 'icon' => 'crown'],
     ];
 
     /**

@@ -12,7 +12,7 @@
                 title="Edit"
                 @click="event.stopPropagation()"
             >
-                <i class="fa fa-pencil text-sm md:text-lg"></i>
+                <flux:icon.pencil variant="mini" class="icon-inline text-sm md:text-lg" />
             </a>
 
             <button
@@ -27,7 +27,7 @@
                 })"
                 title="Delete Review"
             >
-                <i class="fa fa-trash text-sm md:text-lg"></i>
+                <flux:icon.trash variant="mini" class="icon-inline text-sm md:text-lg" />
             </button>
         </div>
     @endif

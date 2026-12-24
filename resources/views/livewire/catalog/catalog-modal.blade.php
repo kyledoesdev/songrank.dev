@@ -1,6 +1,6 @@
 <div x-data="{ open: false }">
     <button type="button" class="text-xs text-primary hover:underline cursor-pointer" x-on:click="open = true">
-        <i class="fa-solid fa-box-archive mr-1"></i>
+        <flux:icon.archive-box variant="mini" class="icon-inline mr-1" />
         View catalog
     </button>
 
@@ -18,25 +18,25 @@
                 <x-card.header class="flex items-center justify-between gap-3">
                     <nav class="flex items-center gap-2 text-sm text-zinc-500 min-w-0" aria-label="Breadcrumb">
                         <button type="button" class="shrink-0 font-semibold text-zinc-800 hover:text-zinc-600 cursor-pointer" wire:click="showTopLevel">
-                            <i class="fa-solid fa-box-archive text-primary-icon mr-1"></i>
+                            <flux:icon.archive-box variant="mini" class="icon-inline text-primary-icon mr-1" />
                             {{ $user->name }}'s Catalog
                         </button>
 
                         @if ($crate)
                             @foreach ($crate->ancestors() as $ancestor)
-                                <i class="fa-solid fa-chevron-right text-[10px] text-zinc-300"></i>
+                                <flux:icon.chevron-right variant="mini" class="icon-inline text-[10px] text-zinc-300" />
                                 <button type="button" class="truncate hover:text-zinc-800 cursor-pointer" wire:click="showCrate({{ $ancestor->getKey() }})">
                                     {{ $ancestor->name }}
                                 </button>
                             @endforeach
 
-                            <i class="fa-solid fa-chevron-right text-[10px] text-zinc-300"></i>
+                            <flux:icon.chevron-right variant="mini" class="icon-inline text-[10px] text-zinc-300" />
                             <span class="truncate font-medium text-zinc-800">{{ $crate->name }}</span>
                         @endif
                     </nav>
 
                     <button type="button" class="text-zinc-400 hover:text-zinc-700 cursor-pointer" x-on:click="open = false" title="Close">
-                        <i class="fa-solid fa-xmark text-lg"></i>
+                        <flux:icon.x-mark variant="mini" class="icon-inline text-lg" />
                     </button>
                 </x-card.header>
 
@@ -73,7 +73,7 @@
                             @foreach ($this->items as $item)
                                 <a href="{{ $item->entity->url() }}" class="block" wire:key="catalog-item-{{ $item->getKey() }}">
                                     <x-catalog.entity-row :entity="$item->entity" class="hover:border-zinc-300 hover:shadow-sm transition-all">
-                                        <i class="fa-solid fa-arrow-up-right-from-square text-zinc-400 text-sm mr-1"></i>
+                                        <flux:icon.arrow-top-right-on-square variant="mini" class="icon-inline text-zinc-400 text-sm mr-1" />
                                     </x-catalog.entity-row>
                                 </a>
                             @endforeach
@@ -82,7 +82,7 @@
 
                     @if ($this->crates->isEmpty() && $this->items->isEmpty())
                         <div class="text-center py-10">
-                            <i class="fa-solid fa-box-open text-3xl text-zinc-300 mb-3"></i>
+                            <flux:icon.package-open variant="mini" class="icon-inline text-3xl text-zinc-300 mb-3" />
                             <p class="text-sm text-zinc-500">Nothing to see in here yet.</p>
                         </div>
                     @endif

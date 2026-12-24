@@ -47,14 +47,14 @@ enum ProfileSite: string
     public function icon(): string
     {
         return match ($this) {
-            self::INSTAGRAM => 'fa-brands fa-instagram',
-            self::THREADS => 'fa-brands fa-threads',
-            self::X => 'fa-brands fa-x-twitter',
-            self::BLUESKY => 'fa-brands fa-bluesky',
-            self::TIKTOK => 'fa-brands fa-tiktok',
-            self::REDDIT => 'fa-brands fa-reddit',
-            self::YOUTUBE => 'fa-brands fa-youtube',
-            self::GITHUB => 'fa-brands fa-github',
+            self::INSTAGRAM => 'brand.instagram',
+            self::THREADS => 'brand.threads',
+            self::X => 'brand.x',
+            self::BLUESKY => 'brand.bluesky',
+            self::TIKTOK => 'brand.tiktok',
+            self::REDDIT => 'brand.reddit',
+            self::YOUTUBE => 'brand.youtube',
+            self::GITHUB => 'brand.github',
         };
     }
 }

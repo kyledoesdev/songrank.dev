@@ -2,9 +2,9 @@
 
 @php
     $groups = [
-        ['key' => 'rankings', 'title' => 'Rankings', 'icon' => 'fa-ranking-star', 'types' => App\Enums\RankingType::cases(), 'prefix' => ''],
-        ['key' => 'tierlists', 'title' => 'Tier Lists', 'icon' => 'fa-layer-group', 'types' => App\Enums\TierlistType::cases(), 'prefix' => 'by '],
-        ['key' => 'reviews', 'title' => 'Reviews', 'icon' => 'fa-pen-nib', 'types' => App\Enums\ReviewType::cases(), 'prefix' => ''],
+        ['key' => 'rankings', 'title' => 'Rankings', 'icon' => 'ranking-star', 'types' => App\Enums\RankingType::cases(), 'prefix' => ''],
+        ['key' => 'tierlists', 'title' => 'Tier Lists', 'icon' => 'square-3-stack-3d', 'types' => App\Enums\TierlistType::cases(), 'prefix' => 'by '],
+        ['key' => 'reviews', 'title' => 'Reviews', 'icon' => 'pen-tool', 'types' => App\Enums\ReviewType::cases(), 'prefix' => ''],
     ];
 @endphp
 
@@ -19,7 +19,7 @@
             @foreach ($groups as $group)
                 <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-5 md:p-8 border border-white/20 shadow-lg">
                     <h3 class="flex items-center gap-2 text-xl font-bold text-gray-900 mb-4 md:mb-6">
-                        <i class="fa-solid {{ $group['icon'] }}"></i>
+                        <flux:icon :name="$group['icon']" variant="mini" class="icon-inline" />
                         {{ $group['title'] }}
                     </h3>
 
@@ -32,7 +32,7 @@
                                     'bg-green-400/20 text-green-600' => $type->color() === 'green',
                                     'bg-blue-400/20 text-blue-600' => $type->color() === 'blue',
                                 ])>
-                                    <i class="fa-solid {{ $type->icon() }}"></i>
+                                    <flux:icon :name="$type->icon()" variant="mini" class="icon-inline" />
                                 </div>
                                 <div>
                                     <p class="text-xs md:text-base font-semibold text-gray-900 leading-tight">{{ $group['prefix'] }}{{ $type->label() }}</p>

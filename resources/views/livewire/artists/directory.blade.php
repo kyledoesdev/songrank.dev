@@ -18,7 +18,7 @@
                         'text-zinc-500 hover:text-zinc-700 hover:bg-zinc-50' => $tab !== $case,
                     ])
                 >
-                    <i class="fa-solid {{ $case->icon() }} mr-1"></i>
+                    <flux:icon :name="$case->icon()" variant="mini" class="icon-inline mr-1" />
                     {{ $case->label() }}
                 </a>
             @endforeach
