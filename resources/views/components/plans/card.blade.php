@@ -6,7 +6,7 @@
 ]) }}>
     @if ($highlighted)
         <span class="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-helper px-3 py-0.5 text-xs font-semibold text-zinc-800 shadow-md">
-            <i class="fa-solid fa-star"></i>
+            <flux:icon.star variant="mini" class="icon-inline" />
             Best value
         </span>
     @endif
@@ -17,7 +17,7 @@
             'bg-primary-muted text-purple-600' => $highlighted,
             'bg-zinc-100 text-zinc-600' => ! $highlighted,
         ])>
-            <i class="fa-solid {{ $plan->icon() }}"></i>
+            <flux:icon :name="$plan->icon()" variant="mini" class="icon-inline" />
         </div>
         <h3 class="text-xl font-bold text-zinc-800">{{ $plan->label() }}</h3>
     </x-card.header>
@@ -41,11 +41,11 @@
         <ul class="mt-6 space-y-3 grow">
             @foreach ($features as $feature)
                 <li @class(['flex items-start gap-3 text-sm', 'text-zinc-700' => $feature->is_included, 'max-md:hidden text-zinc-400' => ! $feature->is_included])>
-                    <i @class([
-                        'fa-solid mt-0.5 w-4 text-center',
-                        'fa-check text-green-500' => $feature->is_included,
-                        'fa-xmark text-zinc-300' => ! $feature->is_included,
-                    ])></i>
+                    @if ($feature->is_included)
+                        <flux:icon.check variant="mini" class="icon-inline mt-0.5 text-green-500" />
+                    @else
+                        <flux:icon.x-mark variant="mini" class="icon-inline mt-0.5 text-zinc-300" />
+                    @endif
                     <div>
                         <span @class(['line-through' => ! $feature->is_included])>{{ $feature->renderedLabel() }}</span>
                         @if ($feature->is_coming_soon)

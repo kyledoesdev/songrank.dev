@@ -2,7 +2,7 @@
 
 <div x-data="{ open: false }" x-on:open-add-items.window="open = true">
     <button type="button" class="btn-primary my-0 px-2 py-1" x-on:click="open = true" title="Add items">
-        <i class="fa-solid fa-file-circle-plus text-sm"></i>
+        <flux:icon.document-plus variant="mini" class="icon-inline text-sm" />
         <span class="hidden sm:inline text-sm ml-1">Add items</span>
     </button>
 
@@ -24,7 +24,7 @@
                     </div>
 
                     <button type="button" class="text-zinc-400 hover:text-zinc-700 cursor-pointer" x-on:click="open = false" title="Close">
-                        <i class="fa-solid fa-xmark text-lg"></i>
+                        <flux:icon.x-mark variant="mini" class="icon-inline text-lg" />
                     </button>
                 </x-card.header>
 
@@ -40,14 +40,14 @@
                                     'border-zinc-300 bg-white text-zinc-500 hover:border-zinc-400' => $tab !== $type,
                                 ])
                             >
-                                <i class="fa-solid {{ $type->icon() }}"></i>
+                                <flux:icon :name="$type->icon()" variant="mini" class="icon-inline" />
                                 {{ $type->label() }}
                             </button>
                         @endforeach
                     </div>
 
                     <div class="relative">
-                        <i class="fa fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
+                        <flux:icon.magnifying-glass variant="mini" class="icon-inline absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-sm" />
                         <input
                             type="text"
                             class="w-full pl-9 pr-3 py-2 text-sm border border-zinc-300 rounded-full transition-all duration-300 focus:ring-2 focus:ring-purple-400 focus:border-purple-400 focus:outline-none"

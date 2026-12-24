@@ -14,10 +14,10 @@
         title="{{ $filed ? 'Take it out of this crate' : 'Add it to this crate' }}"
     >
         @if ($filed)
-            <i class="fa-solid fa-check mr-1"></i>
+            <flux:icon.check variant="mini" class="icon-inline mr-1" />
             Added
         @else
-            <i class="fa-solid fa-plus mr-1"></i>
+            <flux:icon.plus variant="mini" class="icon-inline mr-1" />
             Add
         @endif
     </button>

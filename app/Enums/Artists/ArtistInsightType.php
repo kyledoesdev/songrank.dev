@@ -29,12 +29,12 @@ enum ArtistInsightType: string
     public function icon(): string
     {
         return match ($this) {
-            self::FAN_FAVORITE => 'fa-heart',
-            self::CONSENSUS_NUMBER_ONE => 'fa-crown',
-            self::MOST_DIVISIVE => 'fa-scale-unbalanced',
-            self::DEEP_CUT => 'fa-gem',
-            self::CONSENSUS => 'fa-handshake',
-            self::TRENDING => 'fa-fire',
+            self::FAN_FAVORITE => 'heart',
+            self::CONSENSUS_NUMBER_ONE => 'crown',
+            self::MOST_DIVISIVE => 'scale',
+            self::DEEP_CUT => 'gem',
+            self::CONSENSUS => 'handshake',
+            self::TRENDING => 'fire',
         };
     }
 

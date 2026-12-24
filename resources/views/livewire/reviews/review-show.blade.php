@@ -21,7 +21,7 @@
 
                     @if (auth()->id() === $review->user_id)
                         <a href="{{ route('review.edit', ['id' => $review->getKey()]) }}" class="btn-secondary my-0 px-2 py-1" title="Edit">
-                            <i class="fa fa-solid fa-pencil text-sm"></i>
+                            <flux:icon.pencil variant="mini" class="icon-inline text-sm" />
                         </a>
 
                         <livewire:catalog.crate-picker :entity="$review" class="btn-helper my-0 px-2 py-1" wire:key="crate-picker" />
@@ -29,7 +29,7 @@
 
                     @auth
                         <a href="{{ route('dashboard') }}" class="btn-primary my-0 px-2 py-1" title="Dashboard">
-                            <i class="fa fa-solid fa-house text-sm"></i>
+                            <flux:icon.home variant="mini" class="icon-inline text-sm" />
                         </a>
                     @endauth
                 </div>
@@ -42,7 +42,7 @@
                     <img src="{{ $review->user->avatar }}" alt="{{ $review->user->name }}" class="h-10 w-10 rounded-full object-cover shrink-0">
                 @else
                     <div class="h-10 w-10 rounded-full bg-primary-muted flex items-center justify-center shrink-0">
-                        <i class="fa-regular fa-user text-primary-icon"></i>
+                        <flux:icon.user variant="outline" class="icon-inline text-primary-icon" />
                     </div>
                 @endif
 
@@ -52,11 +52,11 @@
                         <a href="{{ route('profile', ['id' => $review->user->spotify_id]) }}" class="text-primary hover:underline">
                             {{ $review->user->name }}
                             <x-pro-badge :user="$review->user" />
-                            <i class="fa fa-arrow-up-right-from-square text-blue-500 text-xs"></i>
+                            <flux:icon.arrow-top-right-on-square variant="mini" class="icon-inline text-blue-500 text-xs" />
                         </a>
                     </p>
                     <p class="text-xs text-zinc-500 truncate" title="{{ $review->formatted_published_at }}">
-                        <i class="fa-regular fa-clock mr-0.5"></i>
+                        <flux:icon.clock variant="outline" class="icon-inline mr-0.5" />
                         {{ $review->published_at }}
                     </p>
                 </div>

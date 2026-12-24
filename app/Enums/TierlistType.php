@@ -20,9 +20,9 @@ enum TierlistType: string
     public function icon(): string
     {
         return match ($this) {
-            self::ARTIST => 'fa-microphone-lines',
-            self::ALBUM => 'fa-compact-disc',
-            self::TRACK => 'fa-music',
+            self::ARTIST => 'microphone-lines',
+            self::ALBUM => 'disc-3',
+            self::TRACK => 'musical-note',
         };
     }
 

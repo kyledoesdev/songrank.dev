@@ -3,7 +3,7 @@
 <x-card>
     <x-card.header>
         <h3 class="font-semibold text-gray-800">
-            <i class="fa-solid {{ $icon }} text-primary-icon mr-1"></i>
+            <flux:icon :name="$icon" variant="mini" class="icon-inline text-primary-icon mr-1" />
             {{ $title }}
         </h3>
     </x-card.header>
@@ -40,7 +40,7 @@
                             >
                         @else
                             <div class="{{ $size }} rounded-xl border border-zinc-200 shadow-sm bg-primary-muted flex items-center justify-center">
-                                <i class="fa-solid {{ $icon }} text-primary-icon"></i>
+                                <flux:icon :name="$icon" variant="mini" class="icon-inline text-primary-icon" />
                             </div>
                         @endif
 
@@ -89,7 +89,7 @@
                                 >
                             @else
                                 <div class="w-8 h-8 shrink-0 rounded-lg border border-zinc-200 bg-primary-muted flex items-center justify-center">
-                                    <i class="fa-solid {{ $icon }} text-xs text-primary-icon"></i>
+                                    <flux:icon :name="$icon" variant="mini" class="icon-inline text-xs text-primary-icon" />
                                 </div>
                             @endif
 

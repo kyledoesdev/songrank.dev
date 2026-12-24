@@ -29,11 +29,11 @@
                 <div class="flex flex-wrap items-center justify-center md:justify-end gap-1">
                     @foreach (rescue(fn () => App\Seo\Organization::profileLinks(), collect(), false) as $profile)
                         <a target="_blank" rel="me noopener" href="{{ $profile['url'] }}" class="inline-flex items-center justify-center size-11 rounded-lg text-white/60 hover:text-purple-400 hover:bg-white/5 transition-colors" aria-label="{{ config('app.name') }} on {{ $profile['label'] }}">
-                            <i class="{{ $profile['icon'] }} text-lg"></i>
+                            <flux:icon :name="$profile['icon']" variant="mini" class="icon-inline text-lg" />
                         </a>
                     @endforeach
                     <a target="_blank" rel="noopener" href="https://discord.gg/zXe9kqyFEJ" class="inline-flex items-center justify-center size-11 rounded-lg text-white/60 hover:text-purple-400 hover:bg-white/5 transition-colors" aria-label="Discord">
-                        <i class="fa-brands fa-discord text-lg"></i>
+                        <flux:icon.brand.discord variant="mini" class="icon-inline text-lg" />
                     </a>
                 </div>
             </div>

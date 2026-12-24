@@ -7,7 +7,7 @@
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
             <a href="{{ auth()->check() ? route('dashboard') : route('spotify.login') }}"
                class="btn-animated inline-flex items-center justify-center gap-2 px-10 py-4 text-lg font-bold text-gray-900 rounded-xl shadow-lg hover:shadow-xl transition-shadow cursor-pointer">
-                <i class="fa-solid fa-play"></i>
+                <flux:icon.play variant="mini" class="icon-inline" />
                 @auth
                     Go to Dashboard
                 @else
@@ -16,7 +16,7 @@
             </a>
             <a href="{{ route('explore') }}"
                class="inline-flex items-center justify-center gap-2 px-10 py-4 text-lg font-semibold rounded-xl bg-white/20 backdrop-blur-sm border border-white/30 text-gray-900 hover:bg-white/30 transition-all cursor-pointer">
-                <i class="fa-solid fa-compass"></i>
+                <flux:icon.compass variant="mini" class="icon-inline" />
                 Explore
             </a>
         </div>

@@ -32,7 +32,7 @@
             @disabled($this->holds($entry['id']))
             title="{{ $this->holds($entry['id']) ? 'Already on the board' : 'Add to the board' }}"
         >
-            <i class="fa-solid {{ $this->holds($entry['id']) ? 'fa-check' : 'fa-plus' }}"></i>
+            <flux:icon :name="$this->holds($entry['id']) ? 'check' : 'plus'" variant="mini" class="icon-inline" />
         </button>
     @else
         <button
@@ -41,7 +41,7 @@
             @click="removing = true; $dispatch('entry-removed', { id: @js($entry['id']) })"
             title="Take off the board"
         >
-            <i class="fa-solid fa-trash-can"></i>
+            <flux:icon.trash variant="mini" class="icon-inline" />
         </button>
     @endif
 </div>

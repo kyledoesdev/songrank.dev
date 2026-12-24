@@ -21,7 +21,7 @@
                         'border-blue-300 bg-blue-50 hover:border-blue-500' => $type === RankingType::SHOW,
                     ])
                 >
-                    <i class="fa-solid {{ $type->icon() }} text-xl text-zinc-600"></i>
+                    <flux:icon :name="$type->icon()" variant="mini" class="icon-inline text-xl text-zinc-600" />
                     <p class="font-medium text-sm text-zinc-800">{{ $type->label() }}</p>
                 </a>
             @else
@@ -31,7 +31,7 @@
                     class="flex items-center gap-3 p-3 rounded-xl border-2 border-zinc-200 bg-zinc-50 transition-all duration-300 hover:border-purple-300"
                     title="You have reached your ranking limit"
                 >
-                    <i class="fa-solid fa-star text-xl text-purple-400"></i>
+                    <flux:icon.star variant="mini" class="icon-inline text-xl text-purple-400" />
                     <p class="font-medium text-sm text-zinc-500">{{ $type->label() }}</p>
                 </a>
             @endif

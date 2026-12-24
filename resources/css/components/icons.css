@@ -1,0 +1,10 @@
+/*
+  Sizes an icon to the text around it, so text-sm or text-xl on the icon sets how big it is.
+  The box is wider than the text because the drawing fills about four fifths of it.
+*/
+@utility icon-inline {
+    display: inline-block;
+    width: 1.25em;
+    height: 1.25em;
+    vertical-align: -0.25em;
+}

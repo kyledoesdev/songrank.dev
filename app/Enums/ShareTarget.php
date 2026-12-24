@@ -18,8 +18,8 @@ enum ShareTarget: string
     public function icon(): string
     {
         return match ($this) {
-            self::X => 'fa-brands fa-x-twitter',
-            self::BLUESKY => 'fa-brands fa-bluesky',
+            self::X => 'brand.x',
+            self::BLUESKY => 'brand.bluesky',
         };
     }
 

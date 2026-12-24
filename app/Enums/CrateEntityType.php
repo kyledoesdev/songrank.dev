@@ -25,9 +25,9 @@ enum CrateEntityType: string
     public function icon(): string
     {
         return match ($this) {
-            self::RANKING => 'fa-ranking-star',
-            self::TIERLIST => 'fa-layer-group',
-            self::REVIEW => 'fa-pen-nib',
+            self::RANKING => 'ranking-star',
+            self::TIERLIST => 'square-3-stack-3d',
+            self::REVIEW => 'pen-tool',
         };
     }
 

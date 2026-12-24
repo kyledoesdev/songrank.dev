@@ -10,7 +10,7 @@
                 class="btn-secondary px-2 py-1 text-sm"
                 wire:click="{{ $bulkAction }}"
             >
-                <i class="fa-solid fa-plus mr-1"></i>
+                <flux:icon.plus variant="mini" class="icon-inline mr-1" />
                 Add all
             </button>
         @endisset

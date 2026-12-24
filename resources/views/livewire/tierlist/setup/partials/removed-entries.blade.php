@@ -57,7 +57,7 @@
                                 @click="showRemovedModal = false"
                                 aria-label="Close"
                             >
-                                <i class="fa-solid fa-xmark text-xl"></i>
+                                <flux:icon.x-mark variant="mini" class="icon-inline text-xl" />
                             </button>
                         </div>
                     </div>
@@ -88,7 +88,7 @@
                                     class="btn-secondary px-2 py-1 text-xs shrink-0"
                                     wire:click="restoreEntry('{{ $entry['id'] }}')"
                                 >
-                                    <i class="fa-solid fa-arrow-rotate-left mr-1"></i> Restore
+                                    <flux:icon.rotate-ccw variant="mini" class="icon-inline mr-1" /> Restore
                                 </button>
                             </div>
                         @endforeach

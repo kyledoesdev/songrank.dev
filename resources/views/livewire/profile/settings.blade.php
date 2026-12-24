@@ -49,7 +49,7 @@
                                 <option value="false" {{ !auth()->user()->preferences->recieve_newsletter_emails ? 'selected' : '' }}>No newsletters please</option>
                             </select>
                             <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                                <i class="fa fa-chevron-down text-slate-400 text-sm"></i>
+                                <flux:icon.chevron-down variant="mini" class="icon-inline text-slate-400 text-sm" />
                             </div>
                         </div>
                     </div>
@@ -65,7 +65,7 @@
                                 <option value="true" {{ auth()->user()->preferences->catalog_is_public ? 'selected' : '' }}>Anyone, from my profile</option>
                             </select>
                             <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                                <i class="fa fa-chevron-down text-slate-400 text-sm"></i>
+                                <flux:icon.chevron-down variant="mini" class="icon-inline text-slate-400 text-sm" />
                             </div>
                         </div>
                         <p class="text-xs text-slate-500 mt-2">
@@ -104,7 +104,7 @@
                             action: 'download'
                         });"
                     >
-                        <i class="fa fa-download"></i>
+                        <flux:icon.arrow-down-tray variant="mini" class="icon-inline" />
                         <span>Export Your Rankings</span>
                     </button>
                 </x-card.footer>
@@ -114,7 +114,7 @@
             <x-card class="lg:col-span-2">
                 <x-card.header>
                     <h5 class="font-semibold text-red-800">
-                        <i class="fa fa-exclamation-triangle text-red-500 mr-2"></i>
+                        <flux:icon.exclamation-triangle variant="mini" class="icon-inline text-red-500 mr-2" />
                         Danger Zone
                     </h5>
                 </x-card.header>
@@ -146,7 +146,7 @@
                             destructive: true
                         })"
                     >
-                        <i class="fa fa-trash-alt"></i>
+                        <flux:icon.trash variant="mini" class="icon-inline" />
                         <span>Delete Account</span>
                     </button>
                 </x-card.footer>

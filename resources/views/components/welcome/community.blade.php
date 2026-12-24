@@ -2,11 +2,11 @@
 
 @php
     $items = [
-        ['key' => 'explore', 'icon' => 'fa-globe'],
-        ['key' => 'share', 'icon' => 'fa-share-nodes'],
-        ['key' => 'embed', 'icon' => 'fa-code'],
-        ['key' => 'comment', 'icon' => 'fa-comments'],
-        ['key' => 'react', 'icon' => 'fa-face-smile'],
+        ['key' => 'explore', 'icon' => 'globe-alt'],
+        ['key' => 'share', 'icon' => 'share'],
+        ['key' => 'embed', 'icon' => 'code-bracket'],
+        ['key' => 'comment', 'icon' => 'chat-bubble-left-right'],
+        ['key' => 'react', 'icon' => 'face-smile'],
     ];
 @endphp
 
@@ -19,7 +19,7 @@
                     @foreach ($items as $item)
                         <div class="flex gap-3 items-start">
                             <div class="shrink-0 w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
-                                <i class="fa-solid {{ $item['icon'] }} text-sm text-gray-900"></i>
+                                <flux:icon :name="$item['icon']" variant="mini" class="icon-inline text-sm text-gray-900" />
                             </div>
                             <div>
                                 <h4 class="text-sm font-bold text-gray-900">{{ $content->get("community-{$item['key']}-title") }}</h4>

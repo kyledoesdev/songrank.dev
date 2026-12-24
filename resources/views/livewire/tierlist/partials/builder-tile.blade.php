@@ -18,7 +18,7 @@
         --}}
         <div class="flex items-center gap-1 px-1.5 py-1 bg-zinc-50 border-b border-zinc-200">
             <span wire:sort:handle class="cursor-grab active:cursor-grabbing text-zinc-400 hover:text-zinc-600">
-                <i class="fa-solid fa-grip-vertical text-xs"></i>
+                <flux:icon.grip-vertical variant="mini" class="icon-inline text-xs" />
             </span>
 
             <span class="text-[10px] text-zinc-600 truncate flex-1" title="{{ $entry->name() }}">

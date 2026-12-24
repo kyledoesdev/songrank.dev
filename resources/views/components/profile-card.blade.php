@@ -47,7 +47,7 @@
 
                 <div class="flex items-center space-x-2 py-2 px-3 bg-gray-50 rounded-lg flex-shrink-0">
                     <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
-                        <i class="fa-solid fa-table-cells-large text-sm text-purple-600"></i>
+                        <flux:icon.squares-2x2 variant="mini" class="icon-inline text-sm text-purple-600" />
                     </div>
                     <div>
                         <p class="text-sm font-medium text-gray-700">Tier Lists</p>
@@ -57,7 +57,7 @@
 
                 <div class="flex items-center space-x-2 py-2 px-3 bg-gray-50 rounded-lg flex-shrink-0">
                     <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                        <i class="fa-solid fa-pen-nib text-sm text-blue-600"></i>
+                        <flux:icon.pen-tool variant="mini" class="icon-inline text-sm text-blue-600" />
                     </div>
                     <div>
                         <p class="text-sm font-medium text-gray-700">Reviews</p>

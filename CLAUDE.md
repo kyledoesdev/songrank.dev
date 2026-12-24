@@ -43,7 +43,7 @@ The **Catalog** sits on top of all three: each user files their own rankings, ti
 ## Tech Stack
 
 - **Backend:** PHP 8.5, Laravel 13
-- **Frontend:** Livewire 4 with Blade templates, Alpine.js, Tailwind CSS v4, Vite. sweetalert2 for dialogs. Flux UI (Pro) is installed, but **only** for session-flash toasts, the rich text editor, the appearance toggle and charts
+- **Frontend:** Livewire 4 with Blade templates, Alpine.js, Tailwind CSS v4, Vite. sweetalert2 for dialogs. Flux UI (Pro) is installed, but **only** for session-flash toasts, the rich text editor, the appearance toggle, charts and icons
 - **Admin Panel:** Filament 5
 - **Auth:** Laravel Socialite with the Spotify provider
 - **Billing:** Laravel Cashier (Stripe), for a single one-time purchase
@@ -111,7 +111,15 @@ Two separate things, deliberately not merged:
 - **Session flashes are Flux toasts.** `App\Livewire\SessionToasts` is mounted once in the layout and raises a toast from `mount()` for `session('success')` and the error bag. `Flux::toast()` needs a live Livewire component to dispatch from, which a full page load otherwise has nowhere to find.
 - **Finishing pops confetti.** Completing a ranking or publishing a tier list or review flashes `confetti` to the session before its redirect, and `SessionToasts` calls `window.confetti()` (`resources/js/confetti.js`, no dependency) on the page it lands on. It does nothing for anyone who prefers reduced motion.
 
-Flux is installed for toasts, the review editor, the appearance toggle and charts (`flux:chart` on artist pages and the Artists charts) only. Nav, cards, buttons, inputs, dialogs and theming stay homegrown.
+Flux is installed for toasts, the review editor, the appearance toggle and charts (`flux:chart` on artist pages and the Artists charts) and icons only. Nav, cards, buttons, inputs, dialogs and theming stay homegrown.
+
+### Icons
+
+Every icon is a Flux icon: `<flux:icon.trash variant="mini" class="icon-inline text-sm" />`, or `<flux:icon :name="$type->icon()" ... />` when an enum picks it. There is no icon font and no third-party script.
+
+- Heroicons come with Flux. `php artisan flux:icon {name}` imports a Lucide icon into `resources/views/flux/icon/`, for anything Heroicons lacks. Brand logos (`brand/`), `ranking-star`, `microphone-lines` and `star-half` in there are our own files.
+- `icon-inline` (`resources/css/components/icons.css`) sizes an icon to its text, so a `text-*` class on it sets the size.
+- Use `variant="mini"`, or `outline` for a hollow one. Lucide icons throw on `solid`, so never use it with a dynamic name.
 
 ### Dark Mode
 
@@ -199,7 +207,7 @@ Three Pennant flags exist (`songrank-pro`, `tierlists`, `reviews`) but all three
 - `BelongsToCrates` takes a deleted record out of every crate it was in. Soft deletes never reach the database cascade, and the admin panel deletes rankings without going through `DestroyRanking`, so the clean-up hangs off the model. `DeleteUserJob` deletes the user's crates first.
 - **Authorization lives in the Livewire components.** `CrateSettings`, `AddToCrateModal` and `CratePicker` only ever render for the owner and check once in `mount`. `CrateShow` serves anything `Crate::canBeSeen()` allows (only the owner, today) and still guards its edits (`moveItem`, `removeItem`) with `canBeEdited()` on their own.
 - `CratePicker` sits in every setup form and on the owner's view of a **finished** ranking, tier list or review — deliberately not unfinished ones, to nudge people to finish. In a setup it binds `crateIds` with `#[Modelable]`, and the setup files the new record through `FilesIntoCrates` after its Store action; on a show page each tick files straight away.
-- Crate icons are rows in `crate_icons`, managed from the **Crate Icons** admin page (`is_pro`, `is_active`, drag order) and seeded by `CrateIconSeeder` from their create-table migration. Font Awesome loads from a kit, so seeded icons stay in the free solid set; `AdminPanelProvider` loads the same kit through a `HEAD_END` render hook so the previews draw. A crate's colour is any hex the native colour picker gives, validated by `Livewire/Forms/CrateForm`.
+- Crate icons are rows in `crate_icons`, managed from the **Crate Icons** admin page (`is_pro`, `is_active`, drag order) and seeded by `CrateIconSeeder` from their create-table migration. The `icon` column holds a Flux icon name. Flux throws on a name it doesn't have, so the admin form checks `CrateIcon::canDraw()` and views read `drawableIcon()`, which falls back to a folder. A crate's colour is any hex the native colour picker gives, validated by `Livewire/Forms/CrateForm`.
 
 ## Search Picks and the Release Cap
 

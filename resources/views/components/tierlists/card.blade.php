@@ -16,7 +16,7 @@
                     {{ Str::limit($tierlist->name, 30) }}
                 </h5>
                 <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-{{ $tierlist->type->color() }}-100 text-{{ $tierlist->type->color() }}-700 whitespace-nowrap">
-                    <i class="fa-solid {{ $tierlist->type->icon() }}"></i>
+                    <flux:icon :name="$tierlist->type->icon()" variant="mini" class="icon-inline" />
                     {{ Str::ucfirst($tierlist->type->itemLabel()) }}
                 </span>
             </div>
@@ -25,19 +25,19 @@
             <div class="flex flex-wrap gap-2 mb-3">
                 @if ($topItem)
                     <span class="inline-flex items-center gap-1.5 text-xs bg-zinc-100 text-zinc-600 px-2 py-1 rounded">
-                        <i class="fa-regular fa-star text-amber-500"></i>
+                        <flux:icon.star variant="outline" class="icon-inline text-amber-500" />
                         {{ Str::limit($topItem->entryable->name(), 20) }}
                     </span>
                 @endif
 
                 <span class="inline-flex items-center gap-1.5 text-xs bg-zinc-100 text-zinc-600 px-2 py-1 rounded">
-                    <i class="fa-solid fa-hashtag text-zinc-400"></i>
+                    <flux:icon.hashtag variant="mini" class="icon-inline text-zinc-400" />
                     {{ $tierlist->items_count }} {{ $tierlist->type->itemLabel() }}
                 </span>
 
                 @unless ($tierlist->is_complete)
                     <span class="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded bg-amber-50 text-amber-700">
-                        <i class="fa-solid fa-spinner"></i>
+                        <flux:icon.loader variant="mini" class="icon-inline" />
                         In Progress
                     </span>
                 @endunless
@@ -48,16 +48,16 @@
                 @if (Route::currentRouteName() != 'profile')
                     <div class="relative z-10">
                         <a href="{{ route('profile', ['id' => $tierlist->user->spotify_id]) }}" class="inline-flex items-center gap-1 hover:text-zinc-600 transition-colors">
-                            <i class="fa-regular fa-user"></i>
+                            <flux:icon.user variant="outline" class="icon-inline" />
                             {{ $tierlist->user->name }}
                             <x-pro-badge :user="$tierlist->user" />
-                            <i class="fa fa-arrow-up-right-from-square text-blue-500"></i>
+                            <flux:icon.arrow-top-right-on-square variant="mini" class="icon-inline text-blue-500" />
                         </a>
                     </div>
                     <span class="text-zinc-300">|</span>
                 @endif
                 <span title="{{ $tierlist->formatted_completed_at }}">
-                    <i class="fa-regular fa-clock mr-0.5"></i>
+                    <flux:icon.clock variant="outline" class="icon-inline mr-0.5" />
                     {{ $tierlist->completed_at }}
                 </span>
             </div>

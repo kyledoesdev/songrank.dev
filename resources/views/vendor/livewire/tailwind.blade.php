@@ -21,7 +21,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                         <li>
                             @if ($paginator->onFirstPage())
                                 <span class="px-2 py-2 rounded-md text-zinc-800 cursor-not-allowed opacity-50">
-                                    <i class="fa fa-solid fa-angles-left"></i>
+                                    <flux:icon.chevron-double-left variant="mini" class="icon-inline" />
                                 </span>
                             @else
                                 <button 
@@ -31,7 +31,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                                     class="px-2 py-2 rounded-md text-zinc-800 cursor-pointer hover:bg-gray-100"
                                     title="First Page"
                                 >
-                                    <i class="fa fa-solid fa-angles-left"></i>
+                                    <flux:icon.chevron-double-left variant="mini" class="icon-inline" />
                                 </button>
                             @endif
                         </li>
@@ -40,7 +40,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                         <li>
                             @if ($paginator->onFirstPage())
                                 <span class="px-3 py-2 rounded-md text-zinc-800 cursor-not-allowed opacity-50">
-                                    <i class="fa fa-solid fa-arrow-left-long"></i>
+                                    <flux:icon.arrow-long-left variant="mini" class="icon-inline" />
                                 </span>
                             @else
                                 <button 
@@ -49,7 +49,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                                     x-on:click="{{ $scrollIntoViewJsSnippet }}" 
                                     class="px-3 py-2 rounded-md text-zinc-800 cursor-pointer hover:bg-gray-100"
                                 >
-                                    <i class="fa fa-solid fa-arrow-left-long"></i>
+                                    <flux:icon.arrow-long-left variant="mini" class="icon-inline" />
                                 </button>
                             @endif
                         </li>
@@ -83,11 +83,11 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                                     x-on:click="{{ $scrollIntoViewJsSnippet }}"
                                     class="px-3 py-2 rounded-md text-zinc-800 cursor-pointer hover:bg-gray-100"
                                 >
-                                    <i class="fa fa-solid fa-arrow-right-long"></i>
+                                    <flux:icon.arrow-long-right variant="mini" class="icon-inline" />
                                 </button>
                             @else
                                 <span class="px-3 py-2 rounded-md text-zinc-800 cursor-not-allowed opacity-50">
-                                    <i class="fa fa-solid fa-arrow-right-long"></i>
+                                    <flux:icon.arrow-long-right variant="mini" class="icon-inline" />
                                 </span>
                             @endif
                         </li>
@@ -96,7 +96,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                         <li>
                             @if ($paginator->currentPage() == $paginator->lastPage())
                                 <span class="px-2 py-2 rounded-md text-zinc-800 cursor-not-allowed opacity-50">
-                                    <i class="fa fa-solid fa-angles-right"></i>
+                                    <flux:icon.chevron-double-right variant="mini" class="icon-inline" />
                                 </span>
                             @else
                                 <button 
@@ -106,7 +106,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                                     class="px-2 py-2 rounded-md text-zinc-800 cursor-pointer hover:bg-gray-100"
                                     title="Last Page"
                                 >
-                                    <i class="fa fa-solid fa-angles-right"></i>
+                                    <flux:icon.chevron-double-right variant="mini" class="icon-inline" />
                                 </button>
                             @endif
                         </li>
@@ -122,7 +122,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                         <li>
                             @if ($paginator->onFirstPage())
                                 <span class="px-2 py-2 rounded-md text-zinc-800 cursor-not-allowed opacity-50">
-                                    <i class="fa fa-solid fa-angles-left"></i>
+                                    <flux:icon.chevron-double-left variant="mini" class="icon-inline" />
                                 </span>
                             @else
                                 <button 
@@ -132,7 +132,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                                     class="px-2 py-2 rounded-md text-zinc-800 cursor-pointer hover:bg-gray-100"
                                     title="First Page"
                                 >
-                                    <i class="fa fa-solid fa-angles-left"></i>
+                                    <flux:icon.chevron-double-left variant="mini" class="icon-inline" />
                                 </button>
                             @endif
                         </li>
@@ -141,7 +141,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                         <li>
                             @if ($paginator->onFirstPage())
                                 <span class="px-3 py-2 rounded-md text-zinc-800 cursor-not-allowed opacity-50">
-                                    <i class="fa fa-solid fa-arrow-left-long"></i>
+                                    <flux:icon.arrow-long-left variant="mini" class="icon-inline" />
                                 </span>
                             @else
                                 <button 
@@ -150,7 +150,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                                     x-on:click="{{ $scrollIntoViewJsSnippet }}" 
                                     class="px-3 py-2 rounded-md text-zinc-800 cursor-pointer hover:bg-gray-100"
                                 >
-                                    <i class="fa fa-solid fa-arrow-left-long"></i>
+                                    <flux:icon.arrow-long-left variant="mini" class="icon-inline" />
                                 </button>
                             @endif
                         </li>
@@ -226,11 +226,11 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                                     x-on:click="{{ $scrollIntoViewJsSnippet }}"
                                     class="px-3 py-2 rounded-md text-zinc-800 cursor-pointer hover:bg-gray-100"
                                 >
-                                    <i class="fa fa-solid fa-arrow-right-long"></i>
+                                    <flux:icon.arrow-long-right variant="mini" class="icon-inline" />
                                 </button>
                             @else
                                 <span class="px-3 py-2 rounded-md text-zinc-800 cursor-not-allowed opacity-50">
-                                    <i class="fa fa-solid fa-arrow-right-long"></i>
+                                    <flux:icon.arrow-long-right variant="mini" class="icon-inline" />
                                 </span>
                             @endif
                         </li>
@@ -239,7 +239,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                         <li>
                             @if ($paginator->currentPage() == $paginator->lastPage())
                                 <span class="px-2 py-2 rounded-md text-zinc-800 cursor-not-allowed opacity-50">
-                                    <i class="fa fa-solid fa-angles-right"></i>
+                                    <flux:icon.chevron-double-right variant="mini" class="icon-inline" />
                                 </span>
                             @else
                                 <button 
@@ -249,7 +249,7 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
                                     class="px-2 py-2 rounded-md text-zinc-800 cursor-pointer hover:bg-gray-100"
                                     title="Last Page"
                                 >
-                                    <i class="fa fa-solid fa-angles-right"></i>
+                                    <flux:icon.chevron-double-right variant="mini" class="icon-inline" />
                                 </button>
                             @endif
                         </li>

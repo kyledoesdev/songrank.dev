@@ -4,7 +4,7 @@
         class="btn-secondary"
         @click="showModal = true; $wire.refreshData()"
     >
-        <i class="fa-solid fa-list-check mr-1"></i>
+        <flux:icon.list-checks variant="mini" class="icon-inline mr-1" />
         View Progress
     </button>
 
@@ -45,7 +45,7 @@
                             @click="showModal = false"
                             aria-label="Close"
                         >
-                            <i class="fa-solid fa-xmark text-xl"></i>
+                            <flux:icon.x-mark variant="mini" class="icon-inline text-xl" />
                         </button>
                     </div>
 
@@ -59,7 +59,7 @@
                                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
                                 class="px-6 py-3 text-sm font-medium border-b-2 transition-colors cursor-pointer"
                             >
-                                <i class="fa-solid fa-sort mr-2"></i>
+                                <flux:icon.chevron-up-down variant="mini" class="icon-inline mr-2" />
                                 Current Order
                             </button>
                             <button 
@@ -70,7 +70,7 @@
                                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
                                 class="px-6 py-3 text-sm font-medium border-b-2 transition-colors cursor-pointer"
                             >
-                                <i class="fa-solid fa-music mr-2"></i>
+                                <flux:icon.musical-note variant="mini" class="icon-inline mr-2" />
                                 All Tracks
                             </button>
                         </nav>

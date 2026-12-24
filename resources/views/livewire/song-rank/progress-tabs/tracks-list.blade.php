@@ -24,7 +24,7 @@
                             destructive: true
                         }).then((confirmed) => confirmed && $wire.dispatch('remove-in-progress-song', { songId: {{ $song->getKey() }} }))"
                     >
-                        <i class="fa-solid fa-trash"></i>
+                        <flux:icon.trash variant="mini" class="icon-inline" />
                     </button>
                 @endif
             </div>

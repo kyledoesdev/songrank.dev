@@ -9,7 +9,7 @@
     @keydown.escape.window="open = false"
 >
     <button type="button" class="btn-accent my-0 px-2 py-1" title="Share" @click="open = ! open">
-        <i class="fa-solid fa-share-nodes text-sm"></i>
+        <flux:icon.share variant="mini" class="icon-inline text-sm" />
     </button>
 
     <div
@@ -26,7 +26,7 @@
                 class="flex items-center gap-2 px-3 py-2 text-zinc-700 hover:bg-zinc-50"
                 @click="open = false"
             >
-                <i class="{{ $target->icon() }} w-4 text-center"></i>
+                <flux:icon :name="$target->icon()" variant="mini" class="icon-inline" />
                 Share on {{ $target->label() }}
             </a>
         @endforeach
@@ -36,8 +36,8 @@
             class="flex w-full items-center gap-2 px-3 py-2 text-zinc-700 hover:bg-zinc-50 cursor-pointer"
             @click="navigator.clipboard.writeText(@js($url)).then(() => { copied = true; setTimeout(() => { copied = false; open = false }, 1200) })"
         >
-            <i class="fa-solid fa-link w-4 text-center" x-show="! copied"></i>
-            <i class="fa-solid fa-check w-4 text-center text-green-500" style="display: none" x-show="copied"></i>
+            <flux:icon.link variant="mini" class="icon-inline" x-show="! copied" />
+            <flux:icon.check variant="mini" class="icon-inline text-green-500" style="display: none" x-show="copied" />
             <span x-text="copied ? 'Link copied' : 'Copy link'">Copy link</span>
         </button>
 
@@ -47,8 +47,8 @@
                 class="flex w-full items-center gap-2 px-3 py-2 text-zinc-700 hover:bg-zinc-50 cursor-pointer"
                 @click="navigator.clipboard.writeText(@js($embed)).then(() => { embedCopied = true; setTimeout(() => { embedCopied = false; open = false }, 1200) })"
             >
-                <i class="fa-solid fa-code w-4 text-center" x-show="! embedCopied"></i>
-                <i class="fa-solid fa-check w-4 text-center text-green-500" style="display: none" x-show="embedCopied"></i>
+                <flux:icon.code-bracket variant="mini" class="icon-inline" x-show="! embedCopied" />
+                <flux:icon.check variant="mini" class="icon-inline text-green-500" style="display: none" x-show="embedCopied" />
                 <span x-text="embedCopied ? 'Embed copied' : 'Copy embed code'">Copy embed code</span>
             </button>
         @endif

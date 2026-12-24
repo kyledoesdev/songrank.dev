@@ -24,11 +24,11 @@ enum ProLicenseStatus: string
     public function icon(): string
     {
         return match ($this) {
-            self::PENDING => 'fa-hourglass-half',
-            self::ACTIVE => 'fa-circle-check',
-            self::ABANDONED => 'fa-ghost',
-            self::REFUNDED => 'fa-rotate-left',
-            self::REVOKED => 'fa-ban',
+            self::PENDING => 'hourglass',
+            self::ACTIVE => 'check-circle',
+            self::ABANDONED => 'ghost',
+            self::REFUNDED => 'rotate-ccw',
+            self::REVOKED => 'no-symbol',
         };
     }
 

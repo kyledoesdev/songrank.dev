@@ -39,15 +39,15 @@ describe('the icon table', function () {
         $icon = CrateIcon::factory()->create();
 
         Livewire::test(ListCrateIcons::class)
-            ->assertSeeHtml('<i class="fa-solid '.$icon->icon.' fa-lg"></i>');
+            ->assertSeeHtml('data-crate-icon="'.$icon->icon.'"');
     });
 
-    it('finds an icon by its class', function () {
-        $match = CrateIcon::factory()->create(['icon' => 'fa-record-vinyl']);
-        $other = CrateIcon::factory()->create(['icon' => 'fa-music']);
+    it('finds an icon by its icon name', function () {
+        $match = CrateIcon::factory()->create(['icon' => 'disc']);
+        $other = CrateIcon::factory()->create(['icon' => 'musical-note']);
 
         Livewire::test(ListCrateIcons::class)
-            ->searchTable('fa-record-vinyl')
+            ->searchTable('disc')
             ->assertCanSeeTableRecords([$match])
             ->assertCanNotSeeTableRecords([$other]);
     });

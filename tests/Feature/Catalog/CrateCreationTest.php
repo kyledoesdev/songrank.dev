@@ -14,7 +14,7 @@ describe('creating a crate', function () {
             ->and($crate->name)->toBe('Foster the People')
             ->and($crate->parent_id)->toBeNull()
             ->and($crate->depth)->toBe(0)
-            ->and($crate->iconClass())->toBe('fa-folder')
+            ->and($crate->iconName())->toBe(Crate::DEFAULT_ICON)
             ->and($crate->fresh()->color)->toBe('#A855F7');
     });
 

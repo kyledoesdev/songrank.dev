@@ -10,7 +10,7 @@
                     :class="tab === 'rankings' ? 'bg-zinc-100 text-zinc-800' : 'text-zinc-500 hover:text-zinc-700 hover:bg-zinc-50'"
                     @click="tab = 'rankings'"
                 >
-                    <i class="fa-solid fa-trophy mr-1"></i>
+                    <flux:icon.trophy variant="outline" class="icon-inline mr-1" />
                     Rankings
                 </button>
 
@@ -19,7 +19,7 @@
                     :class="tab === 'reviews' ? 'bg-zinc-100 text-zinc-800' : 'text-zinc-500 hover:text-zinc-700 hover:bg-zinc-50'"
                     @click="tab = 'reviews'"
                 >
-                    <i class="fa-solid fa-pen-nib mr-1"></i>
+                    <flux:icon.pen-tool variant="mini" class="icon-inline mr-1" />
                     Reviews
                 </button>
             </div>
@@ -27,21 +27,21 @@
             <div x-show="tab === 'rankings'" class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
                 <x-leaderboards.section
                     title="Top Ranked Artists"
-                    icon="fa-music"
+                    icon="musical-note"
                     :entries="$topArtists"
                     count-label="rankings"
                 />
 
                 <x-leaderboards.section
                     title="Top Creators"
-                    icon="fa-user"
+                    icon="user"
                     :entries="$topCreators"
                     count-label="rankings"
                 />
 
                 <x-leaderboards.section
                     title="Rankings with Most Songs"
-                    icon="fa-list-ol"
+                    icon="numbered-list"
                     :entries="$biggestRankings"
                     count-label="songs"
                 />

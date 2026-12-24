@@ -24,7 +24,7 @@ describe('updating a crate', function () {
             ->and($crate->fresh())
             ->name->toBe('Sacred Hearts Club')
             ->color->toBe('#1E90FF')
-            ->and($crate->fresh()->iconClass())->toBe($icon->icon);
+            ->and($crate->fresh()->iconName())->toBe($icon->icon);
     });
 
     it('falls back to a folder once the icon is cleared', function () {
@@ -32,7 +32,20 @@ describe('updating a crate', function () {
 
         (new UpdateCrate)->handle($crate, crateSettings(['crate_icon_id' => null]));
 
-        expect($crate->fresh()->iconClass())->toBe(Crate::DEFAULT_ICON);
+        expect($crate->fresh()->iconName())->toBe(Crate::DEFAULT_ICON);
+    });
+});
+
+describe('an icon the app cannot draw', function () {
+    it('falls back to a folder instead of breaking the page', function () {
+        $icon = CrateIcon::factory()->create(['icon' => 'fa-drum']);
+        $crate = Crate::factory()->for($icon, 'icon')->create();
+
+        expect($crate->iconName())->toBe(Crate::DEFAULT_ICON);
+
+        Livewire::actingAs($crate->user)
+            ->test(CrateSettings::class, ['crate' => $crate])
+            ->assertOk();
     });
 });
 

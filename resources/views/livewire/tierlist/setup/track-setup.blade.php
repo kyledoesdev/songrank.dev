@@ -59,7 +59,7 @@
                                             @click="window.showLoader(); $wire.loadDiscography('{{ $artist['id'] }}').then(() => window.hideLoader())"
                                             title="Load this discography"
                                         >
-                                            <i class="fa-solid fa-compact-disc"></i>
+                                            <flux:icon.disc-3 variant="mini" class="icon-inline" />
                                         </button>
                                     </div>
                                 @endforeach

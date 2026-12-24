@@ -26,7 +26,7 @@
         </div>
     @empty
         <div class="w-full h-24 rounded bg-zinc-100 flex items-center justify-center">
-            <i class="fa-solid {{ $tierlist->type->icon() }} text-zinc-300 text-lg"></i>
+            <flux:icon :name="$tierlist->type->icon()" variant="mini" class="icon-inline text-zinc-300 text-lg" />
         </div>
     @endforelse
 </div>

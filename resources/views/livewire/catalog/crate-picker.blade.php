@@ -1,9 +1,9 @@
 <div x-data="{ open: false }">
     <button type="button" {{ $attributes->class(['cursor-pointer']) }} x-on:click="open = true" title="Add to crates">
         @if ($entity)
-            <i class="fa-solid fa-box-archive text-sm"></i>
+            <flux:icon.archive-box variant="mini" class="icon-inline text-sm" />
         @else
-            <i class="fa-solid fa-box-archive text-zinc-500 mr-1"></i>
+            <flux:icon.archive-box variant="mini" class="icon-inline text-zinc-500 mr-1" />
             @if (count($crateIds))
                 In {{ count($crateIds) }} {{ Str::plural('crate', count($crateIds)) }}
             @else
@@ -29,7 +29,7 @@
                     </div>
 
                     <button type="button" class="text-zinc-400 hover:text-zinc-700 cursor-pointer" x-on:click="open = false" title="Close">
-                        <i class="fa-solid fa-xmark text-lg"></i>
+                        <flux:icon.x-mark variant="mini" class="icon-inline text-lg" />
                     </button>
                 </x-card.header>
 
@@ -53,7 +53,7 @@
                             />
 
                             <button type="submit" class="btn-secondary my-0 px-2 py-1" title="New crate">
-                                <i class="fa-solid fa-folder-plus text-sm"></i>
+                                <flux:icon.folder-plus variant="mini" class="icon-inline text-sm" />
                             </button>
                         </form>
 

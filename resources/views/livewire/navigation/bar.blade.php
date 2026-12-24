@@ -36,45 +36,45 @@
                     <span class="text-sm font-medium text-zinc-800 ml-2">{{ config('app.name') }}</span>
                 </a>
                 <button x-on:click="sidebarOpen = false" class="text-gray-500 hover:text-gray-700" aria-label="Close menu">
-                    <i class="fa fa-times fa-lg"></i>
+                    <flux:icon.x-mark variant="mini" class="icon-inline text-xl" />
                 </button>
             </div>
 
             <nav class="flex-1 px-4 py-4 space-y-2">
                 @if (Route::currentRouteName() !== 'explore')
                     <a href="{{ route('explore') }}" class="flex items-center px-3 py-2 text-sm font-medium text-zinc-800 rounded-md hover:bg-gray-100">
-                        <i class="fa fa-compass mr-3"></i>
+                        <flux:icon.compass variant="mini" class="icon-inline mr-3" />
                         Explore
                     </a>
                 @endif
                 @if (Route::currentRouteName() !== 'artists')
                     <a href="{{ route('artists') }}" class="flex items-center px-3 py-2 text-sm font-medium text-zinc-800 rounded-md hover:bg-gray-100">
-                        <i class="fa fa-microphone-lines mr-3"></i>
+                        <flux:icon.microphone-lines variant="outline" class="icon-inline mr-3" />
                         Artists
                     </a>
                 @endif
                 @if (Route::currentRouteName() !== 'leaderboards')
                     <a href="{{ route('leaderboards') }}" class="flex items-center px-3 py-2 text-sm font-medium text-zinc-800 rounded-md hover:bg-gray-100">
-                        <i class="fa fa-trophy mr-3"></i>
+                        <flux:icon.trophy variant="outline" class="icon-inline mr-3" />
                         Leaderboards
                     </a>
                 @endif
                 @auth
                     @if (Route::currentRouteName() !== 'catalog')
                         <a href="{{ route('catalog') }}" class="flex items-center px-3 py-2 text-sm font-medium text-zinc-800 rounded-md hover:bg-gray-100">
-                            <i class="fa fa-box-archive mr-3"></i>
+                            <flux:icon.archive-box variant="mini" class="icon-inline mr-3" />
                             Catalog
                         </a>
                     @endif
                     @if (Route::currentRouteName() != 'billing')
                         <a href="{{ route('billing') }}" class="flex items-center px-3 py-2 text-sm font-medium text-zinc-800 rounded-md hover:bg-gray-100">
-                            <i class="fa fa-credit-card mr-3"></i>
+                            <flux:icon.credit-card variant="mini" class="icon-inline mr-3" />
                             Billing
                         </a>
                     @endif
                     @if (Route::currentRouteName() != 'settings')
                         <a href="{{ route('settings') }}" class="flex items-center px-3 py-2 text-sm font-medium text-zinc-800 rounded-md hover:bg-gray-100">
-                            <i class="fa fa-cog mr-3"></i>
+                            <flux:icon.cog-6-tooth variant="mini" class="icon-inline mr-3" />
                             Settings
                         </a>
                     @endif
@@ -96,7 +96,7 @@
                         <livewire:navigation.appearance-toggle />
                     </div>
                     <a href="{{ route('logout') }}" class="flex items-center px-3 py-2 text-sm font-medium text-red-600 rounded-md hover:bg-red-50">
-                        <i class="fa fa-sign-out-alt mr-3"></i>
+                        <flux:icon.arrow-right-start-on-rectangle variant="mini" class="icon-inline mr-3" />
                         Logout
                     </a>
                 </div>
@@ -114,29 +114,29 @@
                     </a>
 
                     <a href="{{ auth()->check() ? route('dashboard') : route('welcome') }}" class="h-10 flex items-center me-4 rounded-lg cursor-pointer p-2 {{ Route::currentRouteName() == 'dashboard' ? 'bg-purple-100 border-b-3 border-purple-400' : 'bg-gray-100' }}">
-                        <i class="fa fa-house mr-1"></i>
+                        <flux:icon.home variant="mini" class="icon-inline mr-1" />
                         <span class="text-xs font-medium text-zinc-800 mx-1">Home</span>
                     </a>
 
                     @auth
                         <a href="{{ route('catalog') }}" class="h-10 flex items-center me-4 rounded-lg cursor-pointer p-2 {{ in_array(Route::currentRouteName(), ['catalog', 'catalog.crate']) ? 'bg-purple-100 border-b-3 border-purple-400' : 'bg-gray-100' }}">
-                            <i class="fa fa-box-archive mr-1"></i>
+                            <flux:icon.archive-box variant="mini" class="icon-inline mr-1" />
                             <span class="text-xs font-medium text-zinc-800 mx-1">Catalog</span>
                         </a>
                     @endauth
 
                     <a href="{{ route('explore') }}" @if (Route::currentRouteName() == 'explore') aria-current="page" @endif class="h-10 flex items-center me-4 rounded-lg cursor-pointer p-2 {{ Route::currentRouteName() == 'explore' ? 'bg-purple-100 border-b-3 border-purple-400' : 'bg-gray-100' }}">
-                        <i class="fa fa-compass mr-1"></i>
+                        <flux:icon.compass variant="mini" class="icon-inline mr-1" />
                         <span class="text-xs font-medium text-zinc-800 mx-1">Explore</span>
                     </a>
 
                     <a href="{{ route('artists') }}" @if (in_array(Route::currentRouteName(), ['artists', 'artist'])) aria-current="page" @endif class="h-10 flex items-center me-4 rounded-lg cursor-pointer p-2 {{ in_array(Route::currentRouteName(), ['artists', 'artist']) ? 'bg-purple-100 border-b-3 border-purple-400' : 'bg-gray-100' }}">
-                        <i class="fa fa-microphone-lines mr-1"></i>
+                        <flux:icon.microphone-lines variant="outline" class="icon-inline mr-1" />
                         <span class="text-xs font-medium text-zinc-800 mx-1">Artists</span>
                     </a>
 
                     <a href="{{ route('leaderboards') }}" @if (Route::currentRouteName() == 'leaderboards') aria-current="page" @endif class="h-10 flex items-center me-4 rounded-lg cursor-pointer p-2 {{ Route::currentRouteName() == 'leaderboards' ? 'bg-purple-100 border-b-3 border-purple-400' : 'bg-gray-100' }}">
-                        <i class="fa fa-trophy mr-1"></i>
+                        <flux:icon.trophy variant="outline" class="icon-inline mr-1" />
                         <span class="text-xs font-medium text-zinc-800 mx-1">Leaderboards</span>
                     </a>
                 </div>
@@ -181,7 +181,7 @@
                                     {{ auth()->user()->name }}
                                 </div>
                                 <x-pro-badge :user="auth()->user()" />
-                                <i class="fa fa-solid fa-chevron-down ml-2 cursor-pointer"></i>
+                                <flux:icon.chevron-down variant="mini" class="icon-inline ml-2 cursor-pointer" />
                             </button>
                             <div
                                 x-ref="panel"
@@ -193,19 +193,19 @@
                             >
                                 @if (Route::currentRouteName() != 'profile' || (Route::currentRouteName() == 'profile' && Route::current()->parameter('id') != auth()->user()?->spotify_id))
                                     <a href="{{ route('profile', ['id' => auth()->user()->spotify_id ]) }}" class="flex items-center gap-2 w-full first-of-type:rounded-t-md last-of-type:rounded-b-md px-4 py-2.5 text-left text-sm hover:bg-gray-50 disabled:text-gray-500">
-                                        <i class="fa fa-solid fa-user"></i>
+                                        <flux:icon.user variant="mini" class="icon-inline" />
                                         Profile
                                     </a>
                                 @endif
                                 @if (Route::currentRouteName() != 'billing')
                                     <a href="{{ route('billing') }}" class="flex items-center gap-2 w-full first-of-type:rounded-t-md last-of-type:rounded-b-md px-4 py-2.5 text-left text-sm hover:bg-gray-50 disabled:text-gray-500">
-                                        <i class="fa fa-solid fa-credit-card"></i>
+                                        <flux:icon.credit-card variant="mini" class="icon-inline" />
                                         Billing
                                     </a>
                                 @endif
                                 @if (Route::currentRouteName() != 'settings')
                                     <a href="{{ route('settings') }}" class="flex items-center gap-2 w-full first-of-type:rounded-t-md last-of-type:rounded-b-md px-4 py-2.5 text-left text-sm hover:bg-gray-50 disabled:text-gray-500">
-                                        <i class="fa fa-solid fa-cog"></i>
+                                        <flux:icon.cog-6-tooth variant="mini" class="icon-inline" />
                                         Settings
                                     </a>
                                 @endif
@@ -213,7 +213,7 @@
                                     <livewire:navigation.appearance-toggle />
                                 </div>
                                 <a href="{{ route('logout') }}" class="flex items-center gap-2 w-full first-of-type:rounded-t-md last-of-type:rounded-b-md px-4 py-2.5 text-left text-sm hover:bg-gray-50 disabled:text-gray-500">
-                                    <i class="fa fa-solid fa-sign-out-alt"></i>
+                                    <flux:icon.arrow-right-start-on-rectangle variant="mini" class="icon-inline" />
                                     Logout
                                 </a>
                             </div>
@@ -221,7 +221,7 @@
                     @else
                         <div>
                             <a href="{{ route('welcome') }}" class="btn-primary p-2" aria-label="Home">
-                                <i class="fa fa-house"></i>
+                                <flux:icon.home variant="mini" class="icon-inline" />
                             </a>
                         </div>
                     @endauth
@@ -232,7 +232,7 @@
         <!-- Mobile top bar with hamburger -->
         <div class="lg:hidden flex justify-between items-center shadow-md bg-white p-4 rounded-lg">
             <button x-on:click="sidebarOpen = true" class="text-zinc-800" aria-label="Open menu">
-                <i class="fa fa-bars fa-lg"></i>
+                <flux:icon.bars-3 variant="mini" class="icon-inline text-xl" />
             </button>
             
             <a href="{{ auth()->check() ? route('dashboard') : route('welcome') }}" class="flex items-center">
@@ -249,7 +249,7 @@
                 </div>
             @else
                 <a href="{{ route('welcome') }}" class="btn-primary p-2" aria-label="Home">
-                    <i class="fa fa-house"></i>
+                    <flux:icon.home variant="mini" class="icon-inline" />
                 </a>
             @endauth
         </div>
