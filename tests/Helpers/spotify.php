@@ -1,5 +1,6 @@
 <?php
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Laravel\Socialite\Contracts\Provider;
@@ -65,6 +66,33 @@ function fakeArtistAlbums(array $albums, ?int $releases = null): void
         ]),
         'https://api.spotify.com/v1/albums*' => Http::response(['albums' => $albums]),
     ]);
+}
+
+/**
+ * @param  list<PromiseInterface|null>  $batches
+ */
+function fakeRateLimitedArtist(?PromiseInterface $count = null, array $batches = []): void
+{
+    $albums = collect(range(1, 40))->map(fn (int $number) => spotifyAlbum(['id' => "album-{$number}-id", 'name' => "Album {$number}"]));
+
+    Http::fake([
+        'https://accounts.spotify.com/*' => Http::response(['access_token' => 'fresh-token']),
+        'https://api.spotify.com/v1/artists/*/albums*' => fn (Request $request) => $count && (int) $request['limit'] === 1
+            ? $count
+            : Http::response(['total' => $albums->count(), 'items' => $albums->all()]),
+        'https://api.spotify.com/v1/albums*' => function (Request $request) use (&$batches) {
+            return array_shift($batches) ?? Http::response([
+                'albums' => collect(explode(',', $request['ids']))
+                    ->map(fn (string $id) => spotifyAlbumWithTracks($id, 'album', [["{$id}-track", "Track on {$id}"]]))
+                    ->all(),
+            ]);
+        },
+    ]);
+}
+
+function spotifyRateLimit(int $retryAfter): PromiseInterface
+{
+    return Http::response(['error' => ['status' => 429]], 429, ['Retry-After' => $retryAfter]);
 }
 
 /**

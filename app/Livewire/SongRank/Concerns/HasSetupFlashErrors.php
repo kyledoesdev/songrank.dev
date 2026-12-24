@@ -80,6 +80,15 @@ trait HasSetupFlashErrors
         );
     }
 
+    protected function spotifyUnavailable(string $name): void
+    {
+        $this->flash(
+            title: 'Spotify is busy right now.',
+            message: "We could not load everything for {$name}. Please try again in a minute.",
+            icon: 'warning',
+        );
+    }
+
     protected function onlyCompilations(string $name, int $count): void
     {
         $this->flash(
