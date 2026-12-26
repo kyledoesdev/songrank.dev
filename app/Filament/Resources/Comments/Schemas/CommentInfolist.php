@@ -2,17 +2,11 @@
 
 namespace App\Filament\Resources\Comments\Schemas;
 
-use App\Filament\Resources\BlogPosts\BlogPostResource;
+use App\Contracts\Commentable;
 use App\Filament\Resources\Comments\CommentResource;
-use App\Filament\Resources\Rankings\RankingResource;
-use App\Filament\Resources\Reviews\ReviewResource;
-use App\Filament\Resources\Tierlists\TierlistResource;
 use App\Filament\Resources\Users\UserResource;
-use App\Models\BlogPost;
 use App\Models\Comment;
-use App\Models\Ranking;
-use App\Models\Review;
-use App\Models\Tierlist;
+use Filament\Facades\Filament;
 use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -87,14 +81,11 @@ class CommentInfolist
             ]);
     }
 
-    /** `commentable` is polymorphic: a comment hangs off a ranking, tier list, review or blog post, or off another comment when it is a reply. */
+    /** A comment hangs off a `Commentable` record, or off another comment when it is a reply. */
     protected static function commentableLabel(Comment $record): ?string
     {
         return match (true) {
-            $record->commentable instanceof Ranking,
-            $record->commentable instanceof Tierlist,
-            $record->commentable instanceof Review,
-            $record->commentable instanceof BlogPost => $record->commentable->commentableName(),
+            $record->commentable instanceof Commentable => $record->commentable->commentableName(),
             $record->commentable instanceof Comment => "Comment #{$record->commentable->getKey()}",
             default => null,
         };
@@ -102,13 +93,12 @@ class CommentInfolist
 
     protected static function commentableUrl(Comment $record): ?string
     {
-        return match (true) {
-            $record->commentable instanceof Ranking => RankingResource::getUrl('view', ['record' => $record->commentable]),
-            $record->commentable instanceof Tierlist => TierlistResource::getUrl('view', ['record' => $record->commentable]),
-            $record->commentable instanceof Review => ReviewResource::getUrl('view', ['record' => $record->commentable]),
-            $record->commentable instanceof BlogPost => BlogPostResource::getUrl('edit', ['record' => $record->commentable]),
-            $record->commentable instanceof Comment => CommentResource::getUrl('view', ['record' => $record->commentable]),
-            default => null,
-        };
+        if (is_null($record->commentable)) {
+            return null;
+        }
+
+        $resource = Filament::getModelResource($record->commentable);
+
+        return $resource::getUrl($resource::hasPage('view') ? 'view' : 'edit', ['record' => $record->commentable]);
     }
 }

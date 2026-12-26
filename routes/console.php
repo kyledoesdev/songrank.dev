@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\BlogPostView;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schedule;
 use Spatie\Health\Commands\ScheduleCheckHeartbeatCommand;
@@ -58,6 +57,5 @@ Schedule::command(ScheduleCheckHeartbeatCommand::class)->everyMinute();
 Schedule::command('model:prune', [
     '--model' => [
         HealthCheckResultHistoryItem::class,
-        BlogPostView::class,
     ],
 ])->daily();

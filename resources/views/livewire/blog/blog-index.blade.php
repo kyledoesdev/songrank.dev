@@ -15,11 +15,12 @@
                         wire:navigate
                         @if ($type === $case) aria-current="page" @endif
                         @class([
-                            'px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors',
+                            'inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors',
                             'bg-zinc-100 text-zinc-800' => $type === $case,
                             'text-zinc-500 hover:text-zinc-700 hover:bg-zinc-50' => $type !== $case,
                         ])
                     >
+                        <flux:icon :name="$case?->icon() ?? 'squares-2x2'" variant="mini" class="icon-inline" />
                         {{ $case?->pluralLabel() ?? 'All' }}
                     </a>
                 @endforeach

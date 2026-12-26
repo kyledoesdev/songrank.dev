@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\BlogPosts\Tables;
 
+use App\Enums\Blog\BlogPostStatus;
 use App\Enums\Blog\BlogPostType;
 use App\Models\BlogPost;
 use Filament\Actions\Action;
@@ -33,12 +34,8 @@ class BlogPostTable
                     ->placeholder('None'),
                 TextColumn::make('status')
                     ->badge()
-                    ->state(fn (BlogPost $record): string => $record->statusLabel())
-                    ->color(fn (BlogPost $record): string => match (true) {
-                        $record->isLive() => 'success',
-                        $record->isScheduled() => 'warning',
-                        default => 'gray',
-                    }),
+                    ->formatStateUsing(fn (BlogPostStatus $state): string => $state->label())
+                    ->color(fn (BlogPostStatus $state): string => $state->filamentColor()),
                 TextColumn::make('views_count')
                     ->label('Views')
                     ->numeric()

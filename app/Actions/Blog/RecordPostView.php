@@ -4,7 +4,9 @@ namespace App\Actions\Blog;
 
 use App\Models\BlogPost;
 use App\Models\BlogPostView;
+use App\Models\BlogSettings;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 final class RecordPostView
 {
@@ -33,6 +35,6 @@ final class RecordPostView
 
     private function isBot(?string $userAgent): bool
     {
-        return blank($userAgent) || preg_match(config('blog.views.bots'), $userAgent) === 1;
+        return blank($userAgent) || Str::contains($userAgent, BlogSettings::current()->bots, ignoreCase: true);
     }
 }

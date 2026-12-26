@@ -12,7 +12,7 @@ class BlogPostShow extends Component
 
     public function mount(string $slug): void
     {
-        $this->post = BlogPost::query()->with('user')->where('slug', $slug)->firstOrFail();
+        $this->post = BlogPost::query()->where('slug', $slug)->firstOrFail();
 
         abort_unless($this->post->canBeSeen(), 404);
 
@@ -23,8 +23,7 @@ class BlogPostShow extends Component
     {
         return view('livewire.blog.blog-post-show', [
             'sections' => $this->post->sections(),
-            'older' => $this->post->isLive() ? BlogPost::query()->publishedBefore($this->post) : null,
-            'newer' => $this->post->isLive() ? BlogPost::query()->publishedAfter($this->post) : null,
+            'nearby' => $this->post->isLive() ? BlogPost::query()->publishedAround($this->post) : collect(),
         ]);
     }
 }

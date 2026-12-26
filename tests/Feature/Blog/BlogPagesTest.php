@@ -4,6 +4,7 @@ use App\Enums\Blog\BlogPostType;
 use App\Livewire\Blog\BlogIndex;
 use App\Livewire\Blog\BlogPostShow;
 use App\Models\BlogPost;
+use App\Models\BlogSettings;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -31,6 +32,14 @@ describe('the blog page', function () {
             ->instance()->posts;
 
         expect($posts->modelKeys())->toBe([$release->getKey()]);
+    });
+
+    it('shows as many posts as the blog settings say', function () {
+        BlogPost::factory()->live()->count(3)->create();
+        BlogSettings::query()->create(['posts_per_page' => 2, 'feed_posts' => 1]);
+
+        expect(Livewire::test(BlogIndex::class)->instance()->posts)->toHaveCount(2)
+            ->and(BlogPost::query()->forFeed()->get())->toHaveCount(1);
     });
 
     it('opens for guests with and without posts', function () {
@@ -72,18 +81,22 @@ describe('a post', function () {
             ->assertDontSee('postView(', escape: false);
     })->with(['draft', 'scheduled']);
 
-    it('links to its live neighbors', function () {
-        $older = BlogPost::factory()->live()->create(['published_at' => now()->subDays(3)]);
-        $post = BlogPost::factory()->live()->create(['published_at' => now()->subDays(2)]);
-        $newer = BlogPost::factory()->live()->create(['published_at' => now()->subDay()]);
+    it('suggests the posts on either side, or two from one side at the ends', function () {
+        [$first, $second, $third, $fourth] = collect([4, 3, 2, 1])
+            ->map(fn (int $days) => BlogPost::factory()->live()->create(['published_at' => now()->subDays($days)]));
         BlogPost::factory()->scheduled()->create();
 
-        Livewire::test(BlogPostShow::class, ['slug' => $post->slug])
-            ->assertViewHas('older', fn (BlogPost $neighbor) => $neighbor->is($older))
-            ->assertViewHas('newer', fn (BlogPost $neighbor) => $neighbor->is($newer));
+        $suggestedOn = fn (BlogPost $post) => Livewire::test(BlogPostShow::class, ['slug' => $post->slug])->viewData('nearby')->modelKeys();
 
-        Livewire::test(BlogPostShow::class, ['slug' => $newer->slug])
-            ->assertViewHas('newer', null);
+        expect($suggestedOn($second))->toBe([$third->getKey(), $first->getKey()])
+            ->and($suggestedOn($fourth))->toBe([$third->getKey(), $second->getKey()])
+            ->and($suggestedOn($first))->toBe([$third->getKey(), $second->getKey()]);
+    });
+
+    it('suggests nothing when it is the only post', function () {
+        $post = BlogPost::factory()->live()->create();
+
+        expect(Livewire::test(BlogPostShow::class, ['slug' => $post->slug])->viewData('nearby'))->toBeEmpty();
     });
 
     it('sends a guest back to the post after signing in', function () {

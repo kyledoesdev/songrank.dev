@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\BlogPosts\Pages;
 
+use App\Filament\Resources\BlogPosts\Actions\BlogSettingsAction;
 use App\Filament\Resources\BlogPosts\Actions\ImportBlogPostAction;
 use App\Filament\Resources\BlogPosts\BlogPostResource;
 use Filament\Actions\CreateAction;
@@ -14,6 +15,7 @@ class ListBlogPosts extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            BlogSettingsAction::make(),
             ImportBlogPostAction::make(),
             CreateAction::make(),
         ];

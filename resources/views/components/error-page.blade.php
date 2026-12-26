@@ -117,7 +117,7 @@
                                         </button>
                                     @endif
 
-                                    <a href="https://discord.gg/zXe9kqyFEJ" target="_blank" class="btn-helper p-2">
+                                    <a href="{{ App\Seo\Organization::DISCORD_URL }}" target="_blank" class="btn-helper p-2">
                                         <flux:icon.brand.discord variant="mini" class="icon-inline mr-1" />
                                         Ask on Discord
                                     </a>

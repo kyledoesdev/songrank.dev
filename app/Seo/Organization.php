@@ -9,6 +9,8 @@ use Illuminate\Support\Uri;
 
 final class Organization
 {
+    public const string DISCORD_URL = 'https://discord.gg/zXe9kqyFEJ';
+
     /**
      * The site description, edited in App Settings and shared by the meta
      * description, the Organization and the homepage's WebApplication.
@@ -20,7 +22,7 @@ final class Organization
 
     /**
      * SongRank's own profiles from App Settings with the label and icon of each site,
-     * for the footer's social links. A site the enum doesn't know gets a plain link.
+     * A site the enum doesn't know gets a plain link.
      *
      * @return Collection<int, array{url: string, label: string, icon: string}>
      */
@@ -36,6 +38,21 @@ final class Organization
                     'icon' => $site?->icon() ?? 'link',
                 ];
             });
+    }
+
+    /**
+     * Everywhere to follow SongRank: its profiles, the Discord server and the blog's feed. Error pages
+     * draw these too, so a database that is down costs the profiles, not the page.
+     *
+     * @return Collection<int, array{url: string, label: string, icon: string}>
+     */
+    public static function communityLinks(): Collection
+    {
+        return rescue(self::profileLinks(...), collect(), report: false)
+            ->push(
+                ['url' => self::DISCORD_URL, 'label' => 'Discord', 'icon' => 'brand.discord'],
+                ['url' => route('blog.feed'), 'label' => 'RSS', 'icon' => 'rss'],
+            );
     }
 
     /**

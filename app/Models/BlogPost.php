@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Contracts\Commentable;
+use App\Enums\Blog\BlogPostStatus;
 use App\Enums\Blog\BlogPostType;
 use App\Observers\BlogPostObserver;
 use App\QueryBuilders\BlogPostQueryBuilder;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,7 +24,7 @@ use Spatie\Comments\Models\Concerns\HasComments;
 
 #[ObservedBy(BlogPostObserver::class)]
 #[UseEloquentBuilder(BlogPostQueryBuilder::class)]
-class BlogPost extends Model
+class BlogPost extends Model implements Commentable
 {
     use HasComments;
     use HasFactory;
@@ -42,6 +45,8 @@ class BlogPost extends Model
         'comments_enabled',
         'published_at',
     ];
+
+    protected $with = ['user'];
 
     protected $attributes = [
         'comments_enabled' => true,
@@ -73,6 +78,12 @@ class BlogPost extends Model
         return ['string', 'max:100', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', 'not_in:feed'];
     }
 
+    /** Worked out from the publish date, so a scheduled post goes live by itself. */
+    protected function status(): Attribute
+    {
+        return Attribute::get(fn (): BlogPostStatus => BlogPostStatus::fromPublishDate($this->published_at));
+    }
+
     /* Relationships */
 
     public function user(): BelongsTo
@@ -89,21 +100,7 @@ class BlogPost extends Model
 
     public function isLive(): bool
     {
-        return $this->published_at?->isPast() ?? false;
-    }
-
-    public function isScheduled(): bool
-    {
-        return $this->published_at?->isFuture() ?? false;
-    }
-
-    public function statusLabel(): string
-    {
-        return match (true) {
-            $this->isLive() => 'Live',
-            $this->isScheduled() => 'Scheduled',
-            default => 'Draft',
-        };
+        return $this->status === BlogPostStatus::LIVE;
     }
 
     public function canBeSeen(): bool
@@ -123,7 +120,7 @@ class BlogPost extends Model
 
     public function readingMinutes(): int
     {
-        return max(1, (int) round(Str::wordCount(strip_tags($this->body_html)) / config('blog.words_per_minute')));
+        return max(1, (int) round(Str::wordCount(strip_tags($this->body_html)) / BlogSettings::current()->words_per_minute));
     }
 
     /**

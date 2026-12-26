@@ -4,6 +4,7 @@ namespace App\Livewire\Blog;
 
 use App\Enums\Blog\BlogPostType;
 use App\Models\BlogPost;
+use App\Models\BlogSettings;
 use App\Seo\BlogIndexPage;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\Computed;
@@ -28,7 +29,7 @@ class BlogIndex extends Component
     {
         return BlogPost::query()
             ->forBlogIndex($this->type)
-            ->paginate(config('blog.posts_per_page'));
+            ->paginate(BlogSettings::current()->posts_per_page);
     }
 
     public function render()

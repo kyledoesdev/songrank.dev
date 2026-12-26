@@ -1,9 +1,11 @@
 <?php
 
+use App\Enums\Blog\BlogPostStatus;
 use App\Enums\Blog\BlogPostType;
 use App\Filament\Resources\BlogPosts\BlogPostResource;
 use App\Filament\Resources\BlogPosts\Pages\ListBlogPosts;
 use App\Models\BlogPost;
+use App\Models\BlogSettings;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -17,11 +19,9 @@ describe('the posts table', function () {
         Livewire::actingAs(kyle())
             ->test(ListBlogPosts::class)
             ->assertCanSeeTableRecords([$draft, $scheduled, $live])
-            ->assertTableColumnStateSet('status', $draft->statusLabel(), $draft)
-            ->assertTableColumnStateSet('status', $scheduled->statusLabel(), $scheduled)
-            ->assertTableColumnStateSet('status', $live->statusLabel(), $live);
-
-        expect(collect([$draft, $scheduled, $live])->map->statusLabel()->unique())->toHaveCount(3);
+            ->assertTableColumnStateSet('status', BlogPostStatus::DRAFT, $draft)
+            ->assertTableColumnStateSet('status', BlogPostStatus::SCHEDULED, $scheduled)
+            ->assertTableColumnStateSet('status', BlogPostStatus::LIVE, $live);
     });
 
     it('filters by type', function () {
@@ -33,6 +33,39 @@ describe('the posts table', function () {
             ->filterTable('type', BlogPostType::RELEASE->value)
             ->assertCanSeeTableRecords([$release])
             ->assertCanNotSeeTableRecords([$article]);
+    });
+});
+
+describe('the settings button', function () {
+    it('starts from the defaults and saves to the same row every time', function () {
+        $defaults = new BlogSettings;
+
+        $page = Livewire::actingAs(kyle())
+            ->test(ListBlogPosts::class)
+            ->mountAction('settings')
+            ->assertSchemaStateSet(['posts_per_page' => $defaults->posts_per_page])
+            ->setActionData(['posts_per_page' => 6, 'bots' => ['chrome']])
+            ->callMountedAction()
+            ->assertHasNoActionErrors();
+
+        expect(BlogSettings::current())
+            ->posts_per_page->toBe(6)
+            ->bots->toBe(['chrome'])
+            ->words_per_minute->toBe($defaults->words_per_minute);
+
+        $page->callAction('settings', ['posts_per_page' => 9])->assertHasNoActionErrors();
+
+        expect(BlogSettings::query()->sole()->posts_per_page)->toBe(9)
+            ->and(BlogSettings::current()->posts_per_page)->toBe(9);
+    });
+
+    it('turns down a page size of zero', function () {
+        Livewire::actingAs(kyle())
+            ->test(ListBlogPosts::class)
+            ->callAction('settings', ['posts_per_page' => 0])
+            ->assertHasActionErrors(['posts_per_page']);
+
+        expect(BlogSettings::query()->count())->toBe(0);
     });
 });
 

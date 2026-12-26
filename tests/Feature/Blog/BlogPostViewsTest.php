@@ -2,11 +2,11 @@
 
 use App\Models\BlogPost;
 use App\Models\BlogPostView;
+use App\Models\BlogSettings;
 use App\Models\User;
 use Illuminate\Testing\TestResponse;
 
 use function Pest\Laravel\actingAs;
-use function Pest\Laravel\artisan;
 use function Pest\Laravel\travel;
 use function Pest\Laravel\withHeaders;
 
@@ -68,16 +68,15 @@ describe('counting views', function () {
             ->and($view->visitor_hash)->not->toBe(hash('sha256', '127.0.0.1'));
     });
 
-    it('prunes old rows and keeps the total', function () {
+    it('skips whatever the blog settings call a bot', function () {
         $post = BlogPost::factory()->live()->create();
-        viewBlogPost($post);
+        BlogSettings::query()->create(['bots' => ['chrome']]);
 
-        travel(config('blog.views.keep_days') + 1)->days();
         viewBlogPost($post);
-        artisan('model:prune', ['--model' => [BlogPostView::class]]);
+        expect($post->fresh()->views_count)->toBe(0);
 
-        expect(BlogPostView::query()->count())->toBe(1)
-            ->and($post->fresh()->views_count)->toBe(2);
+        viewBlogPost($post, 'Googlebot/2.1');
+        expect($post->fresh()->views_count)->toBe(1);
     });
 });
 

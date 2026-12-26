@@ -26,8 +26,8 @@ enum BlogPostType: string
     public function icon(): string
     {
         return match ($this) {
-            self::RELEASE => 'fa-rocket',
-            self::ARTICLE => 'fa-pen-nib',
+            self::RELEASE => 'rocket-launch',
+            self::ARTICLE => 'pen-tool',
         };
     }
 

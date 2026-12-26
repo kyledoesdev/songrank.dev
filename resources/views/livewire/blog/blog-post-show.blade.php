@@ -1,9 +1,11 @@
-<div class="py-4" @if ($post->isLive()) x-data="postView(@js(route('blog.views', ['slug' => $post->slug])), @js(config('blog.views.after_seconds')))" @endif>
+@use('App\Models\BlogSettings')
+
+<div class="py-4" @if ($post->isLive()) x-data="postView(@js(route('blog.views', ['slug' => $post->slug])), @js(BlogSettings::current()->view_after_seconds))" @endif>
     <div class="mx-auto w-full max-w-3xl space-y-4">
         @unless ($post->isLive())
             <p class="rounded-lg bg-amber-100 px-4 py-3 text-sm text-amber-800">
-                <i class="fa-solid fa-eye mr-1" aria-hidden="true"></i>
-                {{ $post->statusLabel() }}. Only you can see this.
+                <flux:icon.eye variant="mini" class="icon-inline mr-1" />
+                {{ $post->status->label() }}. Only you can see this.
             </p>
         @endunless
 
@@ -12,13 +14,7 @@
 
             <div class="p-4 sm:p-8">
                 <header class="space-y-4">
-                    <div class="flex items-center justify-between gap-3">
-                        <x-blog.type-badge :post="$post" />
-
-                        @if ($post->isLive())
-                            <x-share-buttons :url="$post->url()" :text="$post->title" />
-                        @endif
-                    </div>
+                    <x-blog.type-badge :post="$post" />
 
                     <h1 class="text-2xl font-semibold leading-tight text-zinc-800 sm:text-4xl">{{ $post->title }}</h1>
 
@@ -51,42 +47,32 @@
                 @endif
 
                 <x-prose class="mt-6 prose-headings:scroll-mt-4 prose-img:cursor-default prose-img:rounded-lg prose-img:border prose-img:border-zinc-200">{!! $post->body_html !!}</x-prose>
+
+                @if ($post->isLive())
+                    <x-share-buttons :url="$post->url()" :text="$post->title" labeled class="mt-8" />
+                @endif
             </div>
+
+            @if ($post->isLive() && $post->comments_enabled)
+                <section id="comments" class="comments-flush space-y-2 border-t border-zinc-200 bg-zinc-50 p-4 sm:px-8 sm:py-6" aria-labelledby="comments-heading">
+                    <div class="flex min-h-11 items-center justify-between gap-4">
+                        <h2 id="comments-heading" class="text-xl font-semibold text-zinc-800">Comments</h2>
+
+                        @guest
+                            <a href="{{ route('spotify.login', ['post' => $post->slug]) }}" class="btn-primary mx-0 my-0 inline-flex min-h-11 items-center gap-2 px-4 text-sm font-medium">
+                                <flux:icon.brand.spotify variant="mini" class="icon-inline" />
+                                Sign in to comment
+                            </a>
+                        @endguest
+                    </div>
+
+                    <livewire:comments :model="$post" newest-first no-comments-text="Nobody has said anything yet." />
+                </section>
+            @endif
         </x-card>
 
-        @if ($older || $newer)
-            <nav class="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="More posts">
-                @foreach (array_filter(['Older' => $older, 'Newer' => $newer]) as $label => $neighbor)
-                    <a href="{{ $neighbor->url() }}" wire:navigate @class(['rounded-xl bg-white p-4 shadow-md transition-shadow hover:shadow-lg', 'sm:col-start-2 sm:text-right' => $label === 'Newer'])>
-                        <span class="text-xs text-zinc-500">{{ $label }}</span>
-                        <span class="block font-medium text-zinc-800">{{ $neighbor->title }}</span>
-                    </a>
-                @endforeach
-            </nav>
-        @endif
-
-        <x-blog.follow />
-
-        @if ($post->isLive() && $post->comments_enabled)
-            <x-card id="comments">
-                <div class="px-4 pb-8 sm:px-8">
-                    @guest
-                        <p class="pt-6 text-sm text-zinc-600">
-                            <a href="{{ route('spotify.login', ['post' => $post->slug]) }}" class="font-semibold text-purple-600 hover:underline">
-                                <i class="fa-brands fa-spotify" aria-hidden="true"></i>
-                                Sign in with Spotify
-                            </a>
-                            to join the conversation.
-                        </p>
-                    @endguest
-
-                    <livewire:comments
-                        :model="$post"
-                        newest-first
-                        no-comments-text="No comments yet. You could be the first!"
-                    />
-                </div>
-            </x-card>
+        @if ($nearby->isNotEmpty())
+            <x-blog.keep-reading :posts="$nearby" />
         @endif
     </div>
 </div>
