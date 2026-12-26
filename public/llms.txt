@@ -23,6 +23,8 @@ SongRank is a web application that lets users authenticate with Spotify and enga
 - About: https://songrank.dev/about
 - Explore: https://songrank.dev/explore
 - Leaderboards: https://songrank.dev/leaderboards
+- Artists: https://songrank.dev/artists (community rankings for each artist)
+- Pricing: https://songrank.dev/pricing
 - Blog: https://songrank.dev/blog (every post is also available as Markdown: add .md to its address)
 - FAQ: https://songrank.dev/faq
 - Terms: https://songrank.dev/terms
