@@ -6,7 +6,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div class="min-w-0">
                     <h5 class="text-base sm:text-lg md:text-xl font-medium">
-                        <i class="fa-solid fa-box-archive text-primary-icon mr-1"></i>
+                        <flux:icon.archive-box variant="mini" class="icon-inline text-primary-icon mr-1" />
                         Catalog
                     </h5>
                     <p class="text-xs text-zinc-500 mt-0.5">
@@ -46,7 +46,7 @@
                             class="flex items-center gap-1.5 rounded-lg border border-purple-300 bg-purple-100 hover:bg-purple-200 text-purple-700 font-medium text-xs px-3 py-1.5 cursor-pointer transition-colors"
                             wire:click="startCreatingCrate"
                         >
-                            <i class="fa-solid fa-folder-plus"></i>
+                            <flux:icon.folder-plus variant="mini" class="icon-inline" />
                             New crate
                         </button>
                     @endif
@@ -57,7 +57,7 @@
         <div class="p-4">
             @if ($this->crates->isEmpty())
                 <div class="text-center py-10">
-                    <i class="fa-solid fa-box-archive text-3xl text-zinc-300 mb-3"></i>
+                    <flux:icon.archive-box variant="mini" class="icon-inline text-3xl text-zinc-300 mb-3" />
                     <p class="text-sm text-zinc-500">
                         No crates yet. Make one for an artist, a year, a mood, whatever suits you.
                     </p>

@@ -16,7 +16,7 @@ class Crate extends Model
 {
     use HasFactory;
 
-    public const string DEFAULT_ICON = 'fa-folder';
+    public const string DEFAULT_ICON = 'folder';
 
     protected $fillable = [
         'user_id',
@@ -82,9 +82,9 @@ class Crate extends Model
 
     /* Helpers */
 
-    public function iconClass(): string
+    public function iconName(): string
     {
-        return $this->icon?->icon ?? self::DEFAULT_ICON;
+        return $this->icon?->drawableIcon() ?? self::DEFAULT_ICON;
     }
 
     /**

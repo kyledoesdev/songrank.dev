@@ -2,9 +2,9 @@
 
 @php
     $modes = [
-        ['key' => 'rankings', 'icon' => 'fa-ranking-star', 'color' => 'purple'],
-        ['key' => 'tierlists', 'icon' => 'fa-layer-group', 'color' => 'green'],
-        ['key' => 'reviews', 'icon' => 'fa-pen-nib', 'color' => 'blue'],
+        ['key' => 'rankings', 'icon' => 'ranking-star', 'color' => 'purple'],
+        ['key' => 'tierlists', 'icon' => 'square-3-stack-3d', 'color' => 'green'],
+        ['key' => 'reviews', 'icon' => 'pen-tool', 'color' => 'blue'],
     ];
 @endphp
 
@@ -24,7 +24,7 @@
                         'bg-green-400/20 text-green-600' => $mode['color'] === 'green',
                         'bg-blue-400/20 text-blue-600' => $mode['color'] === 'blue',
                     ])>
-                        <i class="fa-solid {{ $mode['icon'] }} text-xl md:text-2xl"></i>
+                        <flux:icon :name="$mode['icon']" variant="mini" class="icon-inline text-xl md:text-2xl" />
                     </div>
                     <h3 class="text-xl font-bold text-gray-900 mb-2">{{ $content->get("how-it-works-{$mode['key']}-title") }}</h3>
                     <p class="text-gray-800/60">{{ $content->get("how-it-works-{$mode['key']}-text") }}</p>

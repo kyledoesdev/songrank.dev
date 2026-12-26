@@ -33,7 +33,7 @@ final class Organization
                 return [
                     'url' => $url,
                     'label' => $site?->label() ?? (string) Uri::of($url)->host(),
-                    'icon' => $site?->icon() ?? 'fa-solid fa-link',
+                    'icon' => $site?->icon() ?? 'link',
                 ];
             });
     }

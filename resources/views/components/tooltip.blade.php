@@ -2,7 +2,6 @@
 
 @props([
     'text',
-    'icon' => 'fas fa-question-circle',
 ])
 
 <div 
@@ -12,10 +11,12 @@
 >
     <button
         type="button"
-        class="{{ $icon }} cursor-pointer text-slate-600 hover:text-purple-400 transition-colors duration-200 bg-transparent border-0 p-0"
+        class="cursor-pointer text-slate-600 hover:text-purple-400 transition-colors duration-200 bg-transparent border-0 p-0"
         x-on:click="show = !show"
         x-on:click.outside="show = false"
-    ></button>
+    >
+        <flux:icon.question-mark-circle variant="mini" class="icon-inline" />
+    </button>
     
     <div
         x-show="show"
@@ -32,7 +33,7 @@
                md:top-1/2 md:left-full md:-translate-y-1/2 md:translate-x-0 md:ml-2 md:mt-0"
     >
         <div class="flex items-start gap-2">
-            <i class="fas fa-info-circle text-purple-400 mt-0.5 shrink-0"></i>
+            <flux:icon.information-circle variant="mini" class="icon-inline text-purple-400 mt-0.5 shrink-0" />
             <span>{{ $text }}</span>
         </div>
         

@@ -9,7 +9,7 @@
                     : 'bg-gray-100 border-transparent text-zinc-600 hover:text-zinc-800'"
                 class="text-xs font-medium px-3 py-1.5 rounded-lg border-b-2 transition-all cursor-pointer"
             >
-                <i class="fa-solid fa-box-archive mr-1"></i>
+                <flux:icon.archive-box variant="mini" class="icon-inline mr-1" />
                 Catalog
             </button>
 
@@ -22,7 +22,7 @@
                         : 'bg-gray-100 border-transparent text-zinc-600 hover:text-zinc-800'"
                     class="text-xs font-medium px-3 py-1.5 rounded-lg border-b-2 transition-all cursor-pointer"
                 >
-                    <i class="fa-solid fa-clock-rotate-left mr-1"></i>
+                    <flux:icon.clock variant="mini" class="icon-inline mr-1" />
                     Pick up where you left off
                 </button>
             @endif
@@ -33,12 +33,12 @@
     <div x-show="tab === 'catalog'" class="p-4">
         @if ($this->crates->isEmpty())
             <div class="text-center py-8">
-                <i class="fa-solid fa-box-archive text-3xl text-zinc-300 mb-3"></i>
+                <flux:icon.archive-box variant="mini" class="icon-inline text-3xl text-zinc-300 mb-3" />
                 <p class="text-sm text-zinc-500 mb-4">
                     Crates keep your rankings, tier lists and reviews together, sorted however you like.
                 </p>
                 <a href="{{ route('catalog') }}" class="btn-primary px-3 py-1.5">
-                    <i class="fa-solid fa-folder-plus mr-1"></i>
+                    <flux:icon.folder-plus variant="mini" class="icon-inline mr-1" />
                     Make your first crate
                 </a>
             </div>
@@ -55,7 +55,7 @@
         <x-card.footer x-show="tab === 'catalog'" class="text-right">
             <a href="{{ route('catalog') }}" class="text-xs text-primary hover:underline">
                 View catalog
-                <i class="fa-solid fa-arrow-right ml-1"></i>
+                <flux:icon.arrow-right variant="mini" class="icon-inline ml-1" />
             </a>
         </x-card.footer>
     @endif

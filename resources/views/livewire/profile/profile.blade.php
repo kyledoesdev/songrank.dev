@@ -12,7 +12,7 @@
                             :class="tab === 'rankings' ? 'bg-zinc-100 text-zinc-800' : 'text-zinc-500 hover:text-zinc-700 hover:bg-zinc-50'"
                             @click="tab = 'rankings'"
                         >
-                            <i class="fa-solid fa-trophy mr-1"></i>
+                            <flux:icon.trophy variant="outline" class="icon-inline mr-1" />
                             Rankings
                             <span class="ml-1 text-xs text-zinc-400">({{ $this->rankings->count() }})</span>
                         </button>
@@ -24,7 +24,7 @@
                             :class="tab === 'tierlists' ? 'bg-zinc-100 text-zinc-800' : 'text-zinc-500 hover:text-zinc-700 hover:bg-zinc-50'"
                             @click="tab = 'tierlists'"
                         >
-                            <i class="fa-solid fa-table-cells-large mr-1"></i>
+                            <flux:icon.squares-2x2 variant="mini" class="icon-inline mr-1" />
                             Tier Lists
                             <span class="ml-1 text-xs text-zinc-400">({{ $this->tierlists->count() }})</span>
                         </button>
@@ -36,7 +36,7 @@
                             :class="tab === 'reviews' ? 'bg-zinc-100 text-zinc-800' : 'text-zinc-500 hover:text-zinc-700 hover:bg-zinc-50'"
                             @click="tab = 'reviews'"
                         >
-                            <i class="fa-solid fa-pen-nib mr-1"></i>
+                            <flux:icon.pen-tool variant="mini" class="icon-inline mr-1" />
                             Reviews
                             <span class="ml-1 text-xs text-zinc-400">({{ $this->reviews->count() }})</span>
                         </button>
@@ -91,7 +91,7 @@
             @if (auth()->id() === $user->getKey())
                 <p class="text-sm mt-2">
                     <a href="{{ route('dashboard') }}" class="text-blue-500 hover:text-blue-700">
-                        Go build something great! <i class="fa fa-arrow-right ml-1"></i>
+                        Go build something great! <flux:icon.arrow-right variant="mini" class="icon-inline ml-1" />
                     </a>
                 </p>
             @endif

@@ -14,7 +14,7 @@
 >
     <x-card.header class="flex items-center justify-between gap-3">
         <h4 class="font-semibold text-gray-800">
-            <i class="fa-solid {{ $type->icon() }} mr-1 text-zinc-400"></i>
+            <flux:icon :name="$type->icon()" variant="mini" class="icon-inline mr-1 text-zinc-400" />
             The Board
         </h4>
 
@@ -27,7 +27,7 @@
                     @click="$dispatch('open-album-modal')"
                     title="Filter by album"
                 >
-                    <i class="fa-solid fa-sliders"></i>
+                    <flux:icon.adjustments-horizontal variant="mini" class="icon-inline" />
                 </button>
             @endif
 
@@ -39,7 +39,7 @@
                     @click="$dispatch('open-removed-entries-modal')"
                     title="Removed {{ $type->itemLabel() }}"
                 >
-                    <i class="fa-solid fa-trash-can mr-1"></i>
+                    <flux:icon.trash variant="mini" class="icon-inline mr-1" />
                     {{ $removedCount }}
                 </button>
             @endif

@@ -5,7 +5,7 @@
     <x-card>
         <x-card.header>
             <h2 class="font-semibold text-gray-800">
-                <i class="fa-solid fa-lightbulb text-primary-icon mr-1"></i>
+                <flux:icon.light-bulb variant="mini" class="icon-inline text-primary-icon mr-1" />
                 What the rankings say
             </h2>
         </x-card.header>
@@ -24,13 +24,13 @@
                         >
                     @else
                         <span class="w-12 h-12 shrink-0 rounded-md flex items-center justify-center {{ $insight['type']->badgeClasses() }}">
-                            <i class="fa-solid {{ $insight['type']->icon() }}"></i>
+                            <flux:icon :name="$insight['type']->icon()" variant="mini" class="icon-inline" />
                         </span>
                     @endif
 
                     <div class="min-w-0">
                         <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full {{ $insight['type']->badgeClasses() }}">
-                            <i class="fa-solid {{ $insight['type']->icon() }}"></i>
+                            <flux:icon :name="$insight['type']->icon()" variant="mini" class="icon-inline" />
                             {{ $insight['type']->label() }}
                         </span>
                         <p class="mt-1 text-sm text-zinc-700">{{ $insight['type']->sentence($artist, $insight['track'], $insight['numbers']) }}</p>

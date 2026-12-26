@@ -14,7 +14,7 @@
 
     <div class="min-w-0 space-y-1">
         <p class="text-xs uppercase tracking-wide text-zinc-400">
-            <i class="fa-solid {{ $review->type->icon() }} mr-1"></i>
+            <flux:icon :name="$review->type->icon()" variant="mini" class="icon-inline mr-1" />
             {{ $review->type->label() }}
         </p>
         <p class="text-lg sm:text-xl font-semibold text-zinc-800 truncate">{{ $review->subject->name() }}</p>

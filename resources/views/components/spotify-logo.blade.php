@@ -27,7 +27,7 @@
                     alt="Spotify"
                 >
             </p>
-            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+            <flux:icon.arrow-top-right-on-square variant="mini" class="icon-inline text-xs" />
         </a>
     </div>
 @endif

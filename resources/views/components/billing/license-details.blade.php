@@ -14,7 +14,7 @@
         <div class="flex items-center justify-between gap-4">
             <dt class="text-slate-600">Status</dt>
             <dd class="font-medium text-slate-900">
-                <i class="fa fa-solid {{ $license->status->icon() }} mr-1"></i>
+                <flux:icon :name="$license->status->icon()" variant="mini" class="icon-inline mr-1" />
                 {{ $license->status->label() }}
             </dd>
         </div>
@@ -59,19 +59,19 @@
         <x-card.footer class="flex flex-wrap justify-end gap-2">
             @if ($license->hosted_invoice_url)
                 <a href="{{ $license->hosted_invoice_url }}" target="_blank" rel="noopener" class="text-sm px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-slate-300">
-                    <i class="fa fa-solid fa-file-invoice mr-1"></i> Invoice
+                    <flux:icon.document-currency-dollar variant="mini" class="icon-inline mr-1" /> Invoice
                 </a>
             @endif
 
             @if ($license->invoice_pdf_url)
-                <a href="{{ $license->invoice_pdf_url }}" target="_blank" rel="noopener" class="text-sm px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-slate-300">
-                    <i class="fa fa-solid fa-file-pdf mr-1"></i> PDF
+                <a data-invoice-pdf href="{{ $license->invoice_pdf_url }}" target="_blank" rel="noopener" class="text-sm px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-slate-300">
+                    <flux:icon.document-text variant="mini" class="icon-inline mr-1" /> PDF
                 </a>
             @endif
 
             @unless ($license->hasReceipt())
                 <button wire:click="refreshReceipt" wire:loading.attr="disabled" class="text-sm px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-slate-300">
-                    <i class="fa fa-solid fa-rotate mr-1"></i> Fetch receipt
+                    <flux:icon.arrow-path variant="mini" class="icon-inline mr-1" /> Fetch receipt
                 </button>
             @endunless
         </x-card.footer>

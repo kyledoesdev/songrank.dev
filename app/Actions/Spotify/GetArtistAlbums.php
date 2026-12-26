@@ -2,14 +2,16 @@
 
 namespace App\Actions\Spotify;
 
+use App\Actions\Spotify\Concerns\InteractsWithSpotifyApi;
 use App\Models\User;
 use Exception;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 final class GetArtistAlbums
 {
+    use InteractsWithSpotifyApi;
+
     /**
      * An artist's discography, for seeding an album tier list from one place
      * rather than searching a record at a time.
@@ -26,27 +28,18 @@ final class GetArtistAlbums
         }
 
         try {
-            $response = Http::withHeaders([
-                'Authorization' => 'Bearer '.$user->external_token,
-                'Content-Type' => 'application/json',
-            ])->get("https://api.spotify.com/v1/artists/{$artistId}/albums", [
-                'include_groups' => 'album,single',
-                'limit' => 50,
-            ]);
+            $url = "https://api.spotify.com/v1/artists/{$artistId}/albums";
+            $query = ['include_groups' => 'album,single', 'limit' => 50];
+
+            $response = $this->get($user, $url, $query);
 
             $total = $response->json('total');
             $albums = collect();
-            $offset = 0;
 
             for ($i = 0; $i < ceil($total / 50); $i++) {
-                $response = Http::withHeaders([
-                    'Authorization' => 'Bearer '.$user->external_token,
-                    'Content-Type' => 'application/json',
-                ])->get("https://api.spotify.com/v1/artists/{$artistId}/albums", [
-                    'include_groups' => 'album,single',
-                    'limit' => 50,
-                    'offset' => $offset,
-                ]);
+                if ($i > 0) {
+                    $response = $this->get($user, $url, [...$query, 'offset' => $i * 50]);
+                }
 
                 collect($response->json('items'))->each(function ($album) use ($albums) {
                     $cover = data_get($album, 'images.0.url');
@@ -66,8 +59,6 @@ final class GetArtistAlbums
                         'album_type' => data_get($album, 'album_type'),
                     ]);
                 });
-
-                $offset += 50;
             }
 
             /* Spotify lists the same record once per market it was released in,

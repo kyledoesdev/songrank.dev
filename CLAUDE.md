@@ -43,7 +43,7 @@ The **Catalog** sits on top of all three: each user files their own rankings, ti
 ## Tech Stack
 
 - **Backend:** PHP 8.5, Laravel 13
-- **Frontend:** Livewire 4 with Blade templates, Alpine.js, Tailwind CSS v4, Vite. sweetalert2 for dialogs. Flux UI (Pro) is installed, but **only** for session-flash toasts, the rich text editor, the appearance toggle and charts
+- **Frontend:** Livewire 4 with Blade templates, Alpine.js, Tailwind CSS v4, Vite. sweetalert2 for dialogs. Flux UI (Pro) is installed, but **only** for session-flash toasts, the rich text editor, the appearance toggle, charts and icons
 - **Admin Panel:** Filament 5
 - **Auth:** Laravel Socialite with the Spotify provider
 - **Billing:** Laravel Cashier (Stripe), for a single one-time purchase
@@ -112,7 +112,15 @@ Two separate things, deliberately not merged:
 - **Session flashes are Flux toasts.** `App\Livewire\SessionToasts` is mounted once in the layout and raises a toast from `mount()` for `session('success')` and the error bag. `Flux::toast()` needs a live Livewire component to dispatch from, which a full page load otherwise has nowhere to find.
 - **Finishing pops confetti.** Completing a ranking or publishing a tier list or review flashes `confetti` to the session before its redirect, and `SessionToasts` calls `window.confetti()` (`resources/js/confetti.js`, no dependency) on the page it lands on. It does nothing for anyone who prefers reduced motion.
 
-Flux is installed for toasts, the review editor, the appearance toggle and charts (`flux:chart` on artist pages and the Artists charts) only. Nav, cards, buttons, inputs, dialogs and theming stay homegrown.
+Flux is installed for toasts, the review editor, the appearance toggle and charts (`flux:chart` on artist pages and the Artists charts) and icons only. Nav, cards, buttons, inputs, dialogs and theming stay homegrown.
+
+### Icons
+
+Every icon is a Flux icon: `<flux:icon.trash variant="mini" class="icon-inline text-sm" />`, or `<flux:icon :name="$type->icon()" ... />` when an enum picks it. There is no icon font and no third-party script.
+
+- Heroicons come with Flux. `php artisan flux:icon {name}` imports a Lucide icon into `resources/views/flux/icon/`, for anything Heroicons lacks. Brand logos (`brand/`), `ranking-star`, `microphone-lines` and `star-half` in there are our own files.
+- `icon-inline` (`resources/css/components/icons.css`) sizes an icon to its text, so a `text-*` class on it sets the size.
+- Use `variant="mini"`, or `outline` for a hollow one. Lucide icons throw on `solid`, so never use it with a dynamic name.
 
 ### Dark Mode
 
@@ -201,14 +209,15 @@ Three Pennant flags exist (`songrank-pro`, `tierlists`, `reviews`) but all three
 - `BelongsToCrates` takes a deleted record out of every crate it was in. Soft deletes never reach the database cascade, and the admin panel deletes rankings without going through `DestroyRanking`, so the clean-up hangs off the model. `DeleteUserJob` deletes the user's crates first.
 - **Authorization lives in the Livewire components.** `CrateSettings`, `AddToCrateModal` and `CratePicker` only ever render for the owner and check once in `mount`. `CrateShow` serves anything `Crate::canBeSeen()` allows (only the owner, today) and still guards its edits (`moveItem`, `removeItem`) with `canBeEdited()` on their own.
 - `CratePicker` sits in every setup form and on the owner's view of a **finished** ranking, tier list or review — deliberately not unfinished ones, to nudge people to finish. In a setup it binds `crateIds` with `#[Modelable]`, and the setup files the new record through `FilesIntoCrates` after its Store action; on a show page each tick files straight away.
-- Crate icons are rows in `crate_icons`, managed from the **Crate Icons** admin page (`is_pro`, `is_active`, drag order) and seeded by `CrateIconSeeder` from their create-table migration. Font Awesome loads from a kit, so seeded icons stay in the free solid set; `AdminPanelProvider` loads the same kit through a `HEAD_END` render hook so the previews draw. A crate's colour is any hex the native colour picker gives, validated by `Livewire/Forms/CrateForm`.
+- Crate icons are rows in `crate_icons`, managed from the **Crate Icons** admin page (`is_pro`, `is_active`, drag order) and seeded by `CrateIconSeeder` from their create-table migration. The `icon` column holds a Flux icon name. Flux throws on a name it doesn't have, so the admin form checks `CrateIcon::canDraw()` and views read `drawableIcon()`, which falls back to a folder. A crate's colour is any hex the native colour picker gives, validated by `Livewire/Forms/CrateForm`.
 
 ## Search Picks and the Release Cap
 
 - A **pick** is the moment someone chooses a search result while setting up a ranking, tier list or review. `RecordSearchPick` writes it: a `SearchedEntity` per Spotify thing (keyed on `entity_type` and `spotify_id`, holding its name, cover and, for artists, `release_count`) and a `SearchPick` row per pick, with its `domain` cast to `CrateEntityType`.
 - Picks are anonymous on purpose. They count interest, not people, so there is no user id, nothing for the privacy policy and nothing for `DeleteUserJob` to clean up.
 - Picks are recorded where the choice is made, not where the record is stored: `ArtistSetup::loadArtistSongs`, the playlist and show searches, `HasEntryBank::addEntry`, the two tier list `loadDiscography` methods, `TrackSetup::importPlaylist` and `HasReviewSubject::chooseSubject`. A bulk import counts once, as a pick of the artist or playlist it came from. A refused artist still counts, which is how demand for big catalogs shows up.
-- The **release cap**: an artist with a very large catalog would be walked one sequential page at a time, which outlasts the request. `application_dashboard.max_artist_releases` (App Settings, default 200, read through `ApplicationDashboard::maxArtistReleases()`) is the most a discography load will take on. The ranking `ArtistSetup` and the tier list `AlbumSetup` and `TrackSetup` each probe with `CountArtistReleases`, record the pick with the count, then refuse with `tooManyReleases()` when it is over. A failed probe loads as before.
+- The **release cap**: an artist with a very large catalog would be walked one sequential page at a time, which outlasts the request. `application_dashboard.max_artist_releases` (App Settings, default 200, read through `ApplicationDashboard::maxArtistReleases()`) is the most a discography load will take on. The ranking `ArtistSetup` and the tier list `AlbumSetup` and `TrackSetup` each probe with `CountArtistReleases`, record the pick with the count, then refuse with `tooManyReleases()` when it is over. A failed probe loads as before, unless Spotify rate limited it (`CountArtistReleases::wasRateLimited()`), which stops the load with `spotifyUnavailable()`.
+- **Rate limits**: Spotify's limit is shared by the whole app. The probe and both discography loads (`GetArtistSongs`, `GetArtistAlbums`) use the `Spotify/Concerns/InteractsWithSpotifyApi` trait, whose `get()` waits out a short `Retry-After` (10 seconds at most per action instance) and throws on any failed response, so a load is complete or refused, never partial. The featured tracks walk and the searches do not use it.
 - **Labels are usually compilations, not big catalogs.** Record labels like Monstercat credit their releases to the actual artists, so the label's own Spotify page has no albums or singles, only compilations, which discography loads leave out. When the probe finds zero releases, the same three setups probe again with the `compilation` group and refuse with `onlyCompilations()` if there are any, instead of the misleading "not enough tracks".
 - History before picks existed was seeded by a migration: one pick per ranking (its source), per review (its subject), per tier list with a source (the source) and per entry of a tier list without one, dated with the record.
 - The admin dashboard's **Searches** section reads it: `MostSearchedArtistsWidget`, a bar chart of the artists picked most for anything, with each artist's picture on its bar and its release count in the tooltip. A last bar gathers the next artists, listed as badges in a tooltip that scrolls. The pictures and the tooltip come from `resources/js/filament/chart-bar-images.js`, a Chart.js plugin the panel loads through a `SCRIPTS_BEFORE` render hook. A dataset opts in with `images`, `details` and `badges` lists; any other chart is left alone.

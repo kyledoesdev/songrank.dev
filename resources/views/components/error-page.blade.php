@@ -28,7 +28,6 @@
         @head
 
         <!-- Fonts -->
-        <script src="https://kit.fontawesome.com/07b7751319.js" crossorigin="anonymous"></script>
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=fredoka:400,500,600" rel="stylesheet">
         <link href="https://fonts.bunny.net/css?family=inter:400,500,600&display=swap" rel="stylesheet" />
@@ -79,20 +78,20 @@
                         <div class="mt-8 flex flex-wrap items-center justify-center gap-1">
                             @if ($isLivewireRequest)
                                 <button type="button" class="btn-primary p-2" onclick="window.top.location.reload()">
-                                    <i class="fa fa-rotate-right mr-1"></i>
+                                    <flux:icon.rotate-cw variant="mini" class="icon-inline mr-1" />
                                     Try that again
                                 </button>
                                 <a href="{{ $homeRoute }}" class="btn-secondary p-2">
-                                    <i class="fa fa-house mr-1"></i>
+                                    <flux:icon.home variant="mini" class="icon-inline mr-1" />
                                     {{ auth()->check() ? 'My rankings' : 'Take me home' }}
                                 </a>
                             @else
                                 <a href="{{ $homeRoute }}" class="btn-primary p-2">
-                                    <i class="fa fa-house mr-1"></i>
+                                    <flux:icon.home variant="mini" class="icon-inline mr-1" />
                                     {{ auth()->check() ? 'My rankings' : 'Take me home' }}
                                 </a>
                                 <a href="{{ route('explore') }}" class="btn-secondary p-2">
-                                    <i class="fa fa-compass mr-1"></i>
+                                    <flux:icon.compass variant="mini" class="icon-inline mr-1" />
                                     Explore rankings
                                 </a>
                             @endif
@@ -113,13 +112,13 @@
                                             x-data
                                             x-on:click="document.querySelector('.spatie-support-bubble__button button')?.click()"
                                         >
-                                            <i class="fa fa-comment-dots mr-1"></i>
+                                            <flux:icon.chat-bubble-oval-left-ellipsis variant="mini" class="icon-inline mr-1" />
                                             Open the support bubble
                                         </button>
                                     @endif
 
                                     <a href="https://discord.gg/zXe9kqyFEJ" target="_blank" class="btn-helper p-2">
-                                        <i class="fa-brands fa-discord mr-1"></i>
+                                        <flux:icon.brand.discord variant="mini" class="icon-inline mr-1" />
                                         Ask on Discord
                                     </a>
                                 </div>

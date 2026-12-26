@@ -13,15 +13,15 @@
 
                 <div class="flex items-center shrink-0">
                     <button type="button" class="btn-danger my-0 px-2 py-1" wire:click="confirmDestroy" title="Delete this tier list">
-                        <i class="fa fa-solid fa-trash text-sm"></i>
+                        <flux:icon.trash variant="mini" class="icon-inline text-sm" />
                     </button>
 
                     <a href="{{ route('tierlist', ['id' => $tierlist->getKey()]) }}" class="btn-secondary my-0 px-2 py-1" title="View the tier list">
-                        <i class="fa fa-solid fa-eye text-sm"></i>
+                        <flux:icon.eye variant="mini" class="icon-inline text-sm" />
                     </a>
 
                     <a href="{{ route('dashboard') }}" class="btn-primary my-0 px-2 py-1" title="Dashboard">
-                        <i class="fa fa-solid fa-house text-sm"></i>
+                        <flux:icon.home variant="mini" class="icon-inline text-sm" />
                     </a>
                 </div>
             </div>
@@ -88,7 +88,7 @@
 
                 @if (!$canEditEntries)
                     <span class="text-xs text-zinc-400">
-                        <i class="fa fa-solid fa-lock mr-1"></i>
+                        <flux:icon.lock-closed variant="mini" class="icon-inline mr-1" />
                         Read-only
                     </span>
                 @endif
@@ -133,7 +133,7 @@
                                 x-transition
                                 class="bg-ink text-white text-xs rounded-lg px-3 py-2 shadow-lg"
                             >
-                                <i class="fa fa-solid fa-lock mr-1"></i>
+                                <flux:icon.lock-closed variant="mini" class="icon-inline mr-1" />
                                 Upgrade to {{ config('app.name') }} Pro to edit your completed tier list
                             </div>
                         </div>

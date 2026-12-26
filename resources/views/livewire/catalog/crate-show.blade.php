@@ -6,18 +6,18 @@
     <x-card class="px-4 py-2.5">
         <nav class="flex items-center gap-2 text-sm text-zinc-500 min-w-0" aria-label="Breadcrumb">
             <a href="{{ route('catalog') }}" class="shrink-0 hover:text-zinc-800">
-                <i class="fa-solid fa-box-archive text-primary-icon mr-0.5"></i>
+                <flux:icon.archive-box variant="mini" class="icon-inline text-primary-icon mr-0.5" />
                 Catalog
             </a>
 
             @foreach ($crate->ancestors() as $ancestor)
-                <i class="fa-solid fa-chevron-right text-[10px] text-zinc-300"></i>
+                <flux:icon.chevron-right variant="mini" class="icon-inline text-[10px] text-zinc-300" />
                 <a href="{{ route('catalog.crate', ['id' => $ancestor->getKey()]) }}" class="truncate hover:text-zinc-800">
                     {{ $ancestor->name }}
                 </a>
             @endforeach
 
-            <i class="fa-solid fa-chevron-right text-[10px] text-zinc-300"></i>
+            <flux:icon.chevron-right variant="mini" class="icon-inline text-[10px] text-zinc-300" />
             <span class="truncate font-medium text-zinc-800">{{ $crate->name }}</span>
         </nav>
     </x-card>
@@ -46,7 +46,7 @@
 
                     @if ($this->canAddCrate())
                         <button type="button" class="btn-secondary my-0 px-2 py-1" wire:click="startCreatingCrate" title="New crate">
-                            <i class="fa-solid fa-folder-plus text-sm"></i>
+                            <flux:icon.folder-plus variant="mini" class="icon-inline text-sm" />
                             <span class="hidden sm:inline text-sm ml-1">New crate</span>
                         </button>
                     @endif
@@ -69,7 +69,7 @@
             </div>
         @elseif (! Auth::user()->is_pro)
             <p class="px-4 pt-3 text-xs text-zinc-500">
-                <i class="fa-solid fa-star text-purple-400 mr-1"></i>
+                <flux:icon.star variant="mini" class="icon-inline text-purple-400 mr-1" />
                 Pro can put crates inside crates.
                 <a href="{{ route('billing') }}" class="text-primary hover:underline">Go Pro</a>
             </p>
@@ -78,11 +78,11 @@
         <div class="p-4">
             @if ($this->items->isEmpty())
                 <div class="text-center py-10">
-                    <i class="fa-solid fa-box-open text-3xl text-zinc-300 mb-3"></i>
+                    <flux:icon.package-open variant="mini" class="icon-inline text-3xl text-zinc-300 mb-3" />
                     <p class="text-sm text-zinc-500 mb-4">Nothing in this crate yet.</p>
 
                     <button type="button" class="btn-primary px-3 py-1.5" x-data x-on:click="$dispatch('open-add-items')">
-                        <i class="fa-solid fa-file-circle-plus mr-1"></i>
+                        <flux:icon.document-plus variant="mini" class="icon-inline mr-1" />
                         Add items
                     </button>
                 </div>
@@ -108,7 +108,7 @@
                                     class="h-7 w-7 rounded-lg flex items-center justify-center bg-white/90 text-zinc-400 hover:text-zinc-700 cursor-grab active:cursor-grabbing"
                                     title="Drag to reorder"
                                 >
-                                    <i class="fa-solid fa-grip-vertical text-sm"></i>
+                                    <flux:icon.grip-vertical variant="mini" class="icon-inline text-sm" />
                                 </span>
 
                                 <button
@@ -117,7 +117,7 @@
                                     wire:click="removeItem({{ $item->getKey() }})"
                                     title="Take it out of this crate"
                                 >
-                                    <i class="fa-solid fa-xmark text-sm"></i>
+                                    <flux:icon.x-mark variant="mini" class="icon-inline text-sm" />
                                 </button>
                             </div>
                         </div>

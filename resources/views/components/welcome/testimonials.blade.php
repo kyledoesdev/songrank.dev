@@ -10,7 +10,7 @@
                 <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-8 border border-white/20 shadow-lg">
                     <div class="flex items-center gap-3 mb-4">
                         <div class="w-10 h-10 rounded-full bg-gray-900/20 flex items-center justify-center">
-                            <i class="fa-solid fa-user text-gray-600"></i>
+                            <flux:icon.user variant="mini" class="icon-inline text-gray-600" />
                         </div>
                         <div>
                             <p class="font-semibold text-gray-900 text-sm">Testimonial Placeholder</p>

@@ -5,7 +5,7 @@
         <x-card>
             <x-card.header>
                 <h2 class="font-semibold text-gray-800">
-                    <i class="fa-solid {{ $kind->icon() }} text-primary-icon mr-1"></i>
+                    <flux:icon :name="$kind->icon()" variant="mini" class="icon-inline text-primary-icon mr-1" />
                     {{ $kind->label() }}
                 </h2>
             </x-card.header>
@@ -31,7 +31,7 @@
             @if ($limit < $this->total)
                 <x-card.footer class="text-center">
                     <button type="button" wire:click="loadMore" class="btn-primary text-sm px-3">
-                        <i class="fa-solid fa-plus mr-1"></i> Load more
+                        <flux:icon.plus variant="mini" class="icon-inline mr-1" /> Load more
                     </button>
                 </x-card.footer>
             @endif
@@ -40,7 +40,7 @@
         <x-card>
             <x-card.header>
                 <h2 class="font-semibold text-gray-800">
-                    <i class="fa-solid {{ $kind->icon() }} text-primary-icon mr-1"></i>
+                    <flux:icon :name="$kind->icon()" variant="mini" class="icon-inline text-primary-icon mr-1" />
                     {{ $kind->label() }}
                 </h2>
             </x-card.header>
@@ -61,7 +61,7 @@
                 </p>
 
                 <a href="{{ $this->createUrl }}" class="btn-primary inline-flex items-center gap-2 mx-0 px-4 py-2 text-sm font-semibold whitespace-nowrap" data-artist-records-create>
-                    <i class="fa-solid {{ $kind->icon() }}"></i>
+                    <flux:icon :name="$kind->icon()" variant="mini" class="icon-inline" />
                     {{ match ($kind) {
                         CrateEntityType::RANKING => 'Rank them yourself',
                         CrateEntityType::TIERLIST => 'Make a tier list',

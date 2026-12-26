@@ -15,13 +15,13 @@
                     </p>
                     <div class="flex flex-wrap gap-3 justify-center md:justify-start">
                         <a href="https://kyledoes.dev" class="inline-flex items-center gap-2 px-4 py-2 bg-white/20 rounded-lg text-sm font-medium text-gray-900 hover:bg-white/30 transition-all" target="_blank">
-                            <i class="fa-solid fa-globe"></i> My Website
+                            <flux:icon.globe-alt variant="mini" class="icon-inline" /> My Website
                         </a>
                         <a target="_blank" href="https://github.com/kyledoesdev" class="inline-flex items-center gap-2 px-4 py-2 bg-white/20 rounded-lg text-sm font-medium text-gray-900 hover:bg-white/30 transition-all">
-                            <i class="fa-brands fa-github"></i> GitHub
+                            <flux:icon.brand.github variant="mini" class="icon-inline" /> GitHub
                         </a>
                         <a target="_blank" href="https://ko-fi.com/spacelampsix" class="inline-flex items-center gap-2 px-4 py-2 bg-white/20 rounded-lg text-sm font-medium text-gray-900 hover:bg-white/30 transition-all">
-                            <i class="fa-solid fa-mug-hot"></i> Ko-fi
+                            <flux:icon.coffee variant="mini" class="icon-inline" /> Ko-fi
                         </a>
                     </div>
                 </div>

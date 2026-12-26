@@ -24,9 +24,9 @@ enum ArtistsTab: string
     public function icon(): string
     {
         return match ($this) {
-            self::DISCOVER => 'fa-wand-magic-sparkles',
-            self::ALL => 'fa-grip',
-            self::CHARTS => 'fa-chart-simple',
+            self::DISCOVER => 'wand-sparkles',
+            self::ALL => 'grip-horizontal',
+            self::CHARTS => 'chart-bar',
         };
     }
 

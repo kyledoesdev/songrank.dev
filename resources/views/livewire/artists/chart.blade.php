@@ -4,7 +4,7 @@
     <x-card>
         <x-card.header class="flex items-center justify-between gap-3">
             <h2 class="font-semibold text-gray-800">
-                <i class="fa-solid fa-chart-simple text-primary-icon mr-1"></i>
+                <flux:icon.chart-bar variant="mini" class="icon-inline text-primary-icon mr-1" />
                 Top artists
             </h2>
 
@@ -76,10 +76,10 @@
                         </span>
 
                         <ul class="hidden sm:flex shrink-0 gap-3 text-xs text-zinc-500">
-                            <li title="Rankings"><i class="fa-solid fa-ranking-star mr-1"></i>{{ short_number($page->public_rankings_count) }}</li>
-                            <li title="Tier lists"><i class="fa-solid fa-layer-group mr-1"></i>{{ short_number($page->public_tierlists_count) }}</li>
-                            <li title="Reviews"><i class="fa-solid fa-pen-nib mr-1"></i>{{ short_number($page->public_reviews_count) }}</li>
-                            <li title="People who ranked"><i class="fa-solid fa-users mr-1"></i>{{ short_number($page->rankers_count) }}</li>
+                            <li title="Rankings"><flux:icon.ranking-star variant="mini" class="icon-inline mr-1" />{{ short_number($page->public_rankings_count) }}</li>
+                            <li title="Tier lists"><flux:icon.square-3-stack-3d variant="mini" class="icon-inline mr-1" />{{ short_number($page->public_tierlists_count) }}</li>
+                            <li title="Reviews"><flux:icon.pen-tool variant="mini" class="icon-inline mr-1" />{{ short_number($page->public_reviews_count) }}</li>
+                            <li title="People who ranked"><flux:icon.users variant="mini" class="icon-inline mr-1" />{{ short_number($page->rankers_count) }}</li>
                         </ul>
                     </li>
                 @endforeach
@@ -88,7 +88,7 @@
             @if ($this->canLoadMore)
                 <x-card.footer class="text-center">
                     <button type="button" wire:click="loadMore" class="btn-primary text-sm px-3">
-                        <i class="fa-solid fa-plus mr-1"></i> Load more
+                        <flux:icon.plus variant="mini" class="icon-inline mr-1" /> Load more
                     </button>
                 </x-card.footer>
             @endif

@@ -94,9 +94,17 @@ class AlbumSetup extends Component
         $this->selectedArtist = collect($this->artistResults)->firstWhere('id', $artistId);
         $this->artistResults = null;
 
-        $releaseCount = (new CountArtistReleases)->handle(Auth::user(), $artistId);
+        $releases = new CountArtistReleases;
+        $releaseCount = $releases->handle(Auth::user(), $artistId);
 
         (new RecordSearchPick)->handle(CrateEntityType::TIERLIST, TierlistType::ARTIST->value, $this->selectedArtist, $releaseCount);
+
+        if ($releases->wasRateLimited()) {
+            $this->spotifyUnavailable($this->selectedArtist['name']);
+            $this->selectedArtist = null;
+
+            return;
+        }
 
         $maxReleases = ApplicationDashboard::maxArtistReleases();
 
@@ -120,7 +128,14 @@ class AlbumSetup extends Component
 
         $albums = (new GetArtistAlbums)->handle(Auth::user(), $artistId);
 
-        if (is_null($albums) || $albums->isEmpty()) {
+        if (is_null($albums)) {
+            $this->spotifyUnavailable($this->selectedArtist['name']);
+            $this->selectedArtist = null;
+
+            return;
+        }
+
+        if ($albums->isEmpty()) {
             $this->discographyUnavailable(data_get($this->selectedArtist, 'name', 'this artist'));
             $this->selectedArtist = null;
 

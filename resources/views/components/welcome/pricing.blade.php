@@ -12,10 +12,10 @@
                 <x-slot:action>
                     <a href="{{ auth()->check() ? route('dashboard') : route('spotify.login') }}" class="btn-secondary w-full mx-0 my-0 py-3 inline-flex items-center justify-center gap-2 font-semibold text-zinc-800">
                         @if (auth()->user()?->is_pro)
-                            <i class="fa-solid fa-house"></i>
+                            <flux:icon.home variant="mini" class="icon-inline" />
                             Go to Dashboard
                         @else
-                            <i class="fa-solid fa-seedling"></i>
+                            <flux:icon.sprout variant="mini" class="icon-inline" />
                             Begin freely
                         @endif
                     </a>
@@ -26,20 +26,20 @@
                 <x-slot:action>
                     @if (auth()->user()?->is_pro)
                         <a href="{{ route('billing') }}" class="btn-primary w-full mx-0 my-0 py-3 inline-flex items-center justify-center gap-2 font-semibold">
-                            <i class="fa-solid fa-circle-check"></i>
+                            <flux:icon.check-circle variant="mini" class="icon-inline" />
                             You're Pro
                         </a>
                     @elseauth
                         <form method="POST" action="{{ route('billing.checkout') }}">
                             @csrf
                             <button type="submit" class="btn-primary w-full mx-0 my-0 py-3 inline-flex items-center justify-center gap-2 font-semibold">
-                                <i class="fa-solid fa-star"></i>
+                                <flux:icon.star variant="mini" class="icon-inline" />
                                 Unlock forever
                             </button>
                         </form>
                     @else
                         <a href="{{ route('spotify.login', ['to' => 'billing']) }}" class="btn-primary w-full mx-0 my-0 py-3 inline-flex items-center justify-center gap-2 font-semibold">
-                            <i class="fa-solid fa-star"></i>
+                            <flux:icon.star variant="mini" class="icon-inline" />
                             Unlock forever
                         </a>
                     @endif

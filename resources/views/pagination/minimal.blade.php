@@ -15,7 +15,7 @@
                 class="h-7 w-7 rounded-md flex items-center justify-center text-zinc-600 hover:bg-zinc-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                 title="Previous page"
             >
-                <i class="fa-solid fa-chevron-left"></i>
+                <flux:icon.chevron-left variant="mini" class="icon-inline" />
             </button>
 
             <span class="px-1 tabular-nums">{{ $paginator->currentPage() }} / {{ $paginator->lastPage() }}</span>
@@ -28,7 +28,7 @@
                 class="h-7 w-7 rounded-md flex items-center justify-center text-zinc-600 hover:bg-zinc-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                 title="Next page"
             >
-                <i class="fa-solid fa-chevron-right"></i>
+                <flux:icon.chevron-right variant="mini" class="icon-inline" />
             </button>
         </div>
     </nav>

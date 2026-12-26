@@ -6,7 +6,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div class="whitespace-nowrap">
                 <h2 class="text-lg font-semibold text-zinc-800">
-                    <i class="fa fa-compass text-primary-icon mr-1"></i>
+                    <flux:icon.compass variant="mini" class="icon-inline text-primary-icon mr-1" />
                     Explore Reviews
                 </h2>
                 <p class="text-xs text-zinc-500 mt-0.5">
@@ -16,7 +16,7 @@
 
             <form wire:submit="performSearch" class="flex items-center gap-2 w-full sm:w-auto">
                 <div class="relative flex-1 sm:flex-none sm:w-80">
-                    <i class="fa fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
+                    <flux:icon.magnifying-glass variant="mini" class="icon-inline absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-sm" />
                     <input
                         class="w-full pl-9 pr-3 py-2 text-sm border border-zinc-300 rounded-full transition-all duration-300 focus:ring-2 focus:ring-purple-400 focus:border-purple-400 focus:outline-none"
                         type="text"
@@ -25,12 +25,12 @@
                     />
                 </div>
 
-                <button type="submit" class="btn-primary px-3 py-1.5 cursor-pointer transform transition-all duration-300 hover:scale-110 active:scale-95" title="Search">
-                    <i class="fa fa-magnifying-glass mt-1"></i>
+                <button type="submit" class="btn-primary inline-flex items-center justify-center p-2 cursor-pointer transform transition-all duration-300 hover:scale-110 active:scale-95" title="Search">
+                    <flux:icon.magnifying-glass variant="mini" class="icon-inline" />
                 </button>
 
-                <button type="button" class="btn-secondary px-3 py-1.5 cursor-pointer transform transition-all duration-300 hover:scale-110 active:scale-95" wire:click="resetSearch" title="Reset search">
-                    <i class="fa-solid fa-rotate-left mt-1"></i>
+                <button type="button" class="btn-secondary inline-flex items-center justify-center p-2 cursor-pointer transform transition-all duration-300 hover:scale-110 active:scale-95" wire:click="resetSearch" title="Reset search">
+                    <flux:icon.rotate-ccw variant="mini" class="icon-inline" />
                 </button>
             </form>
         </div>
@@ -49,7 +49,7 @@
                         'border-zinc-300 bg-white text-zinc-500 hover:border-zinc-400' => $type !== $reviewType->value,
                     ])
                 >
-                    <i class="fa-solid {{ $reviewType->icon() }}"></i>
+                    <flux:icon :name="$reviewType->icon()" variant="mini" class="icon-inline" />
                     {{ $reviewType->label() }}
                 </button>
             @endforeach

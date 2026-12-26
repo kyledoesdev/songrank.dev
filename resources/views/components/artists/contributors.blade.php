@@ -6,7 +6,7 @@
 @endphp
 
 @if ($contributors->isEmpty())
-    <span><i class="fa-solid fa-users text-primary-icon mr-1"></i>{{ $label }}</span>
+    <span><flux:icon.users variant="mini" class="icon-inline text-primary-icon mr-1" />{{ $label }}</span>
 @else
     <span
         class="relative inline-flex"
@@ -30,7 +30,7 @@
             class="cursor-pointer underline decoration-dotted underline-offset-2 hover:text-zinc-700"
             data-artist-contributors
         >
-            <i class="fa-solid fa-users text-primary-icon mr-1"></i>{{ $label }}
+            <flux:icon.users variant="mini" class="icon-inline text-primary-icon mr-1" />{{ $label }}
         </button>
 
         {{-- Teleported so the header card never clips it, and only drawn when open so the avatars load on demand. --}}

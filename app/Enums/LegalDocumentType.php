@@ -26,8 +26,8 @@ enum LegalDocumentType: string
     public function icon(): string
     {
         return match ($this) {
-            self::TERMS => 'fa-file-contract',
-            self::PRIVACY => 'fa-shield-halved',
+            self::TERMS => 'document-text',
+            self::PRIVACY => 'shield-half',
         };
     }
 

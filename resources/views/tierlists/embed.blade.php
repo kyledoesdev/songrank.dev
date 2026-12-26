@@ -5,7 +5,6 @@
 
         @head
 
-        <script src="https://kit.fontawesome.com/07b7751319.js" crossorigin="anonymous"></script>
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=inter:400,500,600&display=swap" rel="stylesheet" />
 
@@ -27,12 +26,12 @@
 
                     <div class="flex flex-wrap gap-2 mt-2">
                         <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-{{ $tierlist->type->color() }}-100 text-{{ $tierlist->type->color() }}-700 whitespace-nowrap">
-                            <i class="fa-solid {{ $tierlist->type->icon() }}"></i>
+                            <flux:icon :name="$tierlist->type->icon()" variant="mini" class="icon-inline" />
                             by {{ $tierlist->type->label() }}
                         </span>
 
                         <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 whitespace-nowrap">
-                            <i class="fa-solid fa-hashtag text-zinc-400"></i>
+                            <flux:icon.hashtag variant="mini" class="icon-inline text-zinc-400" />
                             {{ $tierlist->items_count }} {{ $tierlist->type->itemLabel() }}
                         </span>
                     </div>
@@ -45,7 +44,7 @@
                         <x-pro-badge :user="$tierlist->user" />
                         <span class="ml-auto shrink-0 font-semibold text-purple-600">
                             {{ config('app.name') }}
-                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <flux:icon.arrow-top-right-on-square variant="mini" class="icon-inline text-[10px]" />
                         </span>
                     </div>
                 </div>

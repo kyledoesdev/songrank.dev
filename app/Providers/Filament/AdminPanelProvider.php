@@ -50,10 +50,6 @@ class AdminPanelProvider extends PanelProvider
                     ->collapsible(),
             ])
             ->renderHook(
-                PanelsRenderHook::HEAD_END,
-                fn (): string => '<script src="https://kit.fontawesome.com/07b7751319.js" crossorigin="anonymous"></script>',
-            )
-            ->renderHook(
                 PanelsRenderHook::SCRIPTS_BEFORE,
                 fn (): string => Vite::withEntryPoints(['resources/js/filament/chart-bar-images.js'])->toHtml(),
             )

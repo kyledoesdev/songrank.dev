@@ -20,8 +20,8 @@ enum Plan: string
     public function icon(): string
     {
         return match ($this) {
-            self::FREE => 'fa-music',
-            self::PRO => 'fa-star',
+            self::FREE => 'musical-note',
+            self::PRO => 'star',
         };
     }
 

@@ -19,7 +19,7 @@
         class="cursor-pointer text-zinc-400 hover:text-purple-400 transition-colors"
         data-artist-methodology
     >
-        <i class="fa-solid fa-circle-info"></i>
+        <flux:icon.information-circle variant="mini" class="icon-inline" />
     </button>
 
     {{-- Teleported so the card never clips it. --}}

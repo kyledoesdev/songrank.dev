@@ -22,9 +22,18 @@ enum ArtistChartCard: string
     public function icon(): string
     {
         return match ($this) {
-            self::TRENDING => 'fa-fire text-amber-500',
-            self::AGREED => 'fa-handshake text-green-500',
-            self::SPLIT => 'fa-scale-unbalanced text-red-400',
+            self::TRENDING => 'fire',
+            self::AGREED => 'handshake',
+            self::SPLIT => 'scale',
+        };
+    }
+
+    public function iconColor(): string
+    {
+        return match ($this) {
+            self::TRENDING => 'text-amber-500',
+            self::AGREED => 'text-green-500',
+            self::SPLIT => 'text-red-400',
         };
     }
 

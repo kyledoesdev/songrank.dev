@@ -32,7 +32,7 @@
                                     class="btn-primary text-xs"
                                     {{ ! $notification->isUnread() ? 'disabled' : '' }}
                                 >
-                                    <i class="fa fa-check"></i>
+                                    <flux:icon.check variant="mini" class="icon-inline" />
                                 </button>
                                 <a
                                     href="{{ $notification->actionUrl() }}"
@@ -41,14 +41,14 @@
                                     aria-label="Open"
                                     {{ is_null($notification->actionUrl()) ? 'disabled' : '' }}
                                 >
-                                    <i class="fa fa-eye"></i>
+                                    <flux:icon.eye variant="mini" class="icon-inline" />
                                 </a>
                                 <button
                                     wire:click="$dispatch('show-notification-details', { notificationId: '{{ $notification->id }}' })"
                                     class="btn-helper text-xs"
                                     aria-label="Details"
                                 >
-                                    <i class="fa fa-list"></i>
+                                    <flux:icon.list-bullet variant="mini" class="icon-inline" />
                                 </button>
                             </div>
                         </td>
@@ -56,7 +56,7 @@
                 @empty
                     <tr>
                         <td colspan="5" class="px-4 py-12 text-center">
-                            <i class="fa fa-bell-slash text-zinc-300 text-3xl mb-3"></i>
+                            <flux:icon.bell-slash variant="outline" class="icon-inline text-zinc-300 text-3xl mb-3" />
                             <p class="text-sm text-zinc-400">No notifications yet</p>
                         </td>
                     </tr>

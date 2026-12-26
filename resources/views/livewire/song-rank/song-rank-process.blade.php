@@ -8,7 +8,7 @@
                 </div>
 
                 <a href="{{ route('dashboard') }}" class="btn-primary shrink-0 my-0 px-2 py-1" title="Dashboard">
-                    <i class="fa fa-solid fa-house text-sm"></i>
+                    <flux:icon.home variant="mini" class="icon-inline text-sm" />
                 </a>
             </div>
         </x-card.header>
@@ -29,7 +29,7 @@
 
             <p class="text-center text-sm text-zinc-600">
                 Pick the song you like more.
-                Don't want to rank one? Use <i class="fa-solid fa-trash text-xs"></i> to remove it.
+                Don't want to rank one? Use <flux:icon.trash variant="mini" class="icon-inline text-xs" /> to remove it.
             </p>
 
             @if ($currentSong1 && $currentSong2)
@@ -50,7 +50,7 @@
         <x-card.footer class="py-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <span class="hidden lg:flex items-center text-sm text-zinc-500">
-                    <i class="fa-solid fa-mug-saucer mr-2"></i>
+                    <flux:icon.coffee variant="mini" class="icon-inline mr-2" />
                     Get cozy, this may take a while. Enjoy the process!
                 </span>
 
@@ -63,11 +63,11 @@
                         @disabled(! $canUndo)
                     >
                         <span wire:loading.remove wire:target="undoLastChoice">
-                            <i class="fa-solid fa-rotate-left mr-1"></i>
+                            <flux:icon.rotate-ccw variant="mini" class="icon-inline mr-1" />
                             Undo
                         </span>
                         <span wire:loading wire:target="undoLastChoice" class="inline-flex items-center gap-2">
-                            <i class="fa-solid fa-spinner fa-spin"></i>
+                            <flux:icon.loading variant="mini" class="icon-inline" />
                         </span>
                     </button>
 

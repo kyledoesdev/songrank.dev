@@ -6,7 +6,7 @@
         @unless ($open) wire:click="openSettings" @endunless
         title="Crate settings"
     >
-        <i class="fa-solid fa-gear text-sm"></i>
+        <flux:icon.cog-6-tooth variant="mini" class="icon-inline text-sm" />
     </button>
 
     {{-- Teleported, because the tile it opens from clips anything that spills out of it. --}}
@@ -23,7 +23,7 @@
                         <h5 class="font-semibold text-zinc-800 text-sm">Crate Settings</h5>
 
                         <button type="button" class="text-zinc-400 hover:text-zinc-700 cursor-pointer" wire:click="close" title="Close">
-                            <i class="fa-solid fa-xmark"></i>
+                            <flux:icon.x-mark variant="mini" class="icon-inline" />
                         </button>
                     </x-card.header>
 
@@ -62,8 +62,8 @@
                                             class="relative h-9 rounded-lg flex items-center justify-center bg-zinc-50 text-zinc-300 cursor-not-allowed"
                                             title="{{ $icon->name }} is part of Pro"
                                         >
-                                            <i class="fa-solid {{ $icon->icon }}"></i>
-                                            <i class="fa-solid fa-lock absolute bottom-0.5 right-0.5 text-[8px] text-purple-400"></i>
+                                            <flux:icon :name="$icon->drawableIcon()" variant="mini" class="icon-inline" />
+                                            <flux:icon.lock-closed variant="mini" class="icon-inline absolute bottom-0.5 right-0.5 text-[8px] text-purple-400" />
                                         </span>
                                     @else
                                         <button
@@ -73,7 +73,7 @@
                                             x-on:click="$wire.form.crate_icon_id = {{ $icon->getKey() }}"
                                             title="{{ $icon->name }}"
                                         >
-                                            <i class="fa-solid {{ $icon->icon }}"></i>
+                                            <flux:icon :name="$icon->drawableIcon()" variant="mini" class="icon-inline" />
                                         </button>
                                     @endif
                                 @endforeach
@@ -119,12 +119,12 @@
 
                     <x-card.footer class="flex items-center justify-between">
                         <button type="button" class="btn-danger px-3 py-1.5 text-sm" wire:click="confirmDestroy">
-                            <i class="fa-solid fa-trash-can mr-1"></i>
+                            <flux:icon.trash variant="mini" class="icon-inline mr-1" />
                             Delete
                         </button>
 
                         <button type="button" class="btn-primary px-3 py-1.5 text-sm" wire:click="save">
-                            <i class="fa-solid fa-check mr-1"></i>
+                            <flux:icon.check variant="mini" class="icon-inline mr-1" />
                             Save
                         </button>
                     </x-card.footer>

@@ -20,7 +20,7 @@
         class="notification-bell-button relative"
         aria-label="Notifications"
     >
-        <i class="fa fa-bell fa-lg text-zinc-600 hover:text-zinc-800 transition-colors"></i>
+        <flux:icon.bell variant="outline" class="icon-inline text-xl text-zinc-600 hover:text-zinc-800 transition-colors" />
         @if ($unreadCount > 0)
             <span class="notification-bell-badge">
                 {{ $unreadCount > 99 ? '99+' : $unreadCount }}
@@ -49,7 +49,7 @@
                 <x-notification-item :notification="$notification" />
             @empty
                 <div class="px-4 py-8 text-center">
-                    <i class="fa fa-bell-slash text-zinc-300 text-2xl mb-2"></i>
+                    <flux:icon.bell-slash variant="outline" class="icon-inline text-zinc-300 text-2xl mb-2" />
                     <p class="text-sm text-zinc-400">No notifications yet</p>
                 </div>
             @endforelse

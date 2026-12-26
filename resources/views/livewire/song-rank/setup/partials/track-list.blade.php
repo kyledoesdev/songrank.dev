@@ -77,7 +77,7 @@
 
         <div class="flex items-center gap-2">
             <div class="relative w-full sm:w-56">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
+                <flux:icon.magnifying-glass variant="mini" class="icon-inline absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-sm" />
                 <input
                     type="search"
                     x-model="query"
@@ -92,7 +92,7 @@
                 @click="$dispatch('open-album-modal')"
                 title="Filters"
             >
-                <i class="fa-solid fa-sliders"></i>
+                <flux:icon.adjustments-horizontal variant="mini" class="icon-inline" />
             </button>
 
             @if (count($this->removedTrackUuids) > 0)
@@ -102,7 +102,7 @@
                     @click="$dispatch('open-removed-tracks-modal')"
                     title="Removed tracks"
                 >
-                    <i class="fa-solid fa-trash-can"></i>
+                    <flux:icon.trash variant="mini" class="icon-inline" />
                 </button>
             @endif
         </div>

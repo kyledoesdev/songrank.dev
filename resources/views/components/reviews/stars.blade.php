@@ -8,11 +8,11 @@
         <div class="flex items-center {{ $size }} text-amber-400">
             @for ($i = 1; $i <= 10; $i++)
                 @if ($i <= $review->fullStars())
-                    <i class="fa-solid fa-star"></i>
+                    <flux:icon.star variant="solid" class="icon-inline" />
                 @elseif ($i === $review->fullStars() + 1 && $review->hasHalfStar())
-                    <i class="fa-solid fa-star-half-stroke"></i>
+                    <flux:icon.star-half variant="outline" class="icon-inline" data-half-star />
                 @else
-                    <i class="fa-regular fa-star text-zinc-300"></i>
+                    <flux:icon.star variant="outline" class="icon-inline text-zinc-300" />
                 @endif
             @endfor
         </div>

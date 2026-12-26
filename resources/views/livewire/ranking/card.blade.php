@@ -12,7 +12,7 @@
                 title="Edit"
                 @click="event.stopPropagation()"
             >
-                <i class="fa fa-pencil text-sm md:text-lg"></i>
+                <flux:icon.pencil variant="mini" class="icon-inline text-sm md:text-lg" />
             </a>
             
             <button 
@@ -27,7 +27,7 @@
                 })"
                 title="Delete Ranking"
             >
-                <i class="fa fa-trash text-sm md:text-lg"></i>
+                <flux:icon.trash variant="mini" class="icon-inline text-sm md:text-lg" />
             </button>
 
             @if ($ranking->is_ranked)
@@ -36,7 +36,7 @@
                     wire:click="download"
                     title="Download"
                 >
-                    <i class="fa fa-file-csv text-sm lg:text-lg"></i>
+                    <flux:icon.file-spreadsheet variant="mini" class="icon-inline text-sm lg:text-lg" />
                 </button>
             @endif
         </div>

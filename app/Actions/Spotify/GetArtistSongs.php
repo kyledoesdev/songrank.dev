@@ -2,14 +2,16 @@
 
 namespace App\Actions\Spotify;
 
+use App\Actions\Spotify\Concerns\InteractsWithSpotifyApi;
 use App\Models\User;
 use Exception;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 final class GetArtistSongs
 {
+    use InteractsWithSpotifyApi;
+
     public function handle(User $user, string $artistId): ?Collection
     {
         $success = (new RefreshToken)->handle($user);
@@ -19,27 +21,18 @@ final class GetArtistSongs
         }
 
         try {
-            $response = Http::withHeaders([
-                'Authorization' => 'Bearer '.$user->external_token,
-                'Content-Type' => 'application/json',
-            ])->get("https://api.spotify.com/v1/artists/{$artistId}/albums", [
-                'include_groups' => 'album,single',
-                'limit' => 50,
-            ]);
+            $url = "https://api.spotify.com/v1/artists/{$artistId}/albums";
+            $query = ['include_groups' => 'album,single', 'limit' => 50];
+
+            $response = $this->get($user, $url, $query);
 
             $totalAlbumCount = $response->json('total');
             $songs = collect();
-            $offset = 0;
 
             for ($i = 0; $i < ceil($totalAlbumCount / 50); $i++) {
-                $response = Http::withHeaders([
-                    'Authorization' => 'Bearer '.$user->external_token,
-                    'Content-Type' => 'application/json',
-                ])->get("https://api.spotify.com/v1/artists/{$artistId}/albums", [
-                    'include_groups' => 'album,single',
-                    'limit' => 50,
-                    'offset' => $offset,
-                ]);
+                if ($i > 0) {
+                    $response = $this->get($user, $url, [...$query, 'offset' => $i * 50]);
+                }
 
                 $albums = collect($response->json('items'))->pluck('id');
                 $albumRequests = array_chunk($albums->toArray(), 20);
@@ -47,10 +40,7 @@ final class GetArtistSongs
                 foreach ($albumRequests as $albumRequest) {
                     $albumIds = implode(',', $albumRequest);
 
-                    $response = Http::withHeaders([
-                        'Authorization' => 'Bearer '.$user->external_token,
-                        'Content-Type' => 'application/json',
-                    ])->get('https://api.spotify.com/v1/albums', [
+                    $response = $this->get($user, 'https://api.spotify.com/v1/albums', [
                         'ids' => $albumIds,
                     ]);
 
@@ -72,8 +62,6 @@ final class GetArtistSongs
                         });
                     });
                 }
-
-                $offset += 50;
             }
 
             $songs = $songs->groupBy('name')->map->first();

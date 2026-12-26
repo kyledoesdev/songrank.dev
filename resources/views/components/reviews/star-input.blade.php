@@ -6,19 +6,20 @@
     <div class="flex items-center gap-0.5 text-2xl text-amber-400" @mouseleave="hover = null">
         @for ($i = 1; $i <= 10; $i++)
             <span class="relative inline-block w-5 h-6 leading-6">
-                <i class="fa-regular fa-star absolute inset-0 text-zinc-300"></i>
+                <flux:icon.star class="absolute inset-y-0 -left-0.5 size-6 text-zinc-300" />
 
-                <i
-                    class="fa-solid fa-star-half-stroke absolute inset-0"
+                <flux:icon.star-half
+                    class="absolute inset-y-0 -left-0.5 size-6"
                     style="display: {{ ! is_null($stars) && $stars >= $i - 0.5 && $stars < $i ? 'block' : 'none' }}"
                     x-show="shown !== null && shown >= {{ $i - 0.5 }} && shown < {{ $i }}"
-                ></i>
+                />
 
-                <i
-                    class="fa-solid fa-star absolute inset-0"
+                <flux:icon.star
+                    variant="solid"
+                    class="absolute inset-y-0 -left-0.5 size-6"
                     style="display: {{ ! is_null($stars) && $stars >= $i ? 'block' : 'none' }}"
                     x-show="shown !== null && shown >= {{ $i }}"
-                ></i>
+                />
 
                 <button
                     type="button"

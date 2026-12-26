@@ -4,5 +4,5 @@
     {{ $attributes->class(['shrink-0 rounded-xl flex items-center justify-center']) }}
     style="background-color: {{ $crate->color }}26; color: {{ $crate->color }}"
 >
-    <i class="fa-solid {{ $crate->iconClass() }}"></i>
+    <flux:icon :name="$crate->iconName()" variant="mini" class="icon-inline" />
 </div>

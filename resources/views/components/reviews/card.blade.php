@@ -15,7 +15,7 @@
 
         <div class="min-w-0 flex-1">
             <p class="text-xs uppercase tracking-wide text-zinc-400">
-                <i class="fa-solid {{ $review->type->icon() }} mr-1"></i>
+                <flux:icon :name="$review->type->icon()" variant="mini" class="icon-inline mr-1" />
                 {{ $review->type->label() }}
                 @unless ($review->is_published)
                     <span class="ml-2 px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500 normal-case">Draft</span>
@@ -33,12 +33,12 @@
             @endif
 
             <p class="mt-2 text-xs text-zinc-400">
-                <i class="fa-regular fa-clock mr-0.5"></i>
+                <flux:icon.clock variant="outline" class="icon-inline mr-0.5" />
                 {{ $review->published_at }}
 
                 @if ($review->comments_count > 0)
                     <span class="text-zinc-300 mx-1">|</span>
-                    <i class="fa-regular fa-comment mr-0.5"></i>
+                    <flux:icon.chat-bubble-oval-left variant="outline" class="icon-inline mr-0.5" />
                     {{ $review->comments_count }}
                 @endif
             </p>

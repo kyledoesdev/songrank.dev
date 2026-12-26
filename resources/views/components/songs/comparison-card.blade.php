@@ -31,7 +31,7 @@
         >
             <span wire:loading.remove wire:target="chooseSong" class="block truncate">{{ $song['title'] }}</span>
             <span wire:loading wire:target="chooseSong">
-                <i class="fa-solid fa-spinner fa-spin"></i>
+                <flux:icon.loading variant="mini" class="icon-inline" />
             </span>
         </button>
 
@@ -54,7 +54,7 @@
                     destructive: true
                 })"
             >
-                <i class="fa-solid fa-trash"></i>
+                <flux:icon.trash variant="mini" class="icon-inline" />
             </button>
         @endif
     </div>

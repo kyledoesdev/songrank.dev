@@ -68,7 +68,7 @@ describe('the page', function () {
 
         Livewire::test(ReviewShow::class, ['id' => $review->getKey()])
             ->assertSeeHtml($review->score().'<span')
-            ->assertSeeHtml('fa-star-half-stroke');
+            ->assertSeeHtml('data-half-star');
     });
 
     it('renders the stored body', function () {

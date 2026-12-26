@@ -34,7 +34,7 @@
 >
     <div class="absolute inset-x-0 top-0 h-1 bg-linear-to-r {{ $barClasses }}"></div>
     <div class="w-10 h-10 md:w-12 md:h-12 mx-auto mb-2 md:mb-3 rounded-full flex items-center justify-center {{ $iconClasses }}">
-        <i class="fa-solid {{ $icon }} md:text-xl"></i>
+        <flux:icon :name="$icon" variant="mini" class="icon-inline md:text-xl" />
     </div>
     <p class="text-3xl md:text-5xl font-extrabold tracking-tight tabular-nums bg-linear-to-r from-purple-600 to-emerald-500 bg-clip-text text-transparent">
         <span x-text="shown.toLocaleString('en-US')">{{ number_format($value) }}</span>+

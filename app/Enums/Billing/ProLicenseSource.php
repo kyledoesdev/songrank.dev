@@ -20,9 +20,9 @@ enum ProLicenseSource: string
     public function icon(): string
     {
         return match ($this) {
-            self::PURCHASE => 'fa-credit-card',
-            self::COMP => 'fa-hand-holding-heart',
-            self::GIFT => 'fa-gift',
+            self::PURCHASE => 'credit-card',
+            self::COMP => 'hand-heart',
+            self::GIFT => 'gift',
         };
     }
 

@@ -7,7 +7,7 @@
 <x-card x-data="{ all: false }">
     <x-card.header class="flex items-center justify-between gap-3">
         <h2 class="font-semibold text-gray-800">
-            <i class="fa-solid fa-list-ol text-primary-icon mr-1"></i>
+            <flux:icon.numbered-list variant="mini" class="icon-inline text-primary-icon mr-1" />
             Community order
         </h2>
 

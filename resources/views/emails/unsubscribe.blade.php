@@ -2,7 +2,7 @@
     <div class="flex justify-center mt-4">
         <x-card class="w-full max-w-lg p-6 sm:p-10 text-center">
             @if ($unsubscribeUrl)
-                <i class="fa-solid fa-envelope-open-text text-4xl text-primary"></i>
+                <flux:icon.envelope-open variant="mini" class="icon-inline text-4xl text-primary" />
 
                 <h1 class="mt-4 text-xl sm:text-2xl font-semibold text-zinc-800">
                     Unsubscribe from these emails?
@@ -19,7 +19,7 @@
                     </button>
                 </form>
             @else
-                <i class="fa-solid fa-envelope-circle-check text-4xl text-primary"></i>
+                <flux:icon.mail-check variant="mini" class="icon-inline text-4xl text-primary" />
 
                 <h1 class="mt-4 text-xl sm:text-2xl font-semibold text-zinc-800">
                     You're unsubscribed
@@ -30,7 +30,7 @@
                 </p>
 
                 <a href="{{ route('settings') }}" class="btn-secondary inline-block p-2 mt-6">
-                    <i class="fa fa-gear mr-1"></i>
+                    <flux:icon.cog-6-tooth variant="mini" class="icon-inline mr-1" />
                     Email settings
                 </a>
             @endif

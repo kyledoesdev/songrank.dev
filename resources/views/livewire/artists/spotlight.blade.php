@@ -7,7 +7,7 @@
         @if ($hidden)
             <div class="flex justify-end">
                 <button type="button" wire:click="show" class="text-xs font-medium text-primary-icon cursor-pointer">
-                    <i class="fa-solid fa-star mr-1"></i> Show this month's spotlight
+                    <flux:icon.star variant="mini" class="icon-inline mr-1" /> Show this month's spotlight
                 </button>
             </div>
         @else
@@ -30,13 +30,13 @@
                     class="absolute right-3 top-3 z-10 h-8 w-8 rounded-full bg-white/15 hover:bg-white/25 cursor-pointer"
                     aria-label="Hide the spotlight"
                 >
-                    <i class="fa-solid fa-xmark"></i>
+                    <flux:icon.x-mark variant="mini" class="icon-inline" />
                 </button>
 
                 <div class="relative grid gap-5 p-5 sm:p-8 md:grid-cols-2">
                     <div class="space-y-3">
                         <p class="text-xs font-semibold uppercase tracking-wide text-white/70">
-                            <i class="fa-solid fa-star mr-1"></i>
+                            <flux:icon.star variant="mini" class="icon-inline mr-1" />
                             {{ $this->page->rankings_this_month > 0 ? 'Most ranked this month' : 'Most ranked of all time' }}
                         </p>
 

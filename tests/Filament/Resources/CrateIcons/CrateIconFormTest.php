@@ -11,11 +11,11 @@ describe('creating an icon', function () {
     it('adds it to the end of the picker', function () {
         Livewire::actingAs(kyle())
             ->test(CreateCrateIcon::class)
-            ->fillForm(['name' => 'Drum', 'icon' => 'fa-drum'])
+            ->fillForm(['name' => 'Lifebuoy', 'icon' => 'lifebuoy'])
             ->call('create')
             ->assertHasNoFormErrors();
 
-        $icon = CrateIcon::query()->where('icon', 'fa-drum')->firstOrFail();
+        $icon = CrateIcon::query()->where('icon', 'lifebuoy')->firstOrFail();
 
         expect($icon)
             ->is_active->toBeTrue()
@@ -41,23 +41,26 @@ describe('creating an icon', function () {
             ->assertHasFormErrors(['icon' => 'unique']);
     });
 
-    it('takes a single icon class and nothing else', function (string $icon) {
+    it('takes the name of an icon the app can draw and nothing else', function (string $icon) {
         Livewire::actingAs(kyle())
             ->test(CreateCrateIcon::class)
             ->fillForm(['name' => 'Drum', 'icon' => $icon])
             ->call('create')
-            ->assertHasFormErrors(['icon' => 'regex']);
+            ->assertHasFormErrors(['icon']);
     })->with([
-        'with the style class' => 'fa-solid fa-drum',
-        'without the prefix' => 'drum',
-        'with markup' => 'fa-drum"><script>',
+        'a Font Awesome class' => 'fa-folder',
+        'an icon nobody imported' => 'not-an-icon',
+        'the component that picks an icon' => 'index',
+        'with markup' => 'folder"><script>',
     ]);
 
     it('previews the icon as it is typed', function () {
         Livewire::actingAs(kyle())
             ->test(CreateCrateIcon::class)
-            ->fillForm(['icon' => 'fa-drum'])
-            ->assertSeeHtml('<i class="fa-solid fa-drum"></i>');
+            ->fillForm(['icon' => 'not-an-icon'])
+            ->assertDontSeeHtml('data-crate-icon')
+            ->fillForm(['icon' => 'lifebuoy'])
+            ->assertSeeHtml('data-crate-icon="lifebuoy"');
     });
 });
 
@@ -84,6 +87,6 @@ describe('editing an icon', function () {
             ->test(EditCrateIcon::class, ['record' => $icon->getKey()])
             ->callAction(DeleteAction::class);
 
-        expect($crate->fresh()->iconClass())->toBe(Crate::DEFAULT_ICON);
+        expect($crate->fresh()->iconName())->toBe(Crate::DEFAULT_ICON);
     });
 });

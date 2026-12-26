@@ -45,7 +45,7 @@
                                 'border-zinc-300 bg-white text-zinc-500 hover:border-zinc-400 cursor-pointer' => $tab !== $type,
                             ])
                         >
-                            <i class="fa-solid {{ $tab->icon() }}"></i>
+                            <flux:icon :name="$tab->icon()" variant="mini" class="icon-inline" />
                             <span class="font-medium text-sm">{{ $tab->label() }}</span>
                         </button>
                     @endforeach
@@ -63,20 +63,20 @@
                     <div class="flex space-x-2">
                         <button
                             type="button"
-                            class="btn-primary px-2 py-1 cursor-pointer transform transition-all duration-300 hover:scale-110 active:scale-95"
+                            class="btn-primary inline-flex items-center justify-center p-1.5 cursor-pointer transform transition-all duration-300 hover:scale-110 active:scale-95"
                             x-data
                             @click="window.showLoader(); $wire.search().then(() => window.hideLoader())"
                             aria-label="Search"
                         >
-                            <i class="text-lg text-zinc-800 fa fa-magnifying-glass mt-1"></i>
+                            <flux:icon.magnifying-glass variant="mini" class="icon-inline text-lg text-zinc-800" />
                         </button>
                         <button
                             type="button"
-                            class="btn-secondary px-2 py-1 cursor-pointer transform transition-all duration-300 hover:scale-110 active:scale-95"
+                            class="btn-secondary inline-flex items-center justify-center p-1.5 cursor-pointer transform transition-all duration-300 hover:scale-110 active:scale-95"
                             wire:click="resetSetup"
                             aria-label="Start over"
                         >
-                            <i class="text-lg text-zinc-800 fa-solid fa-rotate-left mt-1"></i>
+                            <flux:icon.rotate-ccw variant="mini" class="icon-inline text-lg text-zinc-800" />
                         </button>
                     </div>
                 </div>

@@ -5,7 +5,7 @@
         <x-card>
             <x-card.header>
                 <h2 class="font-semibold text-gray-800">
-                    <i class="fa-solid {{ $card->icon() }} mr-1"></i>
+                    <flux:icon :name="$card->icon()" variant="mini" class="icon-inline mr-1 {{ $card->iconColor() }}" />
                     {{ $card->label() }}
                 </h2>
             </x-card.header>
@@ -27,7 +27,7 @@
                                 @if ($card === ArtistChartCard::TRENDING)
                                     +{{ $card->figure($page) }}
                                 @else
-                                    {{ short_number($card->figure($page)) }} <i class="fa-solid fa-ranking-star ml-0.5"></i>
+                                    {{ short_number($card->figure($page)) }} <flux:icon.ranking-star variant="mini" class="icon-inline ml-0.5" />
                                 @endif
                             </span>
                         </a>

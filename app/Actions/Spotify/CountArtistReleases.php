@@ -2,12 +2,14 @@
 
 namespace App\Actions\Spotify;
 
+use App\Actions\Spotify\Concerns\InteractsWithSpotifyApi;
 use App\Models\User;
 use Exception;
-use Illuminate\Support\Facades\Http;
 
 final class CountArtistReleases
 {
+    use InteractsWithSpotifyApi;
+
     /**
      * How many releases the artist has in the given groups, for one request. The default
      * groups match GetArtistSongs and GetArtistAlbums, so that count is what a discography
@@ -22,13 +24,10 @@ final class CountArtistReleases
         }
 
         try {
-            return (int) Http::withHeaders([
-                'Authorization' => 'Bearer '.$user->external_token,
-                'Content-Type' => 'application/json',
-            ])->get("https://api.spotify.com/v1/artists/{$artistId}/albums", [
+            return (int) $this->get($user, "https://api.spotify.com/v1/artists/{$artistId}/albums", [
                 'include_groups' => $groups,
                 'limit' => 1,
-            ])->throw()->json('total');
+            ])->json('total');
         } catch (Exception $e) {
             report($e);
 

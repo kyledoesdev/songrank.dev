@@ -64,7 +64,7 @@ Two of 149 Blade files contain a `dark:` variant, and both are vendor-published 
 - Responsive card grids: `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6`
 - `card-scroller` (80vh) and `card-scroller-half` (40vh) from `layout.css` are the scroll containers for long track and entry lists — the setup pages stack two lists, which is what the half variant is for
 - `k-line` / `k-line-light` are the project's underline treatment for headings
-- Font Awesome class names are used for icons, and `RankingType::icon()` / `TierlistType::icon()` return them (`fa-music`, `fa-compact-disc`, …)
+- Icons are Flux icons: `<flux:icon.trash variant="mini" class="icon-inline text-sm" />`, or `<flux:icon :name="$type->icon()" ... />` for a name from an enum (`musical-note`, `disc-3`, …). `icon-inline` (`icons.css`) sizes one to its text. Use `mini`, or `outline` for a hollow one: Lucide icons throw on `solid`
 
 ## Tailwind v4 Specifics
 

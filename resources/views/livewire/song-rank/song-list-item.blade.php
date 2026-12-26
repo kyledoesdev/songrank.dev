@@ -45,7 +45,7 @@
                         x-bind:class="{ 'opacity-50 cursor-not-allowed': removing }"
                         title="Remove song"
                     >
-                        <i class="fa-solid fa-trash-can"></i>
+                        <flux:icon.trash variant="mini" class="icon-inline" />
                     </button>
                 </div>
             </div>

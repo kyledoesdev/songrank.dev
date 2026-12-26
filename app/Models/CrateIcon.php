@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\QueryBuilders\CrateIconQueryBuilder;
+use Flux\Flux;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -45,5 +46,20 @@ class CrateIcon extends Model
     public function crates(): HasMany
     {
         return $this->hasMany(Crate::class);
+    }
+
+    /**
+     * Flux throws on a name it has no icon for, which would take the whole page down.
+     */
+    public static function canDraw(?string $icon): bool
+    {
+        return preg_match('/^[a-z0-9-]+$/', (string) $icon) === 1
+            && $icon !== 'index'
+            && Flux::componentExists("icon.{$icon}");
+    }
+
+    public function drawableIcon(): string
+    {
+        return self::canDraw($this->icon) ? $this->icon : Crate::DEFAULT_ICON;
     }
 }

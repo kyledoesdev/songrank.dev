@@ -16,8 +16,7 @@
         aria-label="{{ $label }}"
         data-pro-badge
     >
-        <i class="fa-solid fa-certificate text-primary-icon" aria-hidden="true"></i>
-        <i class="fa-solid fa-check absolute text-[0.5em] text-white" aria-hidden="true"></i>
+        <flux:icon.check-badge variant="mini" class="icon-inline text-primary-icon" />
 
         {{-- Teleported, because most names sit in a truncated row that would clip it. --}}
         <template x-if="open">

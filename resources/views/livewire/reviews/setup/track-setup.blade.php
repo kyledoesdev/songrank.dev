@@ -14,7 +14,7 @@
                 @else
                     <x-card>
                         <div class="text-center py-12 text-zinc-500">
-                            <i class="fa-solid {{ $type->icon() }} text-4xl text-zinc-300"></i>
+                            <flux:icon :name="$type->icon()" variant="mini" class="icon-inline text-4xl text-zinc-300" />
                             <p class="mt-3 text-sm">Search above for the {{ $type->subjectLabel() }} you want to review.</p>
                         </div>
                     </x-card>
