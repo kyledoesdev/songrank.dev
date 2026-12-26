@@ -2,7 +2,7 @@
 
 > The best place to rank, review, and catalog your favorite artists' tracks
 
-SongRank is a free web application at https://songrank.dev (also https://song-rank.com) that lets users authenticate with Spotify and engage with music in three distinct ways. It has been live and actively maintained since 2023.
+SongRank is a free web application at https://songrank.dev that lets users authenticate with Spotify and engage with music in three distinct ways. It has been live and actively maintained since 2023.
 
 ## Rankings
 
@@ -59,10 +59,12 @@ Public rankings, tier lists, and reviews are browsable from the explore page at 
 ## Links
 
 - Website: https://songrank.dev
-- Alternate domain: https://song-rank.com
 - About: https://songrank.dev/about
 - Explore: https://songrank.dev/explore
 - Leaderboards: https://songrank.dev/leaderboards
+- Artists: https://songrank.dev/artists (community rankings for each artist)
+- Pricing: https://songrank.dev/pricing
+- Blog: https://songrank.dev/blog (every post is also available as Markdown: add .md to its address)
 - FAQ: https://songrank.dev/faq
 - Terms: https://songrank.dev/terms
 - Privacy: https://songrank.dev/privacy

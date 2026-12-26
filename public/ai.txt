@@ -8,5 +8,4 @@ Allow: /
 Name: SongRank
 Description: A web application for ranking, reviewing, and cataloging music. Users authenticate with Spotify, then rank tracks via pairwise comparisons, build drag-and-drop tier lists for artists, albums or tracks, and write scored reviews. Finished records can be shared publicly, browsed and commented on.
 URL: https://songrank.dev
-URL: https://song-rank.com
 Contact: https://songrank.dev/about

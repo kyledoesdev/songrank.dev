@@ -57,7 +57,7 @@ The **Catalog** sits on top of all three: each user files their own rankings, ti
 
 ### Routes
 
-`routes/web.php` holds the public and account routes, then requires one file per domain: `routes/rankings.php`, `routes/billing.php`, `routes/tierlists.php`, `routes/reviews.php`, `routes/catalog.php` and `routes/artists.php`. Pages are Livewire components registered with `Route::livewire()` and titled with `->withHead()`.
+`routes/web.php` holds the public and account routes, then requires one file per domain: `routes/rankings.php`, `routes/billing.php`, `routes/tierlists.php`, `routes/reviews.php`, `routes/catalog.php`, `routes/artists.php` and `routes/blog.php`. Pages are Livewire components registered with `Route::livewire()` and titled with `->withHead()`.
 
 Developer-only routes use `IsDeveloper` from `kyledoesdev/essentials`.
 
@@ -79,6 +79,7 @@ Business logic lives in `app/Actions/` rather than in controllers or Livewire co
 - `Actions/Searches/` — `RecordSearchPick`, the one way a search pick is written
 - `Actions/Playlists/` and `ResolveArtists` resolve a Spotify payload into local models. The rest of `Actions/Artists/` builds community artist pages (see **Artist Pages** below)
 - `Actions/Billing/` — the Song Rank Pro purchase lifecycle (`StartProCheckout`, `FulfillProPurchase`, `RevokeProLicense`, `GrantProLicense`, `HandleStripeWebhook`)
+- `Actions/Blog/` — `ImportBlogPost`, `RenderPostBody` and `RecordPostView` (see **Blog** below)
 - `Actions/Comments/` — comment mention resolution and profanity filtering
 - `MaskProfanity` sits at the `app/Actions/` root and covers names. Every ranking, tier list, review, tier and crate name is masked by its store and update actions, public or not. Rankings, tier lists and reviews pass the name of their source or subject as `keep`, so the Spotify name a default name borrows is never touched
 
@@ -146,6 +147,7 @@ A signed-in user picks light or dark with `Livewire/Navigation/AppearanceToggle`
 - `Song` → `featured_artist` marks tracks the ranked artist only guests on; for those rows `artist_id` points at the track's *primary* artist, while every other row's `artist_id` is the artist the *ranking* belongs to
 - `RankingSortingState` — persists merge-sort algorithm state so rankings can be resumed across sessions. Segment keys (`"start-end"`) are positions in the shuffled list the sort started with, so they never shift. The owner can remove a song mid-sort, from a comparison card or the progress modal's All Tracks tab (`SongRankProcess::removeInProgressSong()`, also reached by the `remove-in-progress-song` event, then `RemoveSongFromInProgressRanking`; the modal's tabs refresh on `in-progress-song-removed`): `withoutSong()` takes its id out of every sorted list and undo snapshot and records it in `removed_ids`, which leaves skip when they are reached. That is why the finished sort is found through `finalSegmentKey()` rather than the live song count
 - `Crate` → belongs to `User`, nests through `parent()` / `children()`, has many `CrateItem` and may have a `CrateIcon`. `CrateItem` morphs to an `entity`: a `Ranking`, `Tierlist` or `Review`
+- `Ranking`, `Tierlist`, `Review` and `BlogPost` implement `Contracts/Commentable` (`user()`, `comments()`, `commentableName()`, `commentUrl()`). Comment code checks for that contract, never for a list of models; a `Comment` itself does not implement it, which is how a reply is told apart
 - `Ranking`, `Tierlist` and `Review` implement `Contracts/CrateEntity` (`cover()`, `label()`, `progressLabel()`, `url()`, `canBeEdited()`, `crateItems()`) and use `Models/Concerns/BelongsToCrates`, which is what lets any of them be filed in a crate and listed the same way
 - `Artist`, `Album`, `Track`, `Playlist` and `Show` all implement `Contracts/SpotifyEntity` (`name()`, `cover()`, `spotifyId()`, `spotifyUrl()`) — that shared shape is what lets a ranking source, a tier list source, a tier list entry and a review subject each be any of them
 
@@ -171,6 +173,7 @@ All page-level SEO logic (OG tags, Twitter cards, canonical URLs, JSON-LD struct
 - `FaqPage` — `FAQPage` schema from active FAQ entries
 - `WelcomePage` — `WebApplication` schema with pricing tiers and author
 - `CommunityArtistPage` — OG/Twitter/canonical plus `MusicGroup`, an `ItemList` of `MusicRecording` and a `BreadcrumbList` for a published artist page. No `aggregateRating`
+- `BlogIndexPage` and `BlogPostPage` — `Blog` and `BlogPosting` schema, the feed link and, on a post, its Markdown copy. A draft is hidden from robots
 - `ArtistsDirectoryPage` — `CollectionPage` for the Artists page, canonical `/artists` whatever the tab
 
 The site-wide default meta description and OG/Twitter fallbacks are configured in `AppServiceProvider::configureHead()`. SEO keywords come from `ApplicationDashboard::seoTerms()`.
@@ -235,6 +238,23 @@ Community pages for an artist, built from what users have made public, at `/arti
 - **Rebuilds**: `ArtistPageObserver` on `Ranking`, `Tierlist` and `Review` marks the affected artists stale (`MarkArtistPagesStale`) when a record starts or stops counting, after commit. `artist-pages:rebuild` builds the stale ones every ten minutes, and `--all` rebuilds everything nightly at 04:00. It runs off the scheduler, not the queue. A change that lands while a page is being built leaves it stale for the next run.
 - A page is **published** once it has `application_dashboard.min_artist_page_rankings` public rankings (App Settings, default 1, read through `ApplicationDashboard::minArtistPageRankings()`). The threshold is checked when read (`ArtistPageQueryBuilder::published()`), so changing it needs no rebuild.
 
+## Blog
+
+Posts by Kyle at `/blog`, written in Markdown and managed from the **Blog Posts** admin page. No CMS package.
+
+- `published_at` is the only state: empty is a draft, a future date is scheduled, a past date is live. `$post->status` works that out as a `BlogPostStatus`; there is no status column, so a scheduled post goes live by itself. Drafts open at their real address for an `is_dev` user only and are a 404 for everyone else. The slug locks once a post is live.
+- `body` is Markdown and `body_html` is rendered from it by `BlogPostObserver` through `RenderPostBody`, which strips raw HTML. Never write `body_html` by hand; a mass update skips the observer.
+- **Import** takes a `post.md` with front matter plus its images (`ImportBlogPost`). It always makes a draft, replaces a draft with the same slug, and refuses a live or deleted one. A missing image or missing alt text stops it before anything is stored.
+- Covers and images live on the `blog.disk` disk (`public` by default), so the server needs `php artisan storage:link`.
+- Release posts are versioned `2026.12`, by year and month, and so is `version` in App Settings.
+- **Views** are counted by a beacon (`resources/js/post-view.js`) after a post has been on screen for a few seconds. `RecordPostView` skips bots, the controller skips `is_dev`, and a visitor counts once a day through a keyed hash. No address is stored. `blog_post_views` rows are kept for good, with the total in `views_count`.
+- **Settings** (page size, feed size, reading speed, seconds before a view counts, the bot list) are the one `blog_settings` row, edited from the Settings button on the Blog Posts admin page and read through `BlogSettings::current()`. Defaults live on the model. Only the disk is in `config/blog.php`.
+- Every live post is also served as Markdown at `/blog/{slug}.md`, and in the Atom feed at `/blog/feed`.
+- Comments are for signed-in users. `Livewire/Comments/CommentItem` replaces the package's `comments-comment` component everywhere, because the package lets a guest's request add a reaction.
+- The blog is linked from the footer, not the nav.
+- A post page is one card (post, share, comments) with **Keep reading** under it: the posts on either side, from `publishedAround()`. `comments-flush` (`resources/css/components/comments.css`) is what settles the comments package into that card.
+- Kyle's own `blog-post` skill (`~/.claude/skills`, not in this repo) drafts posts into `~/Projects/songrank/marketing/blog/`. It never uploads or publishes.
+
 ## Song Rank Pro (Billing)
 
 A one-time $10 purchase.
@@ -281,6 +301,7 @@ Every change must be covered by a test. Three suites are registered in `phpunit.
     - `Reviews/` — the review domain (setup, creation, limits, body cleaning, management, show page, comments)
     - `Billing/` — Song Rank Pro: checkout, Stripe webhooks, licences, the billing page
     - `Catalog/` — crates: limits, settings, moving and ordering, filing records, the picker, the pages, the public catalog
+    - `Blog/` — the blog: pages, feed, Markdown import, comments and view counting
     - `HeyCatch/` — everything HeyCatch touches: the identity tag, short links, the signup and purchase events and the admin widget. It is the one exception to the Filament mirroring rule below, so the whole integration can be skipped at once: `tests/Pest.php` skips the folder unless `config('heycatch.installed')` is true (the default). Set `HEYCATCH_INSTALLED=false` after leaving HeyCatch
 - **Filament** (`tests/Filament/`) — the admin panel; gets `RefreshDatabase`. **Mirrors the `app/Filament/` directory structure**, so a test sits at the same path as the code it covers:
     - `app/Filament/Resources/Rankings/…` → `tests/Filament/Resources/Rankings/…`

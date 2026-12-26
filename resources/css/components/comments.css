@@ -1,0 +1,34 @@
+/*
+  Settles Spatie's comments into a card that draws its own heading, in place of the package's
+  wide margins and centered empty message. Its stylesheet has no layer, so neither does this.
+*/
+.comments-flush {
+    --comments-spacing: 1.5rem;
+    --comments-color-background-nested: transparent;
+    --comments-color-accent: var(--color-purple-600);
+    --comments-color-accent-hover: var(--color-purple-700);
+}
+
+.comments-flush .comments-header:not(:has(*)) {
+    display: none;
+}
+
+/* Where there is room, the notification button sits level with the heading, like the guests' sign in button */
+@media (min-width: 40rem) {
+    .comments-flush .comments-header:has(*) {
+        margin-top: -2.75rem;
+        margin-bottom: 1.25rem;
+    }
+}
+
+/* A long comment would otherwise squash the avatar next to it */
+.comments-flush a:has(> .comments-avatar) {
+    flex-shrink: 0;
+}
+
+.comments-flush .comments-no-comment-yet {
+    margin: 0;
+    text-align: left;
+    font-size: 0.875rem;
+    color: var(--color-zinc-500);
+}

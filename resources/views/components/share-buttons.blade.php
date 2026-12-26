@@ -1,6 +1,7 @@
 @use('App\Enums\ShareTarget')
 
-@props(['url', 'text', 'embed' => null])
+{{-- `labeled` is a wider button that starts a line, so its menu opens up and to the right --}}
+@props(['url', 'text', 'embed' => null, 'labeled' => false])
 
 <div
     {{ $attributes->class(['relative']) }}
@@ -8,12 +9,27 @@
     @click.outside="open = false"
     @keydown.escape.window="open = false"
 >
-    <button type="button" class="btn-accent my-0 px-2 py-1" title="Share" @click="open = ! open">
+    <button
+        type="button"
+        @class([
+            'btn-accent my-0 px-2 py-1' => ! $labeled,
+            'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-zinc-200 px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50' => $labeled,
+        ])
+        title="Share"
+        @click="open = ! open"
+    >
         <flux:icon.share variant="mini" class="icon-inline text-sm" />
+        @if ($labeled)
+            Share
+        @endif
     </button>
 
     <div
-        class="absolute right-0 z-20 mt-1 w-44 rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg"
+        @class([
+            'absolute z-20 w-44 rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg',
+            'right-0 mt-1' => ! $labeled,
+            'bottom-full left-0 mb-1' => $labeled,
+        ])
         style="display: none"
         x-show="open"
         x-transition

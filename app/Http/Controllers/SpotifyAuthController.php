@@ -19,6 +19,10 @@ class SpotifyAuthController extends Controller
             redirect()->setIntendedUrl(route('billing'));
         }
 
+        if (is_string($slug = $request->query('post'))) {
+            redirect()->setIntendedUrl(route('blog.post', ['slug' => $slug]).'#comments');
+        }
+
         return Socialite::driver('spotify')
             ->scopes(['user-read-email'])
             ->redirect();

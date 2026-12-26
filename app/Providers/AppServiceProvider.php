@@ -6,6 +6,7 @@ use App\Actions\Billing\HandleStripeWebhook;
 use App\Checks\StripeWebhookSecretCheck;
 use App\Enums\RankingType;
 use App\Enums\TierlistType;
+use App\Livewire\Comments\CommentItem;
 use App\Models\Album;
 use App\Models\ApplicationDashboard as Seo;
 use App\Models\Artist;
@@ -27,6 +28,7 @@ use Laravel\Head\Facades\Head;
 use Laravel\Head\HeadBuilder;
 use Laravel\Pennant\Feature;
 use Livewire\Blaze\Blaze;
+use Livewire\Livewire;
 use SocialiteProviders\Manager\SocialiteWasCalled;
 use SocialiteProviders\Spotify\Provider;
 use Spatie\Health\Checks\Checks\DatabaseCheck;
@@ -68,6 +70,8 @@ class AppServiceProvider extends ServiceProvider
             TierlistType::ALBUM->value => Album::class,
             TierlistType::TRACK->value => Track::class,
         ]);
+
+        Livewire::component('comments-comment', CommentItem::class);
 
         $this->configureFeatures();
         $this->configureBilling();

@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Comments\Tables;
 
+use App\Contracts\Commentable;
+use App\Models\BlogPost;
 use App\Models\Comment;
 use App\Models\Ranking;
 use App\Models\Review;
@@ -42,6 +44,7 @@ class CommentsTable
                     )),
                 TextColumn::make('commentable.name')
                     ->label('Commented On')
+                    ->state(fn (Comment $record): ?string => $record->commentable instanceof Commentable ? $record->commentable->commentableName() : null)
                     ->placeholder('Reply'),
                 TextColumn::make('text')
                     ->html()
@@ -63,6 +66,7 @@ class CommentsTable
                         Ranking::class => 'Rankings',
                         Tierlist::class => 'Tier lists',
                         Review::class => 'Reviews',
+                        BlogPost::class => 'Blog posts',
                         Comment::class => 'Replies',
                     ]),
             ])

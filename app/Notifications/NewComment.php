@@ -2,10 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Contracts\Commentable;
 use App\Models\Comment;
-use App\Models\Ranking;
-use App\Models\Review;
-use App\Models\Tierlist;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
@@ -15,7 +13,7 @@ class NewComment extends Notification
 
     public function __construct(
         public Comment $comment,
-        public Ranking|Tierlist|Review $commentable,
+        public Commentable $commentable,
     ) {}
 
     /**

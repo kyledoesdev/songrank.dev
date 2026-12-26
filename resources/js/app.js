@@ -6,10 +6,12 @@ import LivewireSweetAlert from './alerts';
 import LivewireLoader from './loader';
 import batchedCall from './batched-call';
 import confetti from './confetti';
+import postView from './post-view';
 import AutoAnimate from '@marcreichel/alpine-auto-animate';
 
 window.batchedCall = batchedCall;
 window.confetti = confetti;
+window.postView = postView;
 
 document.addEventListener('livewire:init', () => {
     new LivewireLoader();

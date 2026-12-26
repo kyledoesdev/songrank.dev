@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Contracts\Commentable;
 use App\Contracts\CrateEntity;
 use App\Enums\RankingType;
 use App\Models\Concerns\BelongsToCrates;
@@ -25,7 +26,7 @@ use Spatie\Comments\Models\Concerns\HasComments;
 
 #[ObservedBy([ExploreCountObserver::class, ArtistPageObserver::class])]
 #[UseEloquentBuilder(RankingQueryBuilder::class)]
-class Ranking extends Model implements CrateEntity
+class Ranking extends Model implements Commentable, CrateEntity
 {
     use BelongsToCrates;
     use HasComments;

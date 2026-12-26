@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Contracts\Commentable;
 use App\Contracts\CrateEntity;
 use App\Enums\ReviewType;
 use App\Models\Concerns\BelongsToCrates;
@@ -24,7 +25,7 @@ use Spatie\Comments\Models\Concerns\HasComments;
 
 #[ObservedBy([ExploreCountObserver::class, ArtistPageObserver::class])]
 #[UseEloquentBuilder(ReviewQueryBuilder::class)]
-class Review extends Model implements CrateEntity
+class Review extends Model implements Commentable, CrateEntity
 {
     use BelongsToCrates;
     use HasComments;
