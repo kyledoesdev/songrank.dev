@@ -2,18 +2,18 @@
 
 use function Pest\Laravel\get;
 
-describe('the HeyCatch short links', function () {
+describe('the short links', function () {
     it('tags a platform letter with its source', function (string $character, string $platform) {
         get("/{$character}")->assertRedirect('/?'.http_build_query([
             'utm_source' => $platform,
-            'utm_campaign' => 'heycatch',
+            'utm_campaign' => 'social',
             'utm_content' => $character,
         ]));
     })->with([['x', 'x'], ['r', 'reddit'], ['i', 'instagram'], ['h', 'threads']]);
 
     it('tags every other letter and digit with the campaign only', function (string $character) {
         get("/{$character}")->assertRedirect('/?'.http_build_query([
-            'utm_campaign' => 'heycatch',
+            'utm_campaign' => 'social',
             'utm_content' => $character,
         ]));
     })->with(['a', 'q', 'z', '0', '9']);

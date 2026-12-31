@@ -22,13 +22,13 @@
     },
     "dependencies": {
         "@formkit/auto-animate": "^0.8.1",
-        "@heycatch/sdk": "0.8.6",
         "@marcreichel/alpine-auto-animate": "^1.1.0",
         "@tailwindcss/typography": "^0.5.20",
         "@tailwindcss/vite": "^4.3.3",
         "alpinejs": "^3.14.1",
         "mitt": "^3.0.1",
         "playwright": "^1.65.0",
+        "posthog-js": "^1.468.0",
         "sweetalert2": "^11.26.25"
     }
 }

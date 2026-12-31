@@ -1,5 +1,5 @@
 @use('App\Enums\UI\Appearance')
-@use('App\Models\ApplicationDashboard')
+@use('App\Contracts\AnalyticsProvider')
 
 {{-- The landing page keeps its light look until its redesign gives it a dark one --}}
 @php
@@ -23,11 +23,12 @@
         @head
         <link rel="help" type="text/plain" href="/llms.txt">
 
-        @if (ApplicationDashboard::heycatchEnabled() && filled(config('heycatch.project_key')))
-            <meta name="heycatch-project-key" content="{{ config('heycatch.project_key') }}">
+        @if (app(AnalyticsProvider::class)->isEnabled())
+            <meta name="analytics-key" content="{{ config('analytics.key') }}">
+            <meta name="analytics-host" content="{{ config('analytics.host') }}">
 
             @auth
-                <meta name="heycatch-identity" content="{{ auth()->id() }}" data-name="{{ auth()->user()->name }}" data-plan="{{ auth()->user()->is_pro ? 'pro' : 'free' }}" data-signup-date="{{ auth()->user()->created_at->toDateString() }}">
+                <meta name="analytics-identity" content="{{ auth()->id() }}" data-name="{{ auth()->user()->name }}" data-plan="{{ auth()->user()->is_pro ? 'pro' : 'free' }}" data-signup-date="{{ auth()->user()->created_at->toDateString() }}">
             @endauth
         @endif
 

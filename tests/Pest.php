@@ -21,12 +21,6 @@ pest()->extend(TestCase::class)
 pest()->extend(TestCase::class)
     ->in('Platform');
 
-pest()->in('Feature/HeyCatch')->beforeEach(function () {
-    if (! config('heycatch.installed')) {
-        $this->markTestSkipped('HeyCatch is not installed.');
-    }
-});
-
 /*
 |--------------------------------------------------------------------------
 | Helpers

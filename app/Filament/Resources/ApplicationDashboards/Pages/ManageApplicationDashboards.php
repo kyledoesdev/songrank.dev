@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\ApplicationDashboards\Pages;
 
 use App\Filament\Resources\ApplicationDashboards\ApplicationDashboardResource;
-use App\Filament\Widgets\HeyCatchWidget;
 use App\Models\ApplicationDashboard;
 use Filament\Resources\Pages\EditRecord;
 
@@ -37,12 +36,5 @@ class ManageApplicationDashboards extends EditRecord
     protected function getHeaderActions(): array
     {
         return [];
-    }
-
-    protected function getHeaderWidgets(): array
-    {
-        return [
-            HeyCatchWidget::class,
-        ];
     }
 }

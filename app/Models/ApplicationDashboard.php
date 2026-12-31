@@ -30,7 +30,6 @@ class ApplicationDashboard extends Model
         'slideshow_speed',
         'max_artist_releases',
         'min_artist_page_rankings',
-        'heycatch_enabled',
         'show_environment_badge',
         'seo_terms',
         'site_description',
@@ -43,7 +42,6 @@ class ApplicationDashboard extends Model
         return [
             'max_artist_releases' => 'integer',
             'min_artist_page_rankings' => 'integer',
-            'heycatch_enabled' => 'boolean',
             'show_environment_badge' => 'boolean',
             'organization_profiles' => 'array',
             'founder_profiles' => 'array',
@@ -79,11 +77,6 @@ class ApplicationDashboard extends Model
     public static function minArtistPageRankings(): int
     {
         return self::current()?->min_artist_page_rankings ?? self::DEFAULT_MIN_ARTIST_PAGE_RANKINGS;
-    }
-
-    public static function heycatchEnabled(): bool
-    {
-        return self::current()?->heycatch_enabled ?? true;
     }
 
     public static function showEnvironmentBadge(): bool

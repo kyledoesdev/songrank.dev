@@ -280,7 +280,7 @@ Other notes:
 
 ## Admin Panel
 
-**App Settings** is the one `application_dashboard` row, edited inline on a single page (`ManageApplicationDashboards` is an `EditRecord` that opens that row, with no table or modal). The app reads it through `ApplicationDashboard::current()`, which caches the row's attributes under one key until `ApplicationDashboardObserver` forgets it on save or delete. Each setting has a static reader on the model (`seoTerms()`, `maxArtistReleases()`, `minArtistPageRankings()`, `heycatchEnabled()`, `organization()`); a new setting gets a column, a field on the page and a reader, never its own cache key.
+**App Settings** is the one `application_dashboard` row, edited inline on a single page (`ManageApplicationDashboards` is an `EditRecord` that opens that row, with no table or modal). The app reads it through `ApplicationDashboard::current()`, which caches the row's attributes under one key until `ApplicationDashboardObserver` forgets it on save or delete. Each setting has a static reader on the model (`seoTerms()`, `maxArtistReleases()`, `minArtistPageRankings()`, `organization()`); a new setting gets a column, a field on the page and a reader, never its own cache key.
 
 Filament 5 at `/admin`, restricted to users with the `is_dev` flag via the `IsDeveloper` middleware. `CommentResource` skips authorization: Spatie's comment policy lets only a comment's author edit or delete it, which would leave the panel unable to moderate. The comment relation managers defer to the resource, and like every relation manager they are read-only on view pages, so moderation happens from the edit pages. Resources live in `app/Filament/Resources/<Plural>/`, each with the `Pages/`, `Schemas/`, `Tables/`, `Filters/` and `RelationManagers/` subdirectories it needs. Shared pieces are in `app/Filament/Concerns/` (`HasCachedNavigationBadge`, `HasDateFilters`); dashboard widgets are in `app/Filament/Widgets/`.
 
@@ -302,14 +302,13 @@ Every change must be covered by a test. Three suites are registered in `phpunit.
     - `Billing/` — Song Rank Pro: checkout, Stripe webhooks, licences, the billing page
     - `Catalog/` — crates: limits, settings, moving and ordering, filing records, the picker, the pages, the public catalog
     - `Blog/` — the blog: pages, feed, Markdown import, comments and view counting
-    - `HeyCatch/` — everything HeyCatch touches: the identity tag, short links, the signup and purchase events and the admin widget. It is the one exception to the Filament mirroring rule below, so the whole integration can be skipped at once: `tests/Pest.php` skips the folder unless `config('heycatch.installed')` is true (the default). Set `HEYCATCH_INSTALLED=false` after leaving HeyCatch
 - **Filament** (`tests/Filament/`) — the admin panel; gets `RefreshDatabase`. **Mirrors the `app/Filament/` directory structure**, so a test sits at the same path as the code it covers:
     - `app/Filament/Resources/Rankings/…` → `tests/Filament/Resources/Rankings/…`
     - `app/Filament/Widgets/…` → `tests/Filament/Widgets/…`
     - Name files after the surface under test (`RankingTableFiltersTest`, `TierlistInfolistTest`, `LoginsWidgetTest`), not after the resource as a whole — one resource has several surfaces (form, table, infolist, filters, relation managers)
 - **Platform** (`tests/Platform/`) — codebase-wide checks that aren't feature behaviour, e.g. Pest arch tests. No `RefreshDatabase`.
 
-Anything under `app/Filament/` is tested in the **Filament** suite, not `Feature`, except the HeyCatch widget. Everything else goes in the `Feature/` directory matching its product area; add a new subdirectory only when an area has no existing home.
+Anything under `app/Filament/` is tested in the **Filament** suite, not `Feature`. Everything else goes in the `Feature/` directory matching its product area; add a new subdirectory only when an area has no existing home.
 
 #### Testing Pro and the Admin Panel
 - No feature flag needs setting up in a test: every domain is open to any signed-in user. `proUser()` builds a user holding an active licence, and `revokePro()` takes Pro away again

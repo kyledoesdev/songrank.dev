@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Actions\Analytics\SendHeyCatchEvent;
+use App\Actions\Analytics\SendAnalyticsEvent;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use SocialiteProviders\Manager\OAuth2\User as SpotifyUser;
@@ -39,7 +39,7 @@ class SpotifyAuthenticationService
         if ($songrankUser->wasRecentlyCreated) {
             $songrankUser->preferences()->create();
 
-            (new SendHeyCatchEvent)->handle($songrankUser, 'signup_completed', [
+            (new SendAnalyticsEvent)->handle($songrankUser, 'signup_completed', [
                 '$set' => ['plan' => 'free'],
             ]);
         }
