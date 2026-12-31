@@ -10,7 +10,7 @@ describe('cached app settings', function () {
             ApplicationDashboard::seoTerms();
             ApplicationDashboard::maxArtistReleases();
             ApplicationDashboard::minArtistPageRankings();
-            ApplicationDashboard::heycatchEnabled();
+            ApplicationDashboard::showEnvironmentBadge();
             ApplicationDashboard::organization();
         });
 

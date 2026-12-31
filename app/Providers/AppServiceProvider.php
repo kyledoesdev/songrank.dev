@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Actions\Billing\HandleStripeWebhook;
 use App\Checks\StripeWebhookSecretCheck;
+use App\Contracts\AnalyticsProvider;
 use App\Enums\RankingType;
 use App\Enums\TierlistType;
 use App\Livewire\Comments\CommentItem;
@@ -13,6 +14,7 @@ use App\Models\Artist;
 use App\Models\Playlist;
 use App\Models\Show;
 use App\Models\Track;
+use App\Services\Analytics\PostHog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\DevCommands;
@@ -45,7 +47,10 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Register any application services.
      */
-    public function register(): void {}
+    public function register(): void
+    {
+        $this->app->bind(AnalyticsProvider::class, PostHog::class);
+    }
 
     /**
      * Bootstrap any application services.

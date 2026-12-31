@@ -1,5 +1,5 @@
 import './bootstrap';
-import './heycatch';
+import './analytics';
 import './support-bubble';
 import '../../vendor/spatie/laravel-comments-livewire/resources/dist/comments.js';
 import LivewireSweetAlert from './alerts';
