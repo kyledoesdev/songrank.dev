@@ -12,9 +12,11 @@ class NewUsersWidget extends ChartWidget
 {
     use HasDateFilters;
 
+    protected string $view = 'filament.widgets.expandable-chart';
+
     protected ?string $heading = 'New Users';
 
-    protected int|string|array $columnSpan = 2;
+    protected int|string|array $columnSpan = 'full';
 
     protected ?string $maxHeight = '300px';
 
@@ -38,12 +40,16 @@ class NewUsersWidget extends ChartWidget
                 [
                     'label' => 'New Users',
                     'data' => $newUsers->map(fn (TrendValue $value) => $value->aggregate),
-                    'borderColor' => '#93c5fd',
+                    'backgroundColor' => '#c084fc',
+                    'borderWidth' => 0,
+                    'borderRadius' => 3,
                 ],
                 [
                     'label' => 'Deleted Users',
                     'data' => $deletedUsers->map(fn (TrendValue $value) => $value->aggregate),
-                    'borderColor' => '#f87171',
+                    'backgroundColor' => '#86efac',
+                    'borderWidth' => 0,
+                    'borderRadius' => 3,
                 ],
             ],
             'labels' => $trendConfig['labels'],
@@ -52,6 +58,16 @@ class NewUsersWidget extends ChartWidget
 
     protected function getType(): string
     {
-        return 'line';
+        return 'bar';
+    }
+
+    protected function opensSince(): string
+    {
+        return '2025-01-01';
+    }
+
+    protected function showsAllTimeByMonth(): bool
+    {
+        return true;
     }
 }

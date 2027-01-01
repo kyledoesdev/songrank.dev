@@ -45,7 +45,7 @@ trait HasDateFilters
 
     public function getTrendConfig(): array
     {
-        $filter = $this->filters['filter'] ?? 'all';
+        $filter = $this->filters['filter'] ?? $this->defaultQuickFilter();
         $customStart = $this->filters['customStart'] ?? null;
         $customEnd = $this->filters['customEnd'] ?? null;
 
@@ -54,6 +54,7 @@ trait HasDateFilters
         }
 
         return match ($filter) {
+            'since' => $this->buildSinceConfig(),
             'day' => $this->buildDayConfig(),
             'week' => $this->buildWeekConfig(),
             'month' => $this->buildMonthConfig(),
@@ -62,13 +63,40 @@ trait HasDateFilters
         };
     }
 
+    /** The month a widget opens on instead of all time. */
+    protected function opensSince(): ?string
+    {
+        return null;
+    }
+
+    private function defaultQuickFilter(): string
+    {
+        return $this->opensSince() ? 'since' : 'all';
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getQuickFilters(): array
+    {
+        return $this->opensSince()
+            ? ['since' => 'Since '.Carbon::parse($this->opensSince())->format('F Y'), ...self::QUICK_FILTERS]
+            : self::QUICK_FILTERS;
+    }
+
+    /** All time is drawn by year after two years, unless a widget has room for every month. */
+    protected function showsAllTimeByMonth(): bool
+    {
+        return false;
+    }
+
     protected function getDateFiltersSchema(): array
     {
         return [
             Select::make('filter')
                 ->label('Quick Filter')
-                ->options(self::QUICK_FILTERS)
-                ->default('all')
+                ->options($this->getQuickFilters())
+                ->default($this->defaultQuickFilter())
                 ->selectablePlaceholder(false),
             Grid::make(2)->schema([
                 DatePicker::make('customStart')
@@ -88,6 +116,13 @@ trait HasDateFilters
     }
 
     // -- Config Builders -------------------------------------------------------
+
+    private function buildSinceConfig(): array
+    {
+        $start = Carbon::parse($this->opensSince(), $this->userTimezone())->startOfMonth();
+
+        return $this->monthlyConfig($start, $this->userNow()->endOfMonth());
+    }
 
     private function buildDayConfig(): array
     {
@@ -130,14 +165,14 @@ trait HasDateFilters
             : now()->tz($tz)->startOfYear();
         $end = now()->tz($tz)->endOfMonth();
 
-        if ($start->diffInMonths($end, absolute: true) > 24) {
+        if (! $this->showsAllTimeByMonth() && $start->diffInMonths($end, absolute: true) > 24) {
             $yearStart = $start->copy()->startOfYear();
             $yearEnd = $end->copy()->endOfYear();
 
             return $this->config($yearStart, $yearEnd, 'perYear', $this->dateRangeLabels($yearStart, $yearEnd, 'Y', '1 year'));
         }
 
-        return $this->config($start, $end, 'perMonth', $this->dateRangeLabels($start, $end, 'M Y', '1 month'));
+        return $this->monthlyConfig($start, $end);
     }
 
     /** Avoids perWeek: PHP uses ISO weeks and MySQL uses %u, so labels desync from the data. */
@@ -171,6 +206,11 @@ trait HasDateFilters
     private function config(Carbon $start, Carbon $end, string $period, array $labels): array
     {
         return compact('start', 'end', 'period', 'labels');
+    }
+
+    private function monthlyConfig(Carbon $start, Carbon $end): array
+    {
+        return $this->config($start, $end, 'perMonth', $this->dateRangeLabels($start, $end, 'M Y', '1 month'));
     }
 
     private function userNow(): Carbon

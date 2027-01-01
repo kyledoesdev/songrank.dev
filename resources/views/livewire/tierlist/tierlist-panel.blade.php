@@ -1,8 +1,12 @@
+@use('App\Enums\CrateEntityType')
 @use('App\Enums\TierlistType')
 
 <x-card>
     <x-card.header>
-        <h4 class="font-semibold text-gray-800">Tier Lists</h4>
+        <h4 class="flex items-center gap-2 font-semibold text-gray-800">
+            <flux:icon :name="CrateEntityType::TIERLIST->icon()" variant="mini" class="icon-inline text-purple-500" />
+            Tier Lists
+        </h4>
         <p class="text-xs text-zinc-500 mt-0.5">
             Sort artists, albums or tracks into a classic tier list.
         </p>

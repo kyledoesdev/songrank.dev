@@ -68,6 +68,17 @@ describe('a post', function () {
             ->and(seoDescriptions($response))->toBe([$post->excerpt]);
     });
 
+    it('links its sections in a sidebar once there are enough to need one', function () {
+        $long = BlogPost::factory()->live()->create(['body' => "## One\n\nText\n\n## Two\n\nText\n\n## Three\n\nText"]);
+        $short = BlogPost::factory()->live()->create(['body' => "## One\n\nText"]);
+
+        get($long->url())
+            ->assertSee('data-section="one"', escape: false)
+            ->assertSee('data-section="three"', escape: false);
+
+        get($short->url())->assertDontSee('data-section="one"', escape: false);
+    });
+
     it('hides a draft from everyone but the developer', function (string $state) {
         $post = BlogPost::factory()->when($state === 'scheduled', fn ($factory) => $factory->scheduled())->create();
 

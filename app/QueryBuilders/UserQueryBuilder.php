@@ -40,6 +40,17 @@ class UserQueryBuilder extends Builder
             ->limit($limit);
     }
 
+    /**
+     * The latest users by one of their dates, for the lists behind the admin dashboard's user stats.
+     */
+    public function forAdminPopover(string $dateColumn, int $limit): static
+    {
+        return $this->select(['users.id', 'users.name', 'users.avatar', 'users.created_at', 'users.deleted_at'])
+            ->latest($dateColumn)
+            ->latest('id')
+            ->limit($limit);
+    }
+
     public function forGrantPicker(string $search): static
     {
         return $this->whereAny(['name', 'email', 'spotify_id'], 'like', "%{$search}%")

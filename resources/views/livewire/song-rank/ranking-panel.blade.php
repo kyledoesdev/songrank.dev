@@ -1,8 +1,12 @@
+@use('App\Enums\CrateEntityType')
 @use('App\Enums\RankingType')
 
 <x-card>
     <x-card.header>
-        <h4 class="font-semibold text-gray-800">Rankings</h4>
+        <h4 class="flex items-center gap-2 font-semibold text-gray-800">
+            <flux:icon :name="CrateEntityType::RANKING->icon()" variant="mini" class="icon-inline text-purple-500" />
+            Rankings
+        </h4>
         <p class="text-xs text-zinc-500 mt-0.5">
             Rank songs via head-to-head comparisons.
         </p>

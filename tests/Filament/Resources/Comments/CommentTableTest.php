@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Resources\Comments\Pages\ListComments;
+use App\Filament\Resources\Comments\Tables\CommentsTable;
 use App\Models\Comment;
 use App\Models\Ranking;
 use App\Models\Review;
@@ -44,6 +45,30 @@ describe('finding a comment', function () {
             ->filterTable('commentable_type', Review::class)
             ->assertCanSeeTableRecords([Comment::find($onReview->getKey())])
             ->assertCanNotSeeTableRecords([Comment::find($onRanking->getKey())]);
+    });
+});
+
+describe('reading a comment in the table', function () {
+    it('cuts a long one short and keeps the whole of it in the tooltip', function () {
+        $written = str_repeat('a very long opinion ', 20);
+        $comment = Comment::find(publicCompletedRanking()->comment($written, User::factory()->createOne())->getKey());
+
+        $table = Livewire::test(ListComments::class)->instance()->getTable();
+        $column = $table->getColumn('text')->record($comment);
+
+        expect(mb_strlen($column->formatState($column->getState())))->toBeLessThanOrEqual(CommentsTable::SHOWN_CHARACTERS + 3)
+            ->and($column->getTooltip())->toBe(trim($written));
+    });
+
+    it('leaves a short one whole, as plain text', function () {
+        $comment = Comment::find(publicCompletedRanking()->comment("I'm **sold**", User::factory()->createOne())->getKey());
+        $comment->forceFill(['text' => '<p>I&#039;m <strong>sold</strong></p><p>Really</p>'])->saveQuietly();
+
+        $column = Livewire::test(ListComments::class)
+            ->assertTableColumnStateSet('text', "I'm sold Really", $comment)
+            ->instance()->getTable()->getColumn('text')->record($comment);
+
+        expect($column->getTooltip())->toBeNull();
     });
 });
 

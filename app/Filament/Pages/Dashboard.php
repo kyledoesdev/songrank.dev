@@ -4,7 +4,6 @@ namespace App\Filament\Pages;
 
 use App\Filament\Widgets\CommentsCreatedWidget;
 use App\Filament\Widgets\CompletionTimeWidget;
-use App\Filament\Widgets\LoginsWidget;
 use App\Filament\Widgets\NewUsersWidget;
 use App\Filament\Widgets\PaidUsersWidget;
 use App\Filament\Widgets\RankingsCreatedWidget;
@@ -13,6 +12,7 @@ use App\Filament\Widgets\Searches\MostSearchedArtistsWidget;
 use App\Filament\Widgets\TierlistsCreatedWidget;
 use App\Filament\Widgets\UserGeographyWidget;
 use App\Filament\Widgets\UserPlatformWidget;
+use App\Filament\Widgets\UserStatsWidget;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -30,11 +30,11 @@ class Dashboard extends BaseDashboard
                 PaidUsersWidget::class,
             ]),
             $this->section('Users', Heroicon::Users, [
-                LoginsWidget::class,
+                UserStatsWidget::class,
                 NewUsersWidget::class,
                 UserGeographyWidget::class,
                 UserPlatformWidget::class,
-            ], columns: 4),
+            ]),
             $this->section('Content', Heroicon::Squares2x2, [
                 RankingsCreatedWidget::class,
                 TierlistsCreatedWidget::class,
@@ -51,14 +51,14 @@ class Dashboard extends BaseDashboard
     /**
      * @param  list<class-string<Widget>>  $widgets
      */
-    private function section(string $heading, Heroicon $icon, array $widgets, int $columns = 2): Section
+    private function section(string $heading, Heroicon $icon, array $widgets): Section
     {
         return Section::make($heading)
             ->key(Str::slug($heading))
             ->icon($icon)
             ->collapsible()
             ->schema([
-                Grid::make($columns)
+                Grid::make(2)
                     ->schema(fn (): array => $this->getWidgetsSchemaComponents($widgets)),
             ]);
     }

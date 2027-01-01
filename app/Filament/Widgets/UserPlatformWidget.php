@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Concerns\HasBreakdownList;
 use App\Models\User;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Contracts\Database\Query\Builder;
@@ -10,20 +11,20 @@ use Illuminate\Support\Str;
 
 class UserPlatformWidget extends ChartWidget
 {
-    protected ?string $heading = 'User Platforms';
+    use HasBreakdownList;
 
-    protected ?string $maxHeight = '300px';
+    protected ?string $heading = 'User Platforms';
 
     protected ?string $pollingInterval = null;
 
     /** iOS reports no platform client hint, so those users are read off the user agent instead. */
-    protected function getData(): array
+    protected function getBreakdown(): Collection
     {
         $iphones = User::query()
             ->where('user_agent', 'like', '%iPhone%')
             ->count();
 
-        $platforms = User::query()
+        return User::query()
             ->whereNotNull('user_platform')
             ->where('user_platform', '!=', '')
             ->where(fn (Builder $query) => $query
@@ -32,38 +33,20 @@ class UserPlatformWidget extends ChartWidget
             ->pluck('user_platform')
             ->map(fn (string $platform) => Str::of($platform)->trim('"')->lower()->toString())
             ->filter()
-            ->countBy()
-            ->when($iphones > 0, fn (Collection $platforms) => $platforms->put('iphone', $iphones))
+            ->countBy(fn (string $platform) => $this->formatLabel($platform))
+            ->when($iphones > 0, fn (Collection $platforms) => $platforms->put('iPhone', $iphones))
             ->sortDesc();
-
-        $colors = $platforms->keys()->map(fn (string $platform) => $this->getPlatformColor($platform))->values();
-
-        return [
-            'datasets' => [
-                [
-                    'label' => 'Users',
-                    'data' => $platforms->values()->toArray(),
-                    'backgroundColor' => $colors->toArray(),
-                ],
-            ],
-            'labels' => $platforms->keys()->map(fn (string $platform) => $this->formatLabel($platform))->toArray(),
-        ];
     }
 
-    protected function getType(): string
+    protected function getSliceColor(string $label, int $position): string
     {
-        return 'doughnut';
-    }
-
-    protected function getPlatformColor(string $platform): string
-    {
-        return match ($platform) {
-            'iphone' => '#f4f4f5',
-            'macos' => '#7dd3fc',
-            'android' => '#a3e635',
-            'windows' => '#2dd4bf',
-            'linux' => '#facc15',
-            'chrome os', 'chromeos' => '#fb923c',
+        return match ($label) {
+            'iPhone' => '#f4f4f5',
+            'macOS' => '#7dd3fc',
+            'Android' => '#a3e635',
+            'Windows' => '#2dd4bf',
+            'Linux' => '#facc15',
+            'Chrome OS' => '#fb923c',
             default => '#a1a1aa',
         };
     }
@@ -79,16 +62,5 @@ class UserPlatformWidget extends ChartWidget
             'chrome os', 'chromeos' => 'Chrome OS',
             default => ucfirst($platform),
         };
-    }
-
-    protected function getOptions(): array
-    {
-        return [
-            'plugins' => [
-                'legend' => [
-                    'position' => 'bottom',
-                ],
-            ],
-        ];
     }
 }

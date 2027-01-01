@@ -22,9 +22,13 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Illuminate\Support\Stringable;
 
 class CommentsTable
 {
+    public const int SHOWN_CHARACTERS = 80;
+
     public static function configure(Table $table): Table
     {
         return $table
@@ -47,8 +51,10 @@ class CommentsTable
                     ->state(fn (Comment $record): ?string => $record->commentable instanceof Commentable ? $record->commentable->commentableName() : null)
                     ->placeholder('Reply'),
                 TextColumn::make('text')
-                    ->html()
                     ->label('Comment')
+                    ->state(fn (Comment $record): string => self::plainText($record))
+                    ->limit(self::SHOWN_CHARACTERS)
+                    ->tooltip(fn (TextColumn $column): ?string => mb_strlen($column->getState()) > $column->getCharacterLimit() ? $column->getState() : null)
                     ->searchable(['original_text']),
                 TextColumn::make('created_at')
                     ->label('Created At')
@@ -87,5 +93,16 @@ class CommentsTable
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /** Without its markup, so cutting it short can't leave a tag open. */
+    private static function plainText(Comment $comment): string
+    {
+        return Str::of($comment->text)
+            ->replaceMatches('/<br\s*\/?>|<\/(p|li|blockquote)>/i', ' ')
+            ->stripTags()
+            ->pipe(fn (Stringable $text): string => html_entity_decode($text, ENT_QUOTES | ENT_HTML5))
+            ->squish()
+            ->toString();
     }
 }
