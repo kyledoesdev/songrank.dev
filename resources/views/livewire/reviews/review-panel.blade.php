@@ -1,8 +1,12 @@
+@use('App\Enums\CrateEntityType')
 @use('App\Enums\ReviewType')
 
 <x-card>
     <x-card.header>
-        <h4 class="font-semibold text-gray-800">Reviews</h4>
+        <h4 class="flex items-center gap-2 font-semibold text-gray-800">
+            <flux:icon :name="CrateEntityType::REVIEW->icon()" variant="mini" class="icon-inline text-purple-500" />
+            Reviews
+        </h4>
         <p class="text-xs text-zinc-500 mt-0.5">
             Share what you think with the community.
         </p>

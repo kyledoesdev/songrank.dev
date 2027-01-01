@@ -19,6 +19,20 @@
         border-color: white;
     }
 
+    /* Frosted cards on the landing page. Dark needs its own frost: white over the gradient would hide light text */
+    .glass-card {
+        border: 1px solid rgb(255 255 255 / 0.5);
+        border-radius: var(--radius-2xl);
+        background: rgb(255 255 255 / 0.45);
+        box-shadow: var(--shadow-lg);
+        backdrop-filter: blur(12px);
+    }
+
+    [data-theme='dark'] .glass-card {
+        border-color: rgb(255 255 255 / 0.12);
+        background: color-mix(in oklab, var(--dark-surface) 82%, transparent);
+    }
+
     img {
         cursor: pointer;
     }

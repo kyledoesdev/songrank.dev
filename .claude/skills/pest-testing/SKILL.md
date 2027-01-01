@@ -25,7 +25,7 @@ Registered in `phpunit.xml`, all bound to `Tests\TestCase` in `tests/Pest.php`:
 
 Feature subdirectories are product areas: `Account/` (the signed-in user's own surfaces: profile, settings, the dashboard's in-progress list, the bell, comment emails), `Auth/`, `System/`, `Discovery/`, `Pages/`, `Rankings/`, `Tierlists/`, `Reviews/`, `Billing/`, `Catalog/`. Add a new one only when an area genuinely has no home. Anything under `app/Filament/` is tested in the Filament suite, never in Feature, at the same path as the code it covers.
 
-`php artisan make:test --pest SomeTest` drops the file in `tests/Feature/` — **move it into the right subdirectory**. Name Filament files after the surface under test (`TierlistTableTest`, `RankingInfolistTest`, `LoginsWidgetTest`), not after the resource, because one resource has several surfaces.
+`php artisan make:test --pest SomeTest` drops the file in `tests/Feature/` — **move it into the right subdirectory**. Name Filament files after the surface under test (`TierlistTableTest`, `RankingInfolistTest`, `UserStatsWidgetTest`), not after the resource, because one resource has several surfaces.
 
 ## File Structure
 

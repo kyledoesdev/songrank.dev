@@ -50,6 +50,10 @@ class AdminPanelProvider extends PanelProvider
                     ->collapsible(),
             ])
             ->renderHook(
+                PanelsRenderHook::STYLES_AFTER,
+                fn (): string => Vite::withEntryPoints(['resources/css/filament/dashboard.css'])->toHtml(),
+            )
+            ->renderHook(
                 PanelsRenderHook::SCRIPTS_BEFORE,
                 fn (): string => Vite::withEntryPoints(['resources/js/filament/chart-bar-images.js'])->toHtml(),
             )

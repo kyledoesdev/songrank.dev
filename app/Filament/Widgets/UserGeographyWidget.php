@@ -2,15 +2,16 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Concerns\HasBreakdownList;
 use App\Models\User;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Support\Collection;
 
 class UserGeographyWidget extends ChartWidget
 {
-    protected ?string $heading = 'User Geography';
+    use HasBreakdownList;
 
-    protected ?string $maxHeight = '300px';
+    protected ?string $heading = 'User Geography';
 
     public ?string $filter = 'continent';
 
@@ -26,28 +27,7 @@ class UserGeographyWidget extends ChartWidget
         ];
     }
 
-    protected function getData(): array
-    {
-        $data = $this->getGroupedData();
-
-        return [
-            'datasets' => [
-                [
-                    'label' => 'Users',
-                    'data' => $data->values()->toArray(),
-                    'backgroundColor' => $this->getColors($data->count()),
-                ],
-            ],
-            'labels' => $data->keys()->toArray(),
-        ];
-    }
-
-    protected function getType(): string
-    {
-        return 'doughnut';
-    }
-
-    protected function getGroupedData(): Collection
+    protected function getBreakdown(): Collection
     {
         $packets = User::query()
             ->whereNotNull('user_packet')
@@ -65,8 +45,7 @@ class UserGeographyWidget extends ChartWidget
         return $data
             ->filter()
             ->countBy()
-            ->sortDesc()
-            ->take(20);
+            ->sortDesc();
     }
 
     protected function countryToContinent(?string $code): ?string
@@ -108,27 +87,14 @@ class UserGeographyWidget extends ChartWidget
         return $continentCode ? $continents[$continentCode] : null;
     }
 
-    protected function getColors(int $count): array
+    protected function getSliceColor(string $label, int $position): string
     {
         $palette = [
-            '#c084fc', '#a855f7', '#9333ea', '#7c3aed',
-            '#86efac', '#4ade80', '#22c55e', '#16a34a',
-            '#93c5fd', '#60a5fa', '#3b82f6', '#2563eb',
-            '#fca5a5', '#f87171', '#ef4444', '#dc2626',
-            '#d8b4fe', '#a5f3fc', '#fde047', '#fdba74',
+            '#a855f7', '#4ade80', '#60a5fa', '#f87171',
+            '#fbbf24', '#22d3ee', '#f472b6', '#a3e635',
+            '#818cf8', '#fb923c', '#2dd4bf', '#d8b4fe',
         ];
 
-        return array_slice($palette, 0, $count);
-    }
-
-    protected function getOptions(): array
-    {
-        return [
-            'plugins' => [
-                'legend' => [
-                    'position' => 'bottom',
-                ],
-            ],
-        ];
+        return $palette[$position % count($palette)];
     }
 }

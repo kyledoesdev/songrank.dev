@@ -1,9 +1,9 @@
 @blaze(fold: true)
 
-<section class="pb-16 px-4">
+<section class="pt-4 pb-16 px-4">
     <div class="max-w-4xl mx-auto">
-        <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-6 border border-white/20 shadow-lg">
-            <h5 class="text-xs font-semibold uppercase tracking-wider text-gray-800/60 mb-3">webring</h5>
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h5 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-3">webring</h5>
             <div class="flex items-center gap-3">
                 <a href="https://insect.christmas" target="_blank">
                     <img class="mx-1" src="/images/insect.gif" alt="insect.christmas" />

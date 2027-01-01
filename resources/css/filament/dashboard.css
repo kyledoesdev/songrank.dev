@@ -1,0 +1,284 @@
+/*
+  The admin dashboard's own pieces. The panel runs on Filament's stock theme, which
+  only ships the Tailwind classes Filament itself uses, so these are plain CSS on
+  Filament's color variables.
+*/
+
+/* Expanding a chart to fill the window */
+
+.expandable-chart {
+    position: relative;
+    height: 100%;
+}
+
+.expandable-chart .fi-section-header {
+    min-height: 4.25rem;
+    padding-inline-end: 3.75rem;
+}
+
+.expandable-chart-toggle {
+    position: absolute;
+    top: 0.8125rem;
+    right: 1.25rem;
+    z-index: 1;
+    display: flex;
+    padding: 0.375rem;
+    border-radius: 0.5rem;
+    color: var(--gray-400);
+    cursor: pointer;
+}
+
+.expandable-chart-toggle:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    color: var(--primary-500);
+}
+
+.expandable-chart-toggle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.expandable-chart-expanded {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    height: auto;
+    padding: 1rem;
+    background: rgb(0 0 0 / 0.6);
+}
+
+.expandable-chart-expanded .expandable-chart-toggle {
+    top: 1.8125rem;
+    right: 2.25rem;
+}
+
+.expandable-chart-expanded :is(.fi-wi-chart, .fi-section) {
+    height: 100%;
+}
+
+.expandable-chart-expanded .fi-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.expandable-chart-expanded :is(.fi-section-content-ctn, .fi-section-content, .fi-async-component) {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+}
+
+.expandable-chart-expanded :is(.fi-wi-chart-image, .fi-wi-chart-frame) {
+    height: 100%;
+}
+
+.expandable-chart-expanded canvas {
+    max-height: 100% !important;
+}
+
+.has-expanded-chart {
+    overflow: hidden;
+}
+
+/* The list beside a doughnut, or under it where the card is narrow, which is the chart's text alternative shown on screen */
+
+.expandable-chart .fi-wi-chart-assistive-content:has(.breakdown-list) {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 1rem 0 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+}
+
+.breakdown-list {
+    max-height: 7.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    font-size: 0.8125rem;
+    color: var(--gray-600);
+}
+
+.dark .breakdown-list {
+    color: var(--gray-300);
+}
+
+.breakdown-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.1875rem 0.5rem 0.1875rem 0.125rem;
+}
+
+.breakdown-list-color {
+    flex-shrink: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--gray-500) 40%, transparent);
+}
+
+.breakdown-list-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.breakdown-list-share {
+    color: var(--gray-400);
+}
+
+.breakdown-list-users {
+    min-width: 2.25rem;
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.breakdown-list-more {
+    color: var(--gray-400);
+}
+
+@container (min-width: 26rem) {
+    .expandable-chart:not(.expandable-chart-expanded) .fi-async-component:has(.breakdown-list) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .expandable-chart:not(.expandable-chart-expanded) .fi-wi-chart-assistive-content:has(.breakdown-list) {
+        margin: 0;
+    }
+
+    .expandable-chart:not(.expandable-chart-expanded) .breakdown-list {
+        max-height: 15rem;
+    }
+}
+
+.expandable-chart-expanded .breakdown-list {
+    max-height: none;
+    height: 100%;
+    font-size: 0.9375rem;
+}
+
+@media (min-width: 64rem) {
+    .expandable-chart-expanded .fi-async-component:has(.breakdown-list) {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        grid-template-rows: minmax(0, 1fr);
+        gap: 2rem;
+    }
+
+    .expandable-chart-expanded .fi-wi-chart-assistive-content:has(.breakdown-list) {
+        height: 100%;
+        margin: 0;
+    }
+}
+
+@media (max-width: 63.99rem) {
+    .expandable-chart-expanded .fi-async-component:has(.breakdown-list) {
+        display: grid;
+        grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    .expandable-chart-expanded .fi-wi-chart-assistive-content:has(.breakdown-list) {
+        min-height: 0;
+        height: calc(100% - 1rem);
+    }
+}
+
+/* The people behind a user stat */
+
+.user-popover-trigger {
+    cursor: pointer;
+}
+
+.user-popover-count {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
+}
+
+.user-popover {
+    position: fixed;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    width: 20rem;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--gray-950) 10%, transparent);
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    font-size: 0.875rem;
+    color: var(--gray-700);
+}
+
+.dark .user-popover {
+    border-color: rgb(255 255 255 / 0.1);
+    background: var(--gray-900);
+    color: var(--gray-200);
+}
+
+.user-popover-title {
+    padding: 0.625rem 0.875rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--gray-500) 20%, transparent);
+    font-weight: 600;
+}
+
+.user-popover ul {
+    min-height: 0;
+    padding: 0.25rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.user-popover-user {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.5rem;
+}
+
+a.user-popover-user:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--gray-500) 12%, transparent);
+}
+
+.user-popover :is(img, .user-popover-initial) {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--primary-500) 20%, transparent);
+    object-fit: cover;
+    font-weight: 600;
+}
+
+.user-popover-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.user-popover time {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--gray-400);
+}
+
+.user-popover-empty {
+    padding: 0.75rem;
+    color: var(--gray-400);
+}

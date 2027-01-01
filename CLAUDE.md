@@ -124,7 +124,7 @@ Every icon is a Flux icon: `<flux:icon.trash variant="mini" class="icon-inline t
 
 ### Dark Mode
 
-A signed-in user picks light or dark with `Livewire/Navigation/AppearanceToggle`, which sits above Logout in the nav and in the Preferences card on the settings page. It saves to `user_preferences.appearance` as `App\Enums\UI\Appearance`, and every toggle on the page follows the others through an `appearance-updated` event. The layout renders the choice as `data-theme` on `<html>`, so there is no flash on load. Guests are always light, and so is the landing page (`welcome`) for everyone until its redesign gives it a dark look.
+A signed-in user picks light or dark with `Livewire/Navigation/AppearanceToggle`, which sits above Logout in the nav and in the Preferences card on the settings page. It saves to `user_preferences.appearance` as `App\Enums\UI\Appearance`, and every toggle on the page follows the others through an `appearance-updated` event. The layout renders the choice as `data-theme` on `<html>`, so there is no flash on load. Guests are always light, and so is the landing page (`welcome`) for everyone until its redesign gives it a dark look. Its cards are the exception: the wrapper around them carries the user's own `data-theme`. Frosted ones use `glass-card` (`layout.css`), which has its own dark frost, and belong on the landing page only.
 
 - **There are no `dark:` classes, and none should be added.** `resources/css/components/dark-mode.css` swaps the palette under `[data-theme='dark']`: the gray, zinc and slate scales run backwards, pale color tints (50 to 200) become dark tints and dark text shades (600 to 900) lighten. A view written with light classes comes out dark on its own. A new color family used for tints or text needs adding there.
 - `bg-white` means the card surface in dark mode; `text-white` inside it stays white.
@@ -252,6 +252,7 @@ Posts by Kyle at `/blog`, written in Markdown and managed from the **Blog Posts*
 - Every live post is also served as Markdown at `/blog/{slug}.md`, and in the Atom feed at `/blog/feed`.
 - Comments are for signed-in users. `Livewire/Comments/CommentItem` replaces the package's `comments-comment` component everywhere, because the package lets a guest's request add a reaction.
 - The blog is linked from the footer, not the nav.
+- A post with more than two `##` headings gets `x-blog.table-of-contents`, a sticky left sidebar that follows the reader. Below `lg` it is the "In this post" dropdown instead.
 - A post page is one card (post, share, comments) with **Keep reading** under it: the posts on either side, from `publishedAround()`. `comments-flush` (`resources/css/components/comments.css`) is what settles the comments package into that card.
 - Kyle's own `blog-post` skill (`~/.claude/skills`, not in this repo) drafts posts into `~/Projects/songrank/marketing/blog/`. It never uploads or publishes.
 
@@ -284,6 +285,10 @@ Other notes:
 
 Filament 5 at `/admin`, restricted to users with the `is_dev` flag via the `IsDeveloper` middleware. `CommentResource` skips authorization: Spatie's comment policy lets only a comment's author edit or delete it, which would leave the panel unable to moderate. The comment relation managers defer to the resource, and like every relation manager they are read-only on view pages, so moderation happens from the edit pages. Resources live in `app/Filament/Resources/<Plural>/`, each with the `Pages/`, `Schemas/`, `Tables/`, `Filters/` and `RelationManagers/` subdirectories it needs. Shared pieces are in `app/Filament/Concerns/` (`HasCachedNavigationBadge`, `HasDateFilters`); dashboard widgets are in `app/Filament/Widgets/`.
 
+The panel runs on Filament's stock theme, so Tailwind classes Filament doesn't use itself do nothing there. Styles for our own pieces are plain CSS in `resources/css/filament/dashboard.css`, loaded by a render hook. A chart widget gets an expand button by setting `$view` to `filament.widgets.expandable-chart`; a doughnut with more than a handful of entries uses `Filament/Concerns/HasBreakdownList`, which swaps the legend for a scrolling list. Active user numbers live in PostHog, not on the dashboard, though `LoginStat` is still recorded.
+
+Admin panel changes never go in blog posts, release notes or any changelog.
+
 Namespaces that are easy to get wrong: form fields are `Filament\Forms\Components\`, infolist entries `Filament\Infolists\Components\`, layout components (`Grid`, `Section`, `Fieldset`, `Tabs`, `Wizard`) `Filament\Schemas\Components\`, schema utilities (`Get`, `Set`) `Filament\Schemas\Components\Utilities\`, and **every** action `Filament\Actions\`. Icons are the `Filament\Support\Icons\Heroicon` enum.
 
 ## Testing
@@ -305,7 +310,7 @@ Every change must be covered by a test. Three suites are registered in `phpunit.
 - **Filament** (`tests/Filament/`) — the admin panel; gets `RefreshDatabase`. **Mirrors the `app/Filament/` directory structure**, so a test sits at the same path as the code it covers:
     - `app/Filament/Resources/Rankings/…` → `tests/Filament/Resources/Rankings/…`
     - `app/Filament/Widgets/…` → `tests/Filament/Widgets/…`
-    - Name files after the surface under test (`RankingTableFiltersTest`, `TierlistInfolistTest`, `LoginsWidgetTest`), not after the resource as a whole — one resource has several surfaces (form, table, infolist, filters, relation managers)
+    - Name files after the surface under test (`RankingTableFiltersTest`, `TierlistInfolistTest`, `UserStatsWidgetTest`), not after the resource as a whole — one resource has several surfaces (form, table, infolist, filters, relation managers)
 - **Platform** (`tests/Platform/`) — codebase-wide checks that aren't feature behaviour, e.g. Pest arch tests. No `RefreshDatabase`.
 
 Anything under `app/Filament/` is tested in the **Filament** suite, not `Feature`. Everything else goes in the `Feature/` directory matching its product area; add a new subdirectory only when an area has no existing home.

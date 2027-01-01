@@ -1,41 +1,60 @@
-<div class="flex mt-4">
-    <div class="bg-white rounded-lg p-6 w-full">
-        <h1 class="text-2xl font-bold mb-4 text-center">Frequently Asked Questions</h1>
+@use('App\Seo\Organization')
 
-        @forelse ($this->faqs as $faq)
-            <div
-                x-data="{ open: false }"
-                class="border-b border-gray-200 last:border-b-0"
-                wire:key="faq-{{ $faq->id }}"
-            >
-                <button
-                    @click="open = !open"
-                    class="flex w-full cursor-pointer items-center justify-between py-4 text-left font-medium text-gray-900 hover:text-purple-500 transition-colors"
-                >
-                    <span>{{ $faq->question }}</span>
-                    <svg
-                        class="h-5 w-5 shrink-0 transition-transform duration-200"
-                        :class="{ 'rotate-180': open }"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                        fill="currentColor"
-                    >
-                        <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-                    </svg>
-                </button>
+<div class="mx-auto w-full max-w-3xl space-y-4 py-4" x-data="{ open: @js($this->faqs->first()?->id) }">
+    <x-card class="p-6 text-center sm:p-8">
+        <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-purple-100 text-purple-600">
+            <flux:icon.question-mark-circle variant="mini" class="icon-inline text-2xl" />
+        </div>
+        <h1 class="mt-3 text-2xl font-semibold text-zinc-800 sm:text-3xl">Frequently Asked Questions</h1>
+        <p class="mt-1 text-sm text-zinc-500 sm:text-base">How ranking works, what's free and what Pro adds.</p>
+    </x-card>
 
-                <div
-                    x-show="open"
-                    x-collapse
-                    class="pb-4"
+    @if ($this->faqs->isNotEmpty())
+        <div class="space-y-3">
+            @foreach ($this->faqs as $faq)
+                <x-card
+                    class="border-l-4 transition-colors"
+                    x-bind:class="open === {{ $faq->id }} ? 'border-purple-400' : 'border-transparent'"
+                    wire:key="faq-{{ $faq->id }}"
                 >
-                    <article class="prose prose-slate prose-a:text-blue-600 max-w-full text-base">
-                        {!! $faq->text !!}
-                    </article>
-                </div>
-            </div>
-        @empty
-            <p class="text-gray-500">No FAQs available at this time.</p>
-        @endforelse
-    </div>
+                    <h2>
+                        <button
+                            type="button"
+                            x-on:click="open = open === {{ $faq->id }} ? null : {{ $faq->id }}"
+                            x-bind:aria-expanded="open === {{ $faq->id }}"
+                            aria-controls="faq-{{ $faq->id }}-answer"
+                            class="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 px-4 py-3 text-left font-semibold text-zinc-800 transition-colors hover:text-purple-600 sm:px-6"
+                        >
+                            <span>{{ $faq->question }}</span>
+                            <span
+                                class="flex size-8 shrink-0 items-center justify-center rounded-full transition"
+                                x-bind:class="open === {{ $faq->id }} ? 'rotate-180 bg-purple-100 text-purple-600' : 'bg-zinc-100 text-zinc-500'"
+                            >
+                                <flux:icon.chevron-down variant="mini" class="size-5" />
+                            </span>
+                        </button>
+                    </h2>
+
+                    <div id="faq-{{ $faq->id }}-answer" x-show="open === {{ $faq->id }}" x-collapse x-cloak>
+                        <article class="prose prose-zinc max-w-none px-4 pb-5 prose-a:text-purple-600 prose-p:first:mt-0 prose-p:last:mb-0 sm:px-6">
+                            {!! $faq->text !!}
+                        </article>
+                    </div>
+                </x-card>
+            @endforeach
+        </div>
+    @else
+        <x-card class="p-6 text-center text-zinc-500">No FAQs available at this time.</x-card>
+    @endif
+
+    <x-card class="flex flex-col items-center justify-between gap-4 p-6 text-center sm:flex-row sm:text-left">
+        <div>
+            <h2 class="font-semibold text-zinc-800">Still have a question?</h2>
+            <p class="text-sm text-zinc-500">Come ask in the Discord.</p>
+        </div>
+        <a href="{{ Organization::DISCORD_URL }}" target="_blank" rel="noopener" class="btn-primary mx-0 my-0 inline-flex min-h-11 shrink-0 items-center gap-2 px-4 text-sm font-medium">
+            <flux:icon.brand.discord variant="mini" class="icon-inline" />
+            Join the Discord
+        </a>
+    </x-card>
 </div>
